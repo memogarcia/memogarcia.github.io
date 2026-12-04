@@ -121,19 +121,16 @@ makeWin({
   cls: "why-win",
   body: `<div class="why-text">
     <h2>Why wowo</h2>
-    <p>wowo is for being with your friends when you want to be, and not the rest of the time.</p>
-    <p>You sign on, and your friends see you're here. You sign off, and you're gone. Nobody counts your followers. Nothing ranks you. No feed refills itself while you're away.</p>
-    <h3>Remember when the internet was a place you went?</h3>
-    <p>The computer lived in one room. You sat down after school, after dinner, after everyone else was done with the phone line. The modem screeched for half a minute, and then you were in.</p>
-    <p>The buddy list filled up one door creak at a time. You knew who was on before anyone typed a word. Someone's away message said they were at practice, back at 7. Someone else had a line from a song they couldn't stop playing. You read them all, like checking the lit windows on your street.</p>
-    <p>You talked for hours about nothing. You made a page with a background that hurt to look at, and your friends signed the guestbook. Then someone needed the phone, or it got late, and you signed off. The door closed. That was it until tomorrow.</p>
-    <p>Nothing followed you to bed. Your friends were still there the next day.</p>
-    <h3>So wowo is about presence</h3>
-    <p>You see who is here right now, and they see you. Away means away. Signed off means signed off, and your messages wait until you're back.</p>
-    <p>It's a small world on purpose.</p>
+    <p>wowo is for hanging out with your friends when you want to, and being offline the rest of the time.</p>
+    <p>You sign on, and your friends see you're around. You sign off, and you're gone. No follower counts, no rankings, and no feed piling up while you're away.</p>
+    <h3>When the internet was a place you went</h3>
+    <p>After school or after dinner, you waited until nobody needed the phone line, sat down at the computer, and hit connect. Half a minute of modem screeching later, you were on.</p>
+    <p>Your buddy list popped open, and you knew who was around before anyone typed a word. You clicked through away messages anyway: a friend at practice, back at 7, another with a line from a song they couldn't stop playing.</p>
+    <p>You opened a chat and talked for hours about nothing. You messed with a page whose background hurt your eyes, then checked if anyone signed your guestbook. Eventually someone needed the phone, or you looked at the clock and it was late. You signed off and walked away from the desk. Your friends were still there the next day.</p>
+    <h3>Being online</h3>
+    <p>wowo works the same way. You see who is here right now, and they see you. Away means away. Signed off means signed off, and your messages wait until you come back.</p>
     <h3>Why it resets every hour</h3>
-    <p>We're testing wowo. While we do, it resets every 60 minutes, on the hour: everyone signs off, the friend list empties, and the next hour starts fresh. The countdown in the bottom right shows how long is left. To keep your screen name for when wowo opens for good, use Stay on wowo.</p>
-    <p class="why-sign">Sign on when you want company. Sign off when you don't. Your friends will wait.</p>
+    <p>We're still testing wowo. Every 60 minutes, on the hour, everyone gets signed off, the friend list clears, and the next hour starts fresh. The countdown in the bottom right shows how much time is left. If you want to keep your screen name for when wowo opens for good, use Stay on wowo.</p>
   </div>`,
 });
 
