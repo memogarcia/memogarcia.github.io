@@ -44,6 +44,8 @@ export function chime(notes) {
 export const DOOR_OPEN = [[523, 0.16], [784, 0.26]];
 export const DOOR_SHUT = [[784, 0.16], [440, 0.3]];
 export const BLIP = [[880, 0.09], [1175, 0.12]];
+/** A buzz: a low, rattly wobble. */
+export const BUZZ = [[196, 0.07], [247, 0.07], [196, 0.07], [247, 0.07], [196, 0.07], [247, 0.1]];
 
 // ---------- windows ----------
 export function winBy(label) {

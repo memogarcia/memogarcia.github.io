@@ -46,7 +46,7 @@ export const PRESETS = {
 
 /** The playlist's pop-up button strips, bottom item first like Winamp. */
 export const MENUS = {
-  add: [["add-file", "FILE"], ["add-dir", "DIR"]],
+  add: [["add-file", "FILE"], ["add-dir", "DIR"], ["add-url", "URL"]],
   rem: [["rem-sel", "SEL"], ["crop", "CROP"], ["rem-all", "ALL"]],
   sel: [["sel-all", "ALL"], ["sel-none", "NONE"], ["sel-inv", "INV"]],
   misc: [["sort", "SORT"], ["info", "INFO"], ["randomize", "RAND"]],
@@ -67,6 +67,7 @@ function main() {
     <button type="button" data-act="info" title="File info (I)" aria-label="File info">I</button>
     <button type="button" data-act="double" aria-pressed="false" title="Double size (Ctrl+D)" aria-label="Double size">D</button>
     <button type="button" data-act="vis" title="Visualization" aria-label="Visualization">V</button>
+    <button type="button" data-act="video" title="YouTube video window" aria-label="Video window">Y</button>
   </div>
   <div class="wa-lcd wa-lcd-l" aria-hidden="true"></div>
   <i class="wa-status" data-s="stop" aria-hidden="true"></i>

@@ -3,5 +3,6 @@ import "./people.js";
 import "./rooms.js";
 import "./pages.js";
 import "./media.js";
+import "./winamp-video.js";
 import "./making.js";
 export { appFor, appForLabel, claimed, dispatch, mountAll } from "./registry.js";

@@ -32,7 +32,7 @@ document.querySelector("#desk .os-toasts").insertAdjacentHTML("beforebegin", `
         <p><span class="n c-blue">june.bug:</span> can't, climbing at 6:30. tmrw?</p>
         <!--said--><p class="typing">kai_skates is typing…</p>
       </div>
-      <div class="tools"><span><b>B</b></span><span><i>I</i></span><span><u>U</u></span><span class="sep"></span><span>A</span><span>🙂</span></div>
+      <div class="tools"><span><b>B</b></span><span><i>I</i></span><span><u>U</u></span><span class="sep"></span><span>A</span><span>🙂</span><span class="sep"></span><span class="buzz" title="Buzz: shake their window">🫨</span></div>
       <form class="compose" action="#here" method="get"><!--kept--><input class="field" name="say" placeholder="Type a message" maxlength="300" autocomplete="off" required aria-label="Message"><button class="btn go">Send</button></form>
     </section>
   <section class="win wide c-grape" style="--x:36px;--y:22px;--w:800px;--h:526px;--z:3" aria-label="noorlights page">

@@ -83,8 +83,8 @@ function makeWin({ label, color, icon, title, w, h, x, y, body, cls = "" }) {
 
 // Cut and Typewriter: the real tools, framed. The frame loads on first open.
 const TOOLS = [
-  { label: "Cut", icon: "✂️", color: "c-pink", path: "/tools/cut/", url: "https://memo.mx/tools/cut", blurb: "a video editor · your files stay on this computer", w: 980, h: 600, x: 60, y: 30 },
-  { label: "Typewriter", icon: "⌨️", color: "c-sun", path: "/tools/typewriter/", url: "https://memo.mx/tools/typewriter/", blurb: "a lamp-lit page for writing", w: 820, h: 580, x: 140, y: 50 },
+  { label: "Cut", icon: "✂️", color: "c-pink", path: "/tools/cut/", url: "https://memo.mx/tools/cut", w: 980, h: 600, x: 60, y: 30 },
+  { label: "Typewriter", icon: "⌨️", color: "c-sun", path: "/tools/typewriter/", url: "https://memo.mx/tools/typewriter/", w: 820, h: 580, x: 140, y: 50 },
 ];
 for (const t of TOOLS) {
   const win = makeWin({
@@ -98,7 +98,7 @@ for (const t of TOOLS) {
     y: t.y,
     cls: "tool wide",
     body:
-      `<div class="addr"><span class="url">${esc(t.url.replace(/^https:\/\//, ""))} · ${esc(t.blurb)}</span>` +
+      `<div class="addr"><span class="url">${esc(t.url.replace(/^https:\/\//, ""))}</span>` +
       `<a class="btn" href="${t.url}" target="_blank" rel="noopener">Open full page ↗</a></div>` +
       `<div class="tool-frame"><iframe title="${esc(t.label)}" data-src="${t.path}" allow="autoplay; fullscreen; clipboard-write"></iframe></div>`,
   });
@@ -107,6 +107,35 @@ for (const t of TOOLS) {
     if (!f.getAttribute("src")) f.src = f.dataset.src;
   });
 }
+
+// ---------- Why wowo: a short letter about what wowo is for ----------
+makeWin({
+  label: "Why wowo",
+  color: "c-sun",
+  icon: "💌",
+  title: "Why wowo",
+  w: 460,
+  h: 560,
+  x: 260,
+  y: 40,
+  cls: "why-win",
+  body: `<div class="why-text">
+    <h2>Why wowo</h2>
+    <p>wowo is for being with your friends when you want to be, and not the rest of the time.</p>
+    <p>You sign on, and your friends see you're here. You sign off, and you're gone. Nobody counts your followers. Nothing ranks you. No feed refills itself while you're away.</p>
+    <h3>Remember when the internet was a place you went?</h3>
+    <p>The computer lived in one room. You sat down after school, after dinner, after everyone else was done with the phone line. The modem screeched for half a minute, and then you were in.</p>
+    <p>The buddy list filled up one door creak at a time. You knew who was on before anyone typed a word. Someone's away message said they were at practice, back at 7. Someone else had a line from a song they couldn't stop playing. You read them all, like checking the lit windows on your street.</p>
+    <p>You talked for hours about nothing. You made a page with a background that hurt to look at, and your friends signed the guestbook. Then someone needed the phone, or it got late, and you signed off. The door closed. That was it until tomorrow.</p>
+    <p>Nothing followed you to bed. Your friends were still there the next day.</p>
+    <h3>So wowo is about presence</h3>
+    <p>You see who is here right now, and they see you. Away means away. Signed off means signed off, and your messages wait until you're back.</p>
+    <p>It's a small world on purpose.</p>
+    <h3>Why it resets every hour</h3>
+    <p>We're testing wowo. While we do, it resets every 60 minutes, on the hour: everyone signs off, the friend list empties, and the next hour starts fresh. The countdown in the bottom right shows how long is left. To keep your screen name for when wowo opens for good, use Stay on wowo.</p>
+    <p class="why-sign">Sign on when you want company. Sign off when you don't. Your friends will wait.</p>
+  </div>`,
+});
 
 // ---------- Stay on wowo: ask for permanent access ----------
 const JOIN_URL = "https://wowo.social/join";
@@ -159,6 +188,8 @@ access.addEventListener("click", (event) => {
 const LAUNCH = {
   "#cut": "Cut",
   "#typewriter": "Typewriter",
+  "#video": "Winamp Video",
+  "#why": "Why wowo",
   "#stay": "Stay on wowo",
 };
 desk.addEventListener(

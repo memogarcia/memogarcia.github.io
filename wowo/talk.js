@@ -1,21 +1,15 @@
-// IM windows, sign on and off, away and the screensaver. The data and the
-// other people live in api/people.js; this file renders it.
+// Sign on and off, presence, away status and the screensaver.
 import {
-  wire,
   $,
   $$,
   desk,
   login,
   saver,
-  menu,
-  phone,
   toasts,
   chime,
   DOOR_OPEN,
   DOOR_SHUT,
-  BLIP,
   winBy,
-  home_pos,
   allWins,
   isOpen,
   open,
@@ -24,27 +18,54 @@ import {
   closeMenu,
   toast,
   esc,
-  renderTasks,
   setSounds
 } from "./desk.js";
 import { on } from "./api/mock.js";
 import {
   ME,
   PEOPLE,
-  person,
-  getConversation,
-  sendMessage,
   getSession,
   signOn as apiSignOn,
   signOff as apiSignOff,
   setStatus as apiSetStatus,
   getMissed,
   saveAwayMessage,
-  typingTo,
   onSignedOut,
   minutesLeft,
-  scheduleReset
+  scheduleReset,
+  termsVersion,
+  getPerson
 } from "./api/people.js";
+import { im, imWindow, listenForIm, setStrip } from "./im-windows.js";
+
+export {
+  addMessages, BUZZ_TEXT, format, im, imName, IM_TEMPLATE, imWindow, lineHtml, loadIm, sendBuzz,
+  sendIm, shake, stripHtml, textHtml
+} from "./im-windows.js";
+
+// A shared link (wowo.social/i/name → memo.mx/wowo/?im=name): after signing on,
+// open an IM with the friend who shared it.
+const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9._]{1,18}[A-Za-z0-9]$/;
+let invitedBy = new URLSearchParams(location.search).get("im");
+if (invitedBy && !NAME_OK.test(invitedBy)) invitedBy = null;
+if (invitedBy) {
+  const line = document.querySelector("#login .tagline");
+  if (line) line.innerHTML = `<b>${esc(invitedBy)}</b> invited you. Pick a name and sign on to say hi.`;
+}
+async function greetInviter() {
+  const name = invitedBy;
+  if (!name) return;
+  invitedBy = null;
+  history.replaceState(null, "", location.pathname + location.hash);
+  if (name.toLowerCase() === ME.screenName.toLowerCase()) return;
+  try {
+    const p = await getPerson(name);
+    if (p.status === "off") toast(`<b>${esc(p.screenName)}</b> signed off for now<small>THEY'RE ON YOUR FRIEND LIST FOR THE REST OF THE HOUR</small>`);
+    else im(p.screenName);
+  } catch {
+    toast(`<b>${esc(name)}</b> isn't on wowo this hour<small>SEND THEM YOUR LINK FROM ADD FRIEND</small>`, { ms: 7000 });
+  }
+}
 
 // ---------- people (kept for apps that look names up) ----------
 export const people = {};
@@ -63,6 +84,24 @@ export function readPeople() {
   for (const name of Object.keys(PEOPLE)) syncPerson(name);
   showWaited();
 }
+// Agreeing to the terms: asked the first time, and again when they change.
+const TERMS_KEY = "wowo.terms";
+const agreedTo = () => {
+  try {
+    return localStorage.getItem(TERMS_KEY);
+  } catch {
+    return null;
+  }
+};
+function rememberAgreed() {
+  try {
+    if (termsVersion()) localStorage.setItem(TERMS_KEY, termsVersion());
+  } catch {}
+}
+function tickIfAgreed() {
+  const box = $("input[name=terms]", login);
+  if (box && !box.checked && termsVersion() && agreedTo() === termsVersion()) box.checked = true;
+}
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** Fills the sign on box with the last name used and shows who is here. */
 async function showWaited() {
@@ -71,6 +110,7 @@ async function showWaited() {
   try {
     const { screenName, world } = await getSession();
     if (field && !field.value) field.value = screenName;
+    tickIfAgreed();
     if (!el) return;
     el.style.display = "";
     el.lastChild.textContent = `${plural(world.online, "person", "people")} here now · fresh start in ${plural(minutesLeft(world.resetsAt), "minute", "minutes")}`;
@@ -85,208 +125,12 @@ function loginNote(text) {
   note.hidden = !text;
 }
 
-// ---------- IM windows ----------
-export const IM_TEMPLATE = winBy("IM with kai_skates");
-IM_TEMPLATE.dataset.imMain = "kai_skates";
-const shown = new WeakMap(); // window -> ids of messages already in its log
-
-export function imName(win) {
-  return win.dataset.im || win.dataset.imMain || "kai_skates";
-}
-export function imWindow(name) {
-  return name === "kai_skates"
-    ? IM_TEMPLATE
-    : $(`.win[data-im="${CSS.escape(name)}"]`, desk);
-}
-function makeIm(name) {
-  const p = person(name);
-  const win = IM_TEMPLATE.cloneNode(true);
-  win.dataset.im = name;
-  delete win.dataset.imMain;
-  win.setAttribute("aria-label", `IM with ${name}`);
-  win.className = `win ${p.color}`;
-  win.hidden = true;
-  const bi = $(".bar .bi", win);
-  bi.className = `bi ${p.color}`;
-  bi.textContent = p.emoji;
-  $(".bar .ttl", win).textContent = name;
-  $(".log", win).replaceChildren();
-  setStrip(win, p);
-  for (const t of $$(".tools > span.on", win)) t.classList.remove("on");
-  $("input[name=say]", win).value = "";
-  const offset = $$(".win[data-im]", desk).length * 28;
-  desk.insertBefore(win, menu);
-  home_pos.set(win, { x: 300 + offset, y: 110 + offset, w: 450, h: 350 });
-  return win;
-}
-export function im(name) {
-  let win = imWindow(name);
-  if (!win) win = makeIm(name);
-  open(win);
-}
-/** Opens an IM so it shows on the taskbar without taking focus. */
-function imInBackground(name) {
-  const win = imWindow(name) || makeIm(name);
-  if (win.hidden) {
-    open(win, { focus: false });
-    win.classList.add("min");
-    renderTasks();
-  }
-  return win;
-}
-
-const MARK = { b: "b", i: "i", u: "u" };
-export function textHtml(text, fmt = {}) {
-  let html = esc(text);
-  for (const key of Object.keys(MARK))
-    if (fmt?.[key]) html = `<${MARK[key]}>${html}</${MARK[key]}>`;
-  if (fmt?.a) html = `<span style="color:#c4271c">${html}</span>`;
-  return html;
-}
-export function lineHtml(m) {
-  if (m.kind === "sys" || !m.from)
-    return `<p class="sys" data-id="${esc(m.id)}">${esc(m.text)}</p>`;
-  const p = m.from === ME.screenName ? ME : person(m.from);
-  const who = `<span class="n ${p.color}">${esc(m.from)}:</span> ${textHtml(m.text, m.format)}`;
-  return m.kind === "auto"
-    ? `<p class="auto" data-id="${esc(m.id)}"><span class="tag">AUTO-REPLY</span>${who}</p>`
-    : `<p data-id="${esc(m.id)}">${who}</p>`;
-}
-export function stripHtml(p) {
-  if (p.status === "here") return ["strip", `<span class="dot"></span>here`];
-  if (p.status === "away")
-    return [
-      "strip note",
-      `<svg class="px"><use href="#px-note"/></svg>away: ${esc(p.away || "")}`
-    ];
-  return ["strip", `<span class="dot off"></span>signed off`];
-}
-function setStrip(win, p) {
-  const strip = $(".strip", win);
-  const [cls, html] = stripHtml(p);
-  strip.className = cls;
-  strip.innerHTML = html;
-}
-function typingEl(log) {
-  let el = $(".typing", log);
-  if (!el) {
-    el = document.createElement("p");
-    el.className = "typing";
-    el.hidden = true;
-    log.append(el);
-  }
-  return el;
-}
-function setTyping(win, on) {
-  const log = $(".log", win);
-  const el = typingEl(log);
-  el.textContent = `${imName(win)} is typing…`;
-  el.hidden = !on;
-  log.scrollTop = log.scrollHeight;
-}
-/** Adds messages to the end of a log, once each, and keeps the newest in view. */
-export function addMessages(win, messages) {
-  const ids = shown.get(win);
-  if (!ids) return;
-  const log = $(".log", win);
-  const typing = typingEl(log);
-  const html = messages
-    .filter((m) => !ids.has(m.id))
-    .map((m) => (ids.add(m.id), lineHtml(m)))
-    .join("");
-  if (html) typing.insertAdjacentHTML("beforebegin", html);
-  log.scrollTop = log.scrollHeight;
-}
-/** Loads the conversation from the api into an IM window. */
-export async function loadIm(win) {
-  const name = imName(win);
-  shown.delete(win);
-  try {
-    const conv = await getConversation(name);
-    if (!win.isConnected) return;
-    const log = $(".log", win);
-    log.replaceChildren();
-    shown.set(win, new Set());
-    addMessages(win, conv.messages);
-    setStrip(win, conv.person);
-    setTyping(win, conv.typing);
-  } catch (error) {
-    $(".log", win).innerHTML =
-      `<p class="sys">Could not open this chat. ${esc(error.message)}</p>`;
-  }
-}
-/** The formatting buttons that are on in this window. */
-export function format(win) {
-  const on = (text) =>
-    $$(".tools > span.on", win).some((s) => s.textContent.trim() === text);
-  return { b: on("B"), i: on("I"), u: on("U"), a: on("A") };
-}
-export async function sendIm(win, text, fmt) {
-  const name = imName(win);
-  const log = $(".log", win);
-  const draft = {
-    id: `draft_${Date.now()}`,
-    from: ME.screenName,
-    text,
-    format: fmt,
-    kind: "msg"
-  };
-  addMessages(win, [draft]);
-  try {
-    const { message, followups } = await sendMessage(name, {
-      text,
-      format: fmt
-    });
-    const line = $(`[data-id="${draft.id}"]`, log);
-    if (line) line.dataset.id = message.id;
-    const ids = shown.get(win);
-    ids?.delete(draft.id);
-    ids?.add(message.id);
-    addMessages(win, followups);
-  } catch (error) {
-    $(`[data-id="${draft.id}"]`, log)?.remove();
-    addMessages(win, [
-      {
-        id: `err_${Date.now()}`,
-        kind: "sys",
-        text:
-          error.status === 409
-            ? "You are signed off."
-            : `Not sent. ${error.message}`
-      }
-    ]);
-  }
-}
-
 // ---------- push events while signed on ----------
 let unsubscribe = [];
 function listen() {
   stopListening();
   unsubscribe = [
-    on("im.message", ({ name, message }) => {
-      if (desk.hidden) return;
-      const win = imWindow(name);
-      const mine = message.from === ME.screenName;
-      const calm = !saver.hidden;
-      if (win && !win.hidden) addMessages(win, [message]);
-      const seen = win && !win.hidden && !win.classList.contains("min");
-      if (seen) {
-        if (!mine && !calm) chime(BLIP);
-        return;
-      }
-      imInBackground(name);
-      if (!mine && !calm) {
-        chime(BLIP);
-        toast(
-          `<b>${esc(name)}</b> sent you a message<small>CLICK TO READ</small>`,
-          { onClick: () => im(name) }
-        );
-      }
-    }),
-    on("im.typing", ({ name, typing }) => {
-      const win = imWindow(name);
-      if (win && !win.hidden && shown.has(win)) setTyping(win, typing);
-    }),
+    ...listenForIm(),
     on("presence.changed", ({ screenName, status, away, was }) => {
       syncPerson(screenName);
       if (screenName === ME.screenName) return;
@@ -303,6 +147,37 @@ function listen() {
     on("me.missed", ({ count }) => showMail(count))
   ];
 }
+// ---------- the hour: a countdown in the taskbar ----------
+// Everyone signs off at the top of the hour. The tray shows the minutes and
+// seconds left; it turns orange in the last 5 minutes and red in the last one.
+// Signing on again in the new hour starts it over.
+const hourLeft = $(".tray .hourleft", desk);
+let hourTimer = 0;
+function startCountdown(resetsAt) {
+  clearInterval(hourTimer);
+  const end = Date.parse(resetsAt);
+  if (!hourLeft || !Number.isFinite(end)) return;
+  const at = new Date(end).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  $(".hl-at", hourLeft).textContent = `wowo starts fresh at ${at}.`;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    const m = Math.floor(left / 60);
+    const s = String(left % 60).padStart(2, "0");
+    $(":scope > b", hourLeft).textContent = `${m}:${s}`;
+    hourLeft.setAttribute("aria-label", `${m} minutes ${left % 60} seconds left this hour`);
+    hourLeft.classList.toggle("soon", left <= 300);
+    hourLeft.classList.toggle("last", left <= 60);
+    if (!left) clearInterval(hourTimer);
+  };
+  tick();
+  hourLeft.hidden = false;
+  hourTimer = setInterval(tick, 1000);
+}
+function stopCountdown() {
+  clearInterval(hourTimer);
+  if (hourLeft) hourLeft.hidden = true;
+}
+
 function stopListening() {
   for (const off of unsubscribe) off();
   unsubscribe = [];
@@ -403,6 +278,7 @@ function paintIdentity() {
 /** Puts the desktop away and shows the sign on screen. */
 function toLogin(note = "") {
   stopListening();
+  stopCountdown();
   chime(DOOR_SHUT);
   for (const w of allWins()) {
     if (w.dataset.im || w.dataset.temp) w.remove();
@@ -421,7 +297,7 @@ onSignedOut((reason) => {
   if (desk.hidden) return readPeople();
   toLogin(
     reason === "reset"
-      ? "A new hour started. Everyone starts fresh: pick a name and sign on."
+      ? "A new hour started. We're testing wowo, so it resets every 60 minutes. Pick a name and sign on."
       : "You were signed off. Sign on again."
   );
 });
@@ -437,24 +313,36 @@ export async function signOn() {
     loginNote("Pick a screen name first.");
     return $("input[name=screen]", login)?.focus();
   }
+  const agree = $("input[name=terms]", login);
+  if (agree && !agree.checked) {
+    busy = false;
+    loginNote("Tick the box to agree to the terms first.");
+    return agree.focus();
+  }
   try {
     setSounds(Boolean(sounds));
     await apiSignOn({ screenName, asAway: Boolean(asAway), sounds: Boolean(sounds) });
   } catch (error) {
     busy = false;
     loginNote(error.message);
+    if (error.code === "terms") {
+      if (agree) agree.checked = false;
+      return agree?.focus();
+    }
     return $("input[name=screen]", login)?.select();
   }
+  rememberAgreed();
   loginNote("");
   paintIdentity();
   getSession()
-    .then(({ world }) =>
-      scheduleReset(
+    .then(({ world }) => {
+      startCountdown(world.resetsAt);
+      return scheduleReset(
         world.resetsAt,
-        (m) => toast(`<b>wowo starts fresh in ${m} minutes</b><small>EVERYONE SIGNS OFF AT THE TOP OF THE HOUR</small>`, { ms: 9000 }),
-        () => !desk.hidden && toLogin("A new hour started. Everyone starts fresh: pick a name and sign on.")
-      )
-    )
+        (m) => toast(`<b>wowo starts fresh in ${m} minutes</b><small>WE'RE TESTING WOWO: IT RESETS EVERY 60 MINUTES</small>`, { ms: 9000 }),
+        () => !desk.hidden && toLogin("A new hour started. We're testing wowo, so it resets every 60 minutes. Pick a name and sign on.")
+      );
+    })
     .catch(() => {});
   busy = false;
   readPeople();
@@ -469,12 +357,6 @@ export async function signOn() {
     onClick: () => $(`.icons a[href="#room"]`, desk)?.click(),
     ms: 8000
   });
+  greetInviter();
 }
 export { isOpen };
-
-// Tell the other person you are typing.
-desk.addEventListener("input", (event) => {
-  if (!event.target.matches?.("input[name=say]")) return;
-  const win = event.target.closest(".win[data-im], .win[data-im-main]");
-  if (win) typingTo(imName(win));
-});

@@ -465,3 +465,27 @@
     animation: none;
   }
 }
+
+/* Find people: live presence */
+.desk.os .dir-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+.desk.os .dir-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--here);
+  animation: dir-pulse 2s ease-in-out infinite;
+}
+@keyframes dir-pulse {
+  50% { opacity: 0.35; }
+}
+.desk.os .pcard.off {
+  opacity: 0.72;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk.os .dir-live i { animation: none; }
+}
