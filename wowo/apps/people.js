@@ -40,7 +40,7 @@ const clock = (iso) =>
 const lbl = (el) => el.textContent.trim();
 
 let friends = [];
-let selected = "kai_skates";
+let selected = "";
 const shut = new Set(["off"]);
 let listeners = [];
 let frame = 0;
@@ -127,6 +127,11 @@ async function paintMe(win) {
   try {
     const me = await getMe();
     $(".me .nm", win).textContent = me.screenName;
+    const face = $(".me .bi", win);
+    if (face) {
+      face.textContent = me.emoji;
+      face.className = `bi m ${me.color}`;
+    }
     setStatus(me.status === "away" ? "away" : "here");
   } catch {
     /* keep what is drawn */
@@ -246,7 +251,7 @@ function listClick(event, win) {
   if (!a) return false;
   const label = lbl(a);
   if (label === "SIGN OFF") open(winBy("Sign off window"));
-  else if (label === "IM") im(selected || "kai_skates");
+  else if (label === "IM") selected ? im(selected) : toast("Pick someone in your list first.");
   else if (label === "Away message") open(winBy("Away message window"));
   else if (label === "My page") open(winBy("My page editor"));
   else if (a.hasAttribute("data-add")) open(winBy("Add friend"));

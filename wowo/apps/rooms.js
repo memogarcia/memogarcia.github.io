@@ -16,7 +16,8 @@ import {
   home_pos,
   DOOR_OPEN,
   DOOR_SHUT,
-  BLIP
+  BLIP,
+  renderTasks
 } from "../desk.js";
 import { im } from "../talk.js";
 import { showPage } from "./pages.js";
@@ -26,7 +27,7 @@ import * as api from "../api/rooms.js";
 import "./rooms-directory.js";
 
 const ROOM = "Chat room: film photo ring";
-const DEFAULT_ROOM = "film_photo_ring";
+const DEFAULT_ROOM = "lobby";
 let cur = null; // { room, members, typing:Set }
 let want = null;
 let token = 0;
@@ -124,9 +125,11 @@ function renderHead(win) {
   $(".bar .bi", win).className = `bi ${r.color}`;
   $(".bar .bi", win).textContent = r.emoji;
   $(".bar .ttl", win).textContent = `${r.name} · chat room`;
-  const host = person(r.host);
+  renderTasks();
+  const host = r.host ? person(r.host) : null;
   $(".strip", win).innerHTML =
-    `Topic: ${esc(r.topic)} · host <b class="n ${host.color}">${esc(r.host)}</b>`;
+    `Topic: ${esc(r.topic)}` +
+    (host ? ` · host <b class="n ${host.color}">${esc(r.host)}</b>` : " · open to everyone this hour");
 }
 
 // ---------- entering and leaving ----------
@@ -318,7 +321,7 @@ async function refreshList() {
       )
       .join("");
     $(".groups", win).innerHTML =
-      `<div class="gh"><span class="tri"></span>Open now <span class="c">${list.length}</span></div>${rows}<p class="note">A room closes when everyone leaves.</p>`;
+      `<div class="gh"><span class="tri"></span>Open now <span class="c">${list.length}</span></div>${rows}<p class="note">Anyone can start a room. Every room closes when the hour ends.</p>`;
   } catch (e) {
     $(".groups", win).innerHTML = `<p class="note">${esc(message(e))}</p>`;
   }
@@ -406,6 +409,10 @@ register({
     const id = want ?? DEFAULT_ROOM;
     want = null;
     enter(id);
+  },
+  input(event, win) {
+    if (win === roomWin() && cur && event.target.matches("input[name=say]"))
+      api.typingIn(cur.room.id);
   },
   close(win) {
     if (win === listWin()) {
