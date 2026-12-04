@@ -1,4 +1,5 @@
-// Builds the TypeScript tools in src/tools into static/tools (served by Hugo as-is).
+// Builds the TypeScript tools in src/tools into static/tools, and the ES
+// modules in MODULES (such as the live wowo client), served by Hugo as-is.
 // Run: node scripts/build-tools.mjs [--watch]
 import { build, context } from 'esbuild';
 import { mkdirSync, readFileSync, watch, writeFileSync } from 'node:fs';
@@ -19,6 +20,9 @@ const TOOLS = [
     html: { entry: 'index.html', out: 'index.html' },
   },
 ];
+
+// Single ES modules that plain-JS pages import directly.
+const MODULES = [{ name: 'wowo-live', entry: 'src/wowo/live.ts', out: 'static/wowo/live.js' }];
 
 const INCLUDE_RE = /^([ \t]*)<!--\s*@include\s+(\S+)\s*-->[ \t]*$/gm;
 
@@ -95,4 +99,20 @@ for (const tool of TOOLS) {
   }
 }
 
-if (WATCH) console.log('Watching src/tools for changes…');
+for (const mod of MODULES) {
+  const opts = {
+    entryPoints: [path.join(ROOT, mod.entry)],
+    outfile: path.join(ROOT, mod.out),
+    bundle: true,
+    format: 'esm',
+    target: ['es2022', 'safari15'],
+    minify: false,
+    legalComments: 'none',
+    logLevel: 'info',
+    banner: { js: `// Built from ${mod.entry} by scripts/build-tools.mjs. Do not edit.` },
+  };
+  if (WATCH) await (await context(opts)).watch();
+  else await build(opts);
+}
+
+if (WATCH) console.log('Watching src/tools and src/wowo for changes…');
