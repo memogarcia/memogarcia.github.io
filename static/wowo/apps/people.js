@@ -6,7 +6,6 @@ import { $, $$, desk, winBy, open, close, toast, esc, home_pos } from "../desk.j
 import { on } from "../api/mock.js";
 import { showPage } from "./pages.js";
 import { showRoll } from "./photos.js";
-import { startCall } from "./media-video.js";
 import {
   ME,
   person,
@@ -59,7 +58,6 @@ const subOf = (p) =>
 const QA = [
   ["im", "💬", "Message"],
   ["photos", "📷", "Photos"],
-  ["video", "📹", "Video chat"],
   ["page", "🙂", "Page"]
 ];
 function rowHtml(p) {
@@ -68,12 +66,10 @@ function rowHtml(p) {
     p.status === "away" ? ` <svg class="px"><use href="#px-note"/></svg>` : "";
   const say = sayOf(p);
   const sub = say ? "" : subOf(p);
-  const quick = QA.filter(([k]) => k !== "video" || p.status === "here")
-    .map(
-      ([k, icon, name]) =>
-        `<button type="button" class="qa" data-qa="${k}" aria-label="${name}: ${esc(p.screenName)}" title="${name}">${icon}</button>`
-    )
-    .join("");
+  const quick = QA.map(
+    ([k, icon, name]) =>
+      `<button type="button" class="qa" data-qa="${k}" aria-label="${name}: ${esc(p.screenName)}" title="${name}">${icon}</button>`
+  ).join("");
   return (
     `<div class="row${p.status === "here" ? " on" : ""}${sel ? ` sel ${p.color}` : ""}${flash.has(p.screenName) ? " flash" : ""}" tabindex="0" data-name="${esc(p.screenName)}" data-status="${p.status}" aria-label="${esc(p.screenName)}, ${p.status === "off" ? "signed off" : p.status}">` +
     `<span class="av"><span class="bi m ${p.color}">${esc(p.emoji)}</span><i class="pres ${p.status}" aria-hidden="true"></i></span>` +
@@ -224,7 +220,6 @@ function listClick(event, win) {
     const action = qa.dataset.qa;
     if (action === "im") im(name);
     else if (action === "photos") showRoll(name);
-    else if (action === "video") startCall(name);
     else showPage(name);
     paintList(win);
     return true;

@@ -1,5 +1,5 @@
-// Shared photos: rolls between June and each friend. Music and Video chat live
-// in media-av.js and are re-exported here.
+// Shared photos: rolls between June and each friend. Music lives in
+// media-av.js and is re-exported here.
 // Owner: the media app. Photos are drawn, not files: `art` is a CSS background.
 import { ME, reply, fail, emit, newId, now, latency } from "./mock.js";
 import { FRIENDS, PEOPLE, person } from "./people.js";

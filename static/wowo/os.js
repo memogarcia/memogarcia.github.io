@@ -5,6 +5,7 @@ import { wire, $, desk, login, saver, menu, home, phone, TASKBAR, winBy, APPS, M
 import { readPeople, goAway, comeBack, signOff, signOn } from "./talk.js";
 import { dispatch, mountAll } from "./apps/index.js";
 import { addGrips, toggleMax, refit } from "./resize.js";
+import { addControls } from "./chrome.js";
 
 // Links no app handled: close buttons, and links that open another app.
 function linkAction(a, hash) {
@@ -158,8 +159,10 @@ addEventListener("resize", () => {
 desk.addEventListener("input", (event) => dispatch("input", event.target.closest("#desk > .win"), event));
 desk.addEventListener("os:open", (event) => {
   addGrips(event.target);
+  addControls(event.target);
   refit(event.target);
   dispatch("open", event.target);
+  addControls(event.target);
 });
 desk.addEventListener("os:close", (event) => dispatch("close", event.target));
 

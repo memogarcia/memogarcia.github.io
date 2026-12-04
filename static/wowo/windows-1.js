@@ -3,7 +3,7 @@
 document.querySelector("#desk .os-toasts").insertAdjacentHTML("beforebegin", `
 
   <section class="win flist c-blue" style="--x:858px;--y:22px;--w:278px;--h:540px;--z:2" aria-label="Friend list">
-      <div class="bar"><span class="appicon"><i></i><i></i></span><span class="ttl">Friend list</span><a class="x" href="#sign-off">SIGN OFF</a></div>
+      <div class="bar"><span class="appicon"><i></i><i></i></span><span class="ttl">Friend list</span><a class="x" href="#here">CLOSE</a></div>
       <div class="me">
         <span class="bi l c-blue">🐞</span>
         <div><div class="nm">june.bug</div><span class="pill"><span class="dot"></span>Here<span class="down"></span></span></div>
@@ -129,7 +129,7 @@ document.querySelector("#desk .os-toasts").insertAdjacentHTML("beforebegin", `
         </div>
       </div>
     </section>
-  <section class="win dim c-blue" style="--x:846px;--y:22px;--w:290px;--z:2" aria-label="Add friend">
+  <section class="win dim c-blue" style="--x:556px;--y:22px;--w:290px;--z:2" aria-label="Add friend">
       <div class="bar"><span class="appicon"><i></i><i></i></span><span class="ttl">Add friend</span><a class="x" href="#here">CLOSE</a></div>
       <div class="ab">
         <div><span class="lbl">Exact screen name</span><span class="field">mika.moth<span class="caret"></span></span></div>
@@ -204,27 +204,8 @@ document.querySelector("#desk .os-toasts").insertAdjacentHTML("beforebegin", `
         </div>
       </div>
     </section>
-  <section class="win dim c-grape" style="--x:262px;--y:22px;--w:410px;--h:326px;--z:2" aria-label="Video chat with noorlights">
-      <div class="bar"><span class="bi c-grape">📹</span><span class="ttl">Video chat · noorlights</span><a class="x" href="#here">CLOSE</a></div>
-      <div class="vc">
-        <span class="rec"><i></i>BOTH HERE · 12:04</span>
-        <span class="tagname">NOORLIGHTS</span>
-        <span class="self" aria-label="your camera"></span>
-      </div>
-      <div class="callbar"><span class="btn">Mute</span><span class="btn">Camera</span><span class="btn">Share screen</span><span class="btn stop">Hang up</span></div>
-    </section>
-  <section class="win jb dim c-graph" style="--x:262px;--y:366px;--w:410px;--h:262px;--z:1" aria-label="Music">
-      <div class="bar"><span class="bi c-graph">🎧</span><span class="ttl">Music · listening together</span><a class="x" href="#here">CLOSE</a></div>
-      <div class="together"><span class="bi c-blue">🐞</span><span class="bi c-orange">🛹</span><span><b>june.bug</b> and <b>kai_skates</b> hear the same song</span></div>
-      <div class="lcd">
-        <div class="top"><span class="time">02:14</span><span>FROM YOUR MUSIC APP</span></div>
-        <div class="marquee"><span>SLOW BUS HOME · LAKE MOTH · SHOWS ON YOUR PAGE · </span></div>
-        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-      <ol class="pl">
-        <li class="on"><span>slow bus home · Lake Moth</span><span class="by">june.bug</span></li>
-        <li><span>dial tone summer · The Modems</span><span class="by">kai_skates</span></li>
-      </ol>
+  <section class="win wa-win dim c-graph" style="--x:262px;--y:60px;--w:277px;--h:466px;--z:1" aria-label="Music">
+      <div class="bar"><span class="bi c-graph">🎧</span><span class="ttl">Winamp</span><a class="x" href="#here">CLOSE</a></div>
     </section>
   <section class="win c-pink" style="--x:700px;--y:24px;--w:300px;--z:3" aria-label="Plans">
       <div class="bar"><span class="bi c-pink">📅</span><span class="ttl">Plans · new plan</span><a class="x" href="#here">CLOSE</a></div>

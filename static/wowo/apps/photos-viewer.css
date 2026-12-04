@@ -1,0 +1,229 @@
+/* The Photos viewer (pv-*). Loaded by apps/photos-lightbox.js. */
+.desk.os .pv {
+  min-width: 300px;
+  outline: none;
+}
+.desk.os .pv [hidden] {
+  display: none !important;
+}
+.desk.os .pv-stage {
+  position: relative;
+  flex: 1;
+  min-height: 200px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #2b3150, #11131f 80%);
+}
+.desk.os .pv-pan {
+  position: absolute;
+  inset: 0;
+}
+.desk.os .pv-img {
+  position: absolute;
+  inset: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+  object-fit: contain;
+  user-select: none;
+}
+.desk.os .pv-img:not([src]) {
+  visibility: hidden;
+}
+.desk.os .pv-art {
+  display: none;
+}
+.desk.os .pv-isart .pv-img {
+  display: none;
+}
+.desk.os .pv-isart .pv-art {
+  position: absolute;
+  inset: 12px;
+  display: block;
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.desk.os .pv-in .pv-img,
+.desk.os .pv-in .pv-art {
+  animation: pv-fade 0.28s ease both;
+}
+@keyframes pv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* zoomed in: scroll and drag to pan */
+.desk.os .pv-zoomed .pv-stage {
+  overflow: auto;
+  cursor: grab;
+}
+.desk.os .pv-zoomed .pv-stage.pv-grab {
+  cursor: grabbing;
+}
+.desk.os .pv-zoomed .pv-pan {
+  position: relative;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  width: max-content;
+  height: max-content;
+  min-width: 100%;
+  min-height: 100%;
+}
+.desk.os .pv-zoomed .pv-img {
+  position: static;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+}
+
+.desk.os .pv-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 40px;
+  height: 56px;
+  margin-top: -28px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: rgba(10, 14, 30, 0.45);
+  color: #fff;
+  font: 700 26px/1 var(--ui);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.desk.os .pv-prev {
+  left: 10px;
+}
+.desk.os .pv-next {
+  right: 10px;
+}
+.desk.os .pv-stage:hover .pv-arrow:not(:disabled),
+.desk.os .pv-arrow:focus-visible {
+  opacity: 1;
+}
+.desk.os .pv-arrow:hover {
+  background: rgba(49, 106, 197, 0.8);
+}
+.desk.os .pv-zoomed .pv-arrow {
+  display: none;
+}
+
+.desk.os .pv-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px 0;
+}
+.desk.os .pv-cap {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.desk.os .pv-meta {
+  color: var(--mute);
+  font-size: 12px;
+}
+.desk.os .pv-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px 10px;
+}
+.desk.os .pv-foot .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.desk.os .pv-zoom {
+  display: inline-flex;
+}
+.desk.os .pv-zoom .btn {
+  min-width: 34px;
+  border-radius: 0;
+}
+.desk.os .pv-zoom .btn:first-child {
+  border-radius: 7px 0 0 7px;
+}
+.desk.os .pv-zoom .btn:last-child {
+  border-radius: 0 7px 7px 0;
+}
+.desk.os .pv-zoom .btn + .btn {
+  margin-left: -1px;
+}
+.desk.os .pv-zoom [data-act="fit"] {
+  min-width: 54px;
+}
+
+/* slideshow */
+.desk.os .pv-note,
+.desk.os .pv-stop {
+  display: none;
+}
+.desk.os .pv-playing .pv-info,
+.desk.os .pv-playing .pv-foot,
+.desk.os .pv-playing .pv-arrow {
+  display: none;
+}
+.desk.os .pv-playing .pv-stage {
+  background: #000;
+  cursor: pointer;
+}
+.desk.os .pv-playing .pv-note {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  max-width: calc(100% - 28px);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+}
+.desk.os .pv-note b:empty {
+  display: none;
+}
+.desk.os .pv-note span {
+  color: #c9cde4;
+  font-size: 11px;
+}
+.desk.os .pv-playing .pv-stop {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  opacity: 0.85;
+}
+.desk.os .pv-playing .pv-in .pv-img,
+.desk.os .pv-playing .pv-in .pv-art {
+  animation:
+    pv-fade 0.7s ease both,
+    pv-drift 4.2s ease-out both;
+}
+@keyframes pv-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@media (max-width: 759px) {
+  .desk.os .pv-arrow {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk.os .pv-in .pv-img,
+  .desk.os .pv-in .pv-art,
+  .desk.os .pv-playing .pv-in .pv-img,
+  .desk.os .pv-playing .pv-in .pv-art {
+    animation: none;
+  }
+}

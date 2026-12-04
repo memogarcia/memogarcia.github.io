@@ -114,7 +114,7 @@ document.querySelector("#desk .os-toasts").insertAdjacentHTML("beforebegin", `
         <div class="wbend"><span>That's everything.</span><a class="btn go" href="#here">Done</a></div>
       </div>
     </section>
-  <section class="win wide c-grape" style="--x:30px;--y:22px;--w:790px;--h:604px;--z:3" aria-label="Chat room: film photo ring">
+  <section class="win wide c-grape" style="--x:24px;--y:22px;--w:554px;--h:604px;--z:3" aria-label="Chat room: film photo ring">
       <div class="bar"><span class="bi c-grape">📷</span><span class="ttl">film photo ring · chat room</span><a class="x" href="#here">LEAVE ROOM</a></div>
       <div class="strip">Topic: show your last roll · open to ring members · host <b class="n c-grape">noorlights</b></div>
       <div class="room-body">
@@ -153,7 +153,7 @@ document.querySelector("#desk .os-toasts").insertAdjacentHTML("beforebegin", `
         </aside>
       </div>
     </section>
-  <section class="win rooms dim c-blue" style="--x:846px;--y:22px;--w:290px;--z:2" aria-label="Rooms">
+  <section class="win rooms dim c-blue" style="--x:590px;--y:22px;--w:256px;--z:2" aria-label="Rooms">
       <div class="bar"><span class="appicon"><i></i><i></i></span><span class="ttl">Rooms</span><a class="x" href="#here">CLOSE</a></div>
       <div class="groups">
         <div class="gh"><span class="tri"></span>Open now <span class="c">4</span></div>
@@ -183,14 +183,16 @@ document.querySelector("#desk .os-toasts").insertAdjacentHTML("beforebegin", `
         <li><a href="#here"><span class="appicon"><i></i><i></i></span>Friend list</a></li>
         <li><a href="#my-page"><span class="bi c-blue">🐞</span>My page</a></li>
         <li><a href="#apps"><span class="bi c-graph">🎧</span>Music</a></li>
-        <li><a href="#apps"><span class="bi c-grape">📹</span>Video chat</a></li>
         <li class="hl"><a href="#apps"><span class="bi c-pink">📅</span>Plans</a></li>
         <li><a href="#room"><span class="bi c-grape">💬</span>Chat rooms</a></li>
         <li><a href="#find"><span class="bi c-teal">🔎</span>Find people</a></li>
         <li><a href="#apps"><span class="bi c-teal">📷</span>Photos</a></li>
         <li><a href="#boards"><span class="bi c-sun">📌</span>Boards</a></li>
         <li><a href="#app-maker"><span class="bi c-orange">🛠️</span>App maker</a></li>
+        <li><a href="#cut"><span class="bi c-pink">✂️</span>Cut</a></li>
+        <li><a href="#typewriter"><span class="bi c-sun">⌨️</span>Typewriter</a></li>
         <hr>
+        <li><a href="#stay"><span class="bi c-lime">🔑</span>Stay on wowo<small>KEEP YOUR NAME</small></a></li>
         <li><a href="#away"><svg class="px"><use href="#px-note"/></svg>Away message</a></li>
         <li><a href="#sign-off"><svg class="px"><use href="#px-door-shut"/></svg>Sign off<small>DOOR CLOSES</small></a></li>
       </ul>

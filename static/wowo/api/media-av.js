@@ -1,7 +1,8 @@
-// Music (now playing, listening together) and Video chat.
-// Music reads from the person's own music app and never streams audio.
-import { ME, reply, fail, newId, now } from "./mock.js";
-import { PEOPLE, FRIENDS, person } from "./people.js";
+// Music: now playing and listening together, as the future server will
+// know it. The Music window itself (apps/media-music.js, a local Winamp) plays
+// files in the browser and does not call these yet.
+import { reply, fail } from "./mock.js";
+import { PEOPLE, person } from "./people.js";
 
 /** @typedef {{ id: string, title: string, artist: string, length: number, by: string }} Track */
 const TRACKS = [
@@ -71,49 +72,4 @@ export function skipTrack(direction = 1) {
 export function setShowOnPage(show) {
   player.showOnPage = Boolean(show);
   return reply({ showOnPage: player.showOnPage });
-}
-
-// ---------- Video chat ----------
-/** How long a call rings, in ms. Tests set this to 0. */
-export const ring = { ms: 1800 };
-const calls = new Map();
-
-/**
- * Places a call. Friends who are here answer after it rings; away and signed
- * off friends do not, and the reply says why.
- * @endpoint POST /api/calls { to } → { id, with: Person, answered: true } | { id, with, answered: false, reason: "away"|"off", away: string|null } | 404 not_found
- */
-export async function placeCall(to) {
-  const who = PEOPLE[to];
-  if (!who || to === ME.screenName || !FRIENDS.includes(to))
-    return fail(404, "not_found", `${to} is not on your friend list.`);
-  if (ring.ms > 0) await new Promise((r) => setTimeout(r, ring.ms));
-  const id = newId("call");
-  if (who.status !== "here")
-    return reply({ id, with: person(to), answered: false, reason: who.status, away: who.away });
-  calls.set(id, { id, to, startedAt: Date.now(), muted: false, camera: true, sharing: false });
-  return reply({ id, with: person(to), answered: true, startedAt: now() });
-}
-
-/**
- * Changes the state of a live call (mute, camera, share screen).
- * @endpoint PATCH /api/calls/{id} { muted?, camera?, sharing? } → { id, muted, camera, sharing } | 404 not_found
- */
-export function updateCall(id, patch) {
-  const call = calls.get(id);
-  if (!call) return fail(404, "not_found", "That call has ended.");
-  for (const key of ["muted", "camera", "sharing"]) if (key in patch) call[key] = Boolean(patch[key]);
-  const { muted, camera, sharing } = call;
-  return reply({ id, muted, camera, sharing });
-}
-
-/**
- * Ends a call.
- * @endpoint DELETE /api/calls/{id} → { id, with: string, seconds: number } | 404 not_found
- */
-export function hangUp(id) {
-  const call = calls.get(id);
-  if (!call) return fail(404, "not_found", "That call has ended.");
-  calls.delete(id);
-  return reply({ id, with: call.to, seconds: Math.max(0, Math.round((Date.now() - call.startedAt) / 1000)) });
 }
