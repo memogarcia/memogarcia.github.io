@@ -14,8 +14,18 @@
 // - Push events (someone signs on, a message arrives) go through `emit`;
 //   apps listen with `on`. Later these come from one WebSocket.
 
-/** Who is using the preview. The real server takes this from the session. */
-export const ME = Object.freeze({ screenName: "june.bug", emoji: "🐞", color: "c-blue" });
+import { ApiError, request as liveRequest } from "../live.js";
+
+/**
+ * Who is signed on. Starts as the preview's june.bug and becomes the real
+ * person when they sign on (see `setMe`). Read it, never replace it.
+ */
+export const ME = { screenName: "june.bug", emoji: "🐞", color: "c-blue" };
+
+/** Sets ME to the person who signed on. */
+export function setMe({ screenName, emoji, color }) {
+  Object.assign(ME, { screenName, emoji, color });
+}
 
 /** Simulated network delay in milliseconds. Set both to 0 in tests. */
 export const latency = { min: 40, max: 140 };
@@ -33,14 +43,7 @@ export async function reply(value) {
   return value === undefined ? undefined : structuredClone(value);
 }
 
-/** An error the real API will also return: `{ code, message }` with an HTTP status. */
-export class ApiError extends Error {
-  constructor(status, code, message) {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
-}
+export { ApiError };
 
 /** Rejects after a realistic delay, the way a 4xx response will. */
 export async function fail(status, code, message) {
@@ -85,19 +88,5 @@ export function emit(topic, payload, delay = 0) {
   else queueMicrotask(send);
 }
 
-/**
- * The real transport, for when an API function is integrated:
- *   return request("POST", "/api/im/kai_skates/messages", { text });
- * Not used by the mock.
- */
-export async function request(method, path, body) {
-  const response = await fetch(path, {
-    method,
-    headers: body ? { "content-type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-    credentials: "same-origin",
-  });
-  const data = response.status === 204 ? undefined : await response.json();
-  if (!response.ok) throw new ApiError(response.status, data?.code ?? "error", data?.message ?? response.statusText);
-  return data;
-}
+/** The real transport: one JSON call to the live wowo API. */
+export const request = liveRequest;

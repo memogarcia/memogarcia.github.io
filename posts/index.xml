@@ -10,7 +10,18 @@
     </image>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-US</language>
-    <lastBuildDate>Thu, 19 Nov 2026 14:04:00 +0900</lastBuildDate><atom:link href="https://memo.mx/posts/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Fri, 04 Dec 2026 15:03:00 +0900</lastBuildDate><atom:link href="https://memo.mx/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Istio by Example</title>
+      <link>https://memo.mx/posts/istio-by-example/</link>
+      <pubDate>Fri, 04 Dec 2026 15:03:00 +0900</pubDate>
+      
+      <guid>https://memo.mx/posts/istio-by-example/</guid>
+      <description>I am grateful to Megan O&amp;rsquo;Keefe for building the original istiobyexample.dev . It gave me a straightforward way to learn Istio through small, concrete examples, even after updates stopped around Istio 1.5.
+I want to bring the spirit of that page back.
+You can find the new site at istiobyexample.midflight.dev .</description>
+    </item>
+    
     <item>
       <title>Simulating the world to validate agent outputs</title>
       <link>https://memo.mx/posts/simulating-the-world-to-validate-agent-outputs/</link>
