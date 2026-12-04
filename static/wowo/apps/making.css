@@ -1,0 +1,378 @@
+/* Styles for the making app. Scope every rule under .desk.os. */
+
+/* shared */
+.desk.os .mk-msg {
+  margin: 0;
+  padding: 6px 12px;
+  background: #fdebe7;
+  color: #a33a2b;
+  font-size: 12px;
+}
+.desk.os button.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.desk.os button.btn {
+  cursor: pointer;
+}
+
+/* plans */
+.desk.os .plan-nav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.desk.os .plan-nav select.field {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.desk.os .plan .map {
+  cursor: pointer;
+}
+.desk.os .plan .going .row[role="button"] {
+  cursor: pointer;
+  border-radius: 6px;
+}
+.desk.os .plan .going .row[role="button"]:hover {
+  background: var(--win-soft);
+}
+.desk.os .rsvp.no {
+  background: #f3e1de;
+  color: #8a2f22;
+}
+.desk.os .going .row.flash {
+  animation: mk-flash 0.18s ease-out;
+}
+.desk.os .foot .btn.on {
+  box-shadow: inset 0 0 0 2px #4a85f2;
+}
+.desk.os .plan-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.desk.os .plan-form .field {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.desk.os .plan-form .lbl {
+  display: block;
+  margin-bottom: 4px;
+}
+.desk.os .plan-form .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.desk.os .chips-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.desk.os .chip-pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.desk.os .chip-pick span {
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1px solid #ccd1df;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+.desk.os .chip-pick input:checked + span {
+  border-color: #4a85f2;
+  background: var(--tint);
+  font-weight: 700;
+}
+.desk.os .chip-pick input:focus-visible + span {
+  outline: 2px solid #4a85f2;
+  outline-offset: 1px;
+}
+
+/* boards */
+.desk.os .bd-list li[data-board] {
+  cursor: pointer;
+}
+.desk.os .bd-list li[data-board]:hover:not(.on) {
+  background: rgba(0, 0, 0, 0.04);
+}
+.desk.os .cork.swap {
+  animation: mk-fade 0.18s ease-out;
+}
+.desk.os .cork .pin {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.desk.os .cork .pin.sticky {
+  cursor: grab;
+}
+.desk.os .cork .pin[contenteditable="plaintext-only"] {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  outline: 2px solid #4a85f2;
+}
+.desk.os .cork .pin.dragging {
+  z-index: 5;
+  cursor: grabbing;
+  box-shadow: 0 14px 20px -6px rgba(50, 25, 5, 0.6);
+}
+.desk.os .cork .pin.drop {
+  animation: mk-drop 0.18s ease-out;
+}
+.desk.os .cork .pin:focus-visible {
+  outline: 2px solid #4a85f2;
+  outline-offset: 2px;
+}
+.desk.os .cork .pin-x {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #b8bed1;
+  border-radius: 50%;
+  background: #fff;
+  color: #5d6276;
+  font: 700 14px/1 var(--ui);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.18s;
+}
+.desk.os .cork .pin:hover .pin-x,
+.desk.os .cork .pin:focus-within .pin-x,
+.desk.os .cork .pin-x:focus-visible {
+  opacity: 1;
+}
+.desk.os .cork .pin-x:hover {
+  background: #fdebe7;
+  color: #a33a2b;
+}
+@media (hover: none) {
+  .desk.os .cork .pin-x {
+    opacity: 1;
+  }
+}
+.desk.os .bd-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #fff;
+  font-size: 13px;
+  text-shadow: 0 1px 2px rgba(60, 30, 10, 0.6);
+  pointer-events: none;
+}
+.desk.os .bd-empty[hidden] {
+  display: none;
+}
+.desk.os .pin.song {
+  cursor: pointer;
+}
+@media (max-width: 759px) {
+  .desk.os .cork .pin {
+    touch-action: auto;
+    cursor: pointer;
+  }
+  .desk.os .bd-empty {
+    position: static;
+    padding: 40px 0;
+  }
+}
+
+/* pin it */
+.desk.os .pinit .radio {
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+.desk.os .pinit .radio:focus-visible {
+  outline: 2px solid #4a85f2;
+  outline-offset: 2px;
+}
+.desk.os .pinit .foot .btn {
+  min-width: 70px;
+}
+
+/* app maker */
+.desk.os .am-tools div {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.desk.os .am-tools div:hover {
+  background: var(--tint);
+}
+.desk.os .am-tools div:focus-visible,
+.desk.os .am [role="radio"]:focus-visible,
+.desk.os .opt:focus-visible {
+  outline: 2px solid #4a85f2;
+  outline-offset: 2px;
+}
+.desk.os .poll {
+  max-height: 520px;
+  overflow: auto;
+}
+.desk.os .poll .part {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.desk.os .poll .part.vote {
+  display: contents;
+}
+.desk.os .poll .opt {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.desk.os .poll .opt i {
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--s, 0));
+  transition: transform 0.18s ease-out;
+}
+.desk.os .poll .opt.mine {
+  font-weight: 700;
+  border-color: #4a85f2;
+}
+.desk.os .poll input.field {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.desk.os .poll .part > .btn {
+  align-self: flex-start;
+}
+.desk.os .poll .am-sel {
+  outline: 2px solid #4a85f2;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.desk.os .poll .part p {
+  margin: 0;
+  font-size: 13px;
+}
+.desk.os .poll .am-pic {
+  display: grid;
+  place-items: center;
+  height: 90px;
+  border-radius: 8px;
+  font-size: 36px;
+}
+.desk.os .poll .part.timer {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.desk.os .poll .part.timer .t {
+  font: 700 18px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.desk.os .poll .part.list ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.desk.os .poll .btn.rolled {
+  animation: mk-roll 0.18s ease-out;
+}
+.desk.os .am-props .prop select.field {
+  background-image: none;
+}
+.desk.os .am-props [data-share] {
+  cursor: pointer;
+}
+.desk.os .am-props .perm p {
+  margin: 0 0 3px;
+}
+.desk.os .am-run .ed-only,
+.desk.os .am-run .am-tools,
+.desk.os .am-run .am-props {
+  display: none;
+}
+.desk.os .am-run .am {
+  grid-template-columns: 1fr;
+}
+.desk.os .am-run .poll .am-sel,
+.desk.os .am-run .opt.sel {
+  outline: 0;
+}
+.desk.os .am-run .opt.sel::after {
+  display: none;
+}
+@media (max-width: 759px) {
+  .desk.os .am-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .desk.os .am-tools h3 {
+    flex-basis: 100%;
+  }
+  .desk.os .am-tools div {
+    margin: 0;
+  }
+}
+
+@keyframes mk-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mk-flash {
+  from {
+    opacity: 0.3;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mk-drop {
+  from {
+    opacity: 0;
+    transform: rotate(var(--r, 0deg)) scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg));
+  }
+}
+@keyframes mk-roll {
+  from {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk.os .cork.swap,
+  .desk.os .pin.drop,
+  .desk.os .going .row.flash,
+  .desk.os .poll .btn.rolled {
+    animation: none;
+  }
+  .desk.os .poll .opt i {
+    transition: none;
+  }
+}

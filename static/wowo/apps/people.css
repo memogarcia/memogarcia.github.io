@@ -1,0 +1,274 @@
+/* Styles for the people app. Scope every rule under .desk.os. */
+.desk.os .flist .groups {
+  overflow-y: auto;
+}
+.desk.os .flist .gh {
+  cursor: pointer;
+  user-select: none;
+}
+.desk.os .flist .gh .tri {
+  transition: transform 0.12s ease-out;
+}
+.desk.os .flist .row {
+  cursor: pointer;
+}
+.desk.os .flist .row:focus-visible,
+.desk.os .flist .gh:focus-visible,
+.desk.os .flist .pill:focus-visible {
+  outline: 2px solid #2256c3;
+  outline-offset: -2px;
+}
+.desk.os .flist .me {
+  position: relative;
+}
+.desk.os .pill {
+  cursor: pointer;
+}
+.desk.os .status-menu {
+  position: absolute;
+  left: 52px;
+  top: calc(100% - 10px);
+  z-index: 5;
+  display: grid;
+  min-width: 120px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--win-bg);
+  box-shadow: 0 6px 18px rgba(20, 30, 70, 0.22);
+  animation: people-pop 0.12s ease-out;
+}
+.desk.os .status-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.desk.os .status-menu button:hover,
+.desk.os .status-menu button:focus-visible {
+  background: var(--tint, #cfe0ff);
+  outline: none;
+}
+.desk.os .status-menu button[aria-current] {
+  font-weight: 700;
+}
+.desk.os .status-menu .px {
+  width: 14px;
+  height: 14px;
+}
+@keyframes people-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.desk.os .tools > span:focus-visible {
+  outline: 2px solid #2256c3;
+}
+.desk.os .log .typing[hidden] {
+  display: none;
+}
+.desk.os .log .sys {
+  color: var(--mute);
+  font-size: 12px;
+}
+.desk.os .chip,
+.desk.os .wbrow {
+  cursor: pointer;
+}
+.desk.os .chip:focus-visible,
+.desk.os .wbrow:focus-visible {
+  outline: 2px solid #2256c3;
+}
+.desk.os .notefield {
+  outline: none;
+}
+.desk.os .notefield:focus {
+  box-shadow: 0 0 0 2px #2256c3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk.os .status-menu {
+    animation: none;
+  }
+  .desk.os .flist .gh .tri {
+    transition: none;
+  }
+}
+
+/* ---------- Friend list ---------- */
+.desk.os .flist .me {
+  padding: 14px 14px 12px;
+  background: linear-gradient(#fbfcff, #edf1fb);
+}
+.desk.os .flist .me .bi.l {
+  --s: 46px;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(22, 26, 51, 0.18), inset 0 0 0 1px rgba(22, 26, 51, 0.12);
+}
+.desk.os .fl-search {
+  position: relative;
+  flex: none;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--win-bg);
+}
+.desk.os .fl-search span {
+  position: absolute;
+  top: 50%;
+  left: 21px;
+  z-index: 1;
+  font-size: 12px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.desk.os .fl-search .field {
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 10px 5px 30px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.desk.os .flist .groups {
+  padding: 2px 0 8px;
+}
+.desk.os .flist .gh {
+  padding: 10px 14px 4px;
+}
+.desk.os .flist .gh.static {
+  cursor: default;
+}
+.desk.os .flist .row {
+  position: relative;
+  gap: 10px;
+  min-height: 46px;
+  margin: 0 6px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 10px;
+  transition: background 0.1s ease;
+}
+.desk.os .flist .row:hover {
+  background: rgba(22, 26, 51, 0.05);
+}
+.desk.os .flist .row.sel {
+  background: color-mix(in oklab, var(--tint) 70%, var(--win-bg));
+}
+.desk.os .flist .av {
+  position: relative;
+  flex: none;
+}
+.desk.os .flist .av .bi {
+  --s: 34px;
+  border-radius: 11px;
+}
+.desk.os .pres {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--win-bg);
+  border-radius: 50%;
+}
+.desk.os .pres.here {
+  background: var(--here);
+}
+.desk.os .pres.away {
+  background: var(--away);
+}
+.desk.os .pres.off {
+  background: var(--win-bg);
+  box-shadow: inset 0 0 0 2px var(--off);
+}
+.desk.os .flist .row .sub {
+  display: block;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk.os .flist .row .say {
+  font-size: 11px;
+}
+.desk.os .qas {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--win-bg);
+  box-shadow: 0 1px 6px rgba(22, 26, 51, 0.28);
+  transform: translateY(-50%);
+}
+.desk.os .flist .row:hover .qas,
+.desk.os .flist .row:focus-within .qas {
+  display: flex;
+  animation: people-pop 0.1s ease-out;
+}
+.desk.os .qa {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+.desk.os .qa:hover,
+.desk.os .qa:focus-visible {
+  background: var(--tint, #cfe0ff);
+  outline: none;
+}
+.desk.os .flist .row.flash {
+  animation: fl-flash 2.4s ease-out;
+}
+@keyframes fl-flash {
+  0% {
+    background: #c9f0d1;
+    transform: translateX(-6px);
+    opacity: 0.2;
+  }
+  12% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    background: transparent;
+  }
+}
+.desk.os .fl-none {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 28px 18px;
+  color: var(--mute);
+  font-size: 12px;
+  text-align: center;
+}
+.desk.os .fl-none b {
+  color: var(--ink);
+  font-size: 13px;
+}
+.desk.os .fl-none p {
+  margin: 0 0 8px;
+}
+.desk.os .flist .row:focus-visible {
+  outline: 2px solid #2256c3;
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk.os .flist .row.flash,
+  .desk.os .flist .row:hover .qas {
+    animation: none;
+  }
+}
