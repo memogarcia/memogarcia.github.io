@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wowo · what to expect</title>
+<meta name="description" content="wowo.social brings back the friend list. Sign off. Your friends will wait.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="/wowo/css/mock-1.css">
+<link rel="stylesheet" href="/wowo/css/mock-2.css">
+<link rel="stylesheet" href="/wowo/css/mock-3.css">
+<link rel="stylesheet" href="/wowo/css/mock-4.css">
+<link rel="stylesheet" href="/wowo/css/mock-5.css">
+<link rel="icon" href="/wowo/icon.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wowo">
+<meta property="og:title" content="Try wowo">
+<meta property="og:description" content="A working preview of wowo: sign on, message your friends, go away and come back. Sign off. Your friends will wait.">
+<meta property="og:url" content="https://memo.mx/wowo/">
+<meta property="og:image" content="https://memo.mx/wowo/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="module" src="/wowo/windows-1.js"></script>
+<script type="module" src="/wowo/windows-2.js"></script>
+<script type="module" src="/wowo/os.js"></script>
+</head>
+<body class="os">
+
+<!-- pixel art, drawn once -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="px-cloud" viewBox="0 0 16 6">
+    <path fill="#fff" d="M4 0h4v1H4zM2 1h8v1H2zM11 1h3v1h-3zM1 2h14v1H1zM0 3h16v2H0z"/>
+    <path fill="#d9e8ff" d="M1 5h14v1H1z"/>
+  </symbol>
+  <symbol id="px-cloud-warm" viewBox="0 0 16 6">
+    <path fill="#ffe9cf" d="M4 0h4v1H4zM2 1h8v1H2zM11 1h3v1h-3zM1 2h14v1H1zM0 3h16v2H0z"/>
+    <path fill="#ffc9a0" d="M1 5h14v1H1z"/>
+  </symbol>
+  <symbol id="px-moon" viewBox="0 0 9 9">
+    <path fill="#fff1bf" d="M2 0h4v1H2zM1 1h3v1H1zM0 2h3v5H0zM1 7h3v1H1zM2 8h4v1H2z"/>
+  </symbol>
+  <symbol id="px-star" viewBox="0 0 3 3">
+    <path fill="#fff" d="M1 0h1v3H1zM0 1h3v1H0z"/>
+  </symbol>
+  <symbol id="px-bird" viewBox="0 0 5 2">
+    <path fill="#7a3b2a" d="M0 0h1v1H0zM1 1h3v1H1zM4 0h1v1H4z"/>
+  </symbol>
+  <symbol id="px-note" viewBox="0 0 12 12">
+    <path fill="#a8860f" d="M1 1h10v1H1zM1 11h10v1H1zM0 2h1v9H0zM11 2h1v9h-1z"/>
+    <path fill="#ffe36e" d="M1 2h10v9H1z"/>
+    <path fill="#fff4b3" d="M1 2h10v1H1z"/>
+    <path fill="#c9a227" d="M3 5h6v1H3zM3 7h6v1H3zM3 9h4v1H3z"/>
+  </symbol>
+  <symbol id="px-door-open" viewBox="0 0 12 12">
+    <path fill="#6b3d1f" d="M2 0h8v1H2zM2 1h1v10H2zM9 1h1v10H9zM1 11h10v1H1z"/>
+    <path fill="#ffe08a" d="M3 1h6v10H3z"/>
+    <path fill="#fff6cf" d="M6 2h2v8H6z"/>
+    <path fill="#b8662c" d="M3 1h3v10H3z"/>
+    <path fill="#d98a4a" d="M4 2h1v8H4z"/>
+    <path fill="#ffd36e" d="M5 6h1v1H5z"/>
+  </symbol>
+  <symbol id="px-door-shut" viewBox="0 0 12 12">
+    <path fill="#6b3d1f" d="M2 0h8v1H2zM2 1h1v10H2zM9 1h1v10H9zM1 11h10v1H1z"/>
+    <path fill="#c97a3c" d="M3 1h6v10H3z"/>
+    <path fill="#a95f27" d="M4 2h4v3H4zM4 7h4v3H4z"/>
+    <path fill="#ffd36e" d="M7 6h1v1H7z"/>
+  </symbol>
+</svg>
+
+<link rel="stylesheet" href="/wowo/css/desktop.css">
+
+<link rel="stylesheet" href="/wowo/apps/people.css">
+<link rel="stylesheet" href="/wowo/apps/rooms.css">
+<link rel="stylesheet" href="/wowo/apps/pages.css">
+<link rel="stylesheet" href="/wowo/apps/media.css">
+<link rel="stylesheet" href="/wowo/apps/media-controls.css">
+<link rel="stylesheet" href="/wowo/apps/making.css">
+<link rel="stylesheet" href="/wowo/apps/making-boards.css">
+<link rel="stylesheet" href="/wowo/apps/making-cork.css">
+
+<noscript><p class="nojs">The wowo preview needs JavaScript.</p></noscript>
+
+<div class="os-login sky-day" id="login" hidden>
+  <svg class="deco" viewBox="0 0 1160 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <use href="#px-cloud" x="160" y="250" width="192" height="72"/>
+    <use href="#px-cloud" x="820" y="90" width="128" height="48"/>
+    <use href="#px-cloud" x="880" y="430" width="224" height="84"/>
+    <use href="#px-cloud" x="40" y="560" width="160" height="60"/>
+  </svg>
+  <section class="win c-blue" style="--x:410px;--y:86px;--w:340px;--z:3" aria-label="Sign on window">
+      <div class="bar"><span class="appicon"><i></i><i></i></span><span class="ttl">wowo</span></div>
+      <div class="so">
+        <span class="logo" role="img" aria-label="wowo"><span>w</span><i></i><span>w</span><i></i></span>
+        <p class="tagline">Sign off. Your friends will wait.</p>
+        <div class="idrow"><span class="bi m c-blue">🐞</span><span class="nm">june.bug</span><span class="sw">Switch</span></div>
+        <a class="btn go big" href="#here">Sign on</a>
+        <div class="opts">
+          <span class="check"><span class="box">✓</span>Sounds</span>
+          <span class="check"><span class="box"></span>Sign on as away</span>
+        </div>
+        <span class="waited"><svg class="px"><use href="#px-note"/></svg>2 messages waited for you</span>
+      </div>
+    </section>
+  <p class="foot-note"><span>This is a preview of wowo. Nothing you type is saved.</span></p>
+</div>
+
+<div class="desk os sky-day" id="desk" hidden>
+  <svg class="deco" viewBox="0 0 1160 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <use href="#px-cloud" x="60" y="70" width="160" height="60"/>
+    <use href="#px-cloud" x="520" y="540" width="224" height="84"/>
+    <use href="#px-cloud" x="700" y="40" width="112" height="42"/>
+    <use href="#px-cloud" x="980" y="300" width="128" height="48"/>
+  </svg>
+
+  <div class="icons" role="toolbar" aria-label="Desktop">
+    <a class="icon" href="#here"><span class="appicon"><i></i><i></i></span>Friend list</a>
+    <a class="icon" href="#my-page"><span class="bi app c-blue">🐞</span>My page</a>
+    <a class="icon" href="#photos"><span class="bi app c-teal">📷</span>Photos</a>
+    <a class="icon" href="#room"><span class="bi app c-grape">💬</span>Chat rooms</a>
+    <a class="icon" href="#find"><span class="bi app c-teal">🔎</span>Find people</a>
+    <a class="icon" href="#music"><span class="bi app c-graph">🎧</span>Music</a>
+    <a class="icon" href="#video"><span class="bi app c-grape">📹</span>Video chat</a>
+    <a class="icon" href="#plans"><span class="bi app c-pink">📅</span>Plans</a>
+    <a class="icon" href="#boards"><span class="bi app c-sun">📌</span>Boards</a>
+    <a class="icon" href="#app-maker"><span class="bi app c-orange">🛠️</span>App maker</a>
+  </div>
+
+  <div class="os-toasts" aria-live="polite"></div>
+
+  <div class="taskbar">
+    <button class="home" type="button" aria-label="wowo menu" aria-expanded="false"><span class="appicon"><i></i><i></i></span></button>
+    <div class="tasks"></div>
+    <span class="tray">
+      <button class="snd" type="button" aria-pressed="true" aria-label="Sounds">♪</button>
+      <span class="clock"></span>
+    </span>
+  </div>
+</div>
+
+<div class="os-saver sky-saver" id="saver" hidden>
+  <svg class="deco" viewBox="0 0 1160 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <use class="twinkle" href="#px-star" x="120" y="90" width="9" height="9"/>
+    <use href="#px-star" x="420" y="60" width="6" height="6"/>
+    <use class="twinkle b" href="#px-star" x="900" y="140" width="9" height="9"/>
+    <use href="#px-star" x="700" y="420" width="6" height="6"/>
+    <use class="twinkle c" href="#px-star" x="220" y="520" width="9" height="9"/>
+    <use href="#px-star" x="1040" y="560" width="6" height="6"/>
+  </svg>
+  <div class="bounce" aria-hidden="true"><div><span class="logo"><span>w</span><i></i><span>w</span><i></i></span></div></div>
+  <span class="saver-mail">✉ 2 MESSAGES WAITING</span>
+  <div class="saver-card">
+    <span class="bi m c-blue">🐞</span>
+    <div><b>june.bug</b> is away: <span class="saver-say">climbing 🧗 back around 9</span><small>CLICK OR PRESS A KEY TO COME BACK</small></div>
+  </div>
+</div>
+
+</body>
+</html>

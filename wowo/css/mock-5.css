@@ -1,0 +1,209 @@
+
+/* ---------- skins: pick an era (CSS only) ---------- */
+.skins { display: flex; align-items: center; gap: 4px; margin-left: auto; padding-left: 14px; font: 12px/1 var(--ui); white-space: nowrap; }
+.skins > span { margin-right: 4px; color: var(--page-mute); font: 8px/1 var(--px); letter-spacing: .04em; }
+.skins label { padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.skins label:has(input:checked) { background: var(--page-ink); color: var(--page); font-weight: 700; }
+.skins label:has(input:focus-visible) { outline: 2px solid #4a85f2; outline-offset: 2px; }
+.skins input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* Sky: early-2000s PC look */
+body:has(#skin-sky:checked) .win { border: 3px solid #0b55d6; border-top: 0; border-radius: 9px 9px 4px 4px; }
+body:has(#skin-sky:checked) .win .bar {
+  height: 30px;
+  border: 0;
+  background: linear-gradient(180deg, #4b9bff 0%, #1265ea 12%, #0a58dc 45%, #0b5fe6 85%, #0849c2 100%);
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 40, .45);
+}
+body:has(#skin-sky:checked) .win.dim .bar { filter: none; background: linear-gradient(180deg, #a9c3f3, #7b9de6 50%, #7192e0); }
+body:has(#skin-sky:checked) .win.dim { border-color: #7b9de6; }
+body:has(#skin-sky:checked) .bar .x { border-color: #fff; background: linear-gradient(#e8664b, #c4361f); color: #fff; text-shadow: none; border-radius: 3px; }
+body:has(#skin-sky:checked) .win { --win-soft: #ece9d8; --line: #d6d2c2; }
+body:has(#skin-sky:checked) .btn:not(.jbctl .btn) {
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  background: linear-gradient(#ffffff, #f0efe9 80%, #d8d2c2);
+  color: #000;
+  text-shadow: none;
+  box-shadow: inset 0 -1px 0 #c9c2ae;
+}
+body:has(#skin-sky:checked) .btn.go:not(.jbctl .btn) { box-shadow: inset 0 0 0 1px #6c9cf0, inset 0 -1px 0 #c9c2ae; }
+body:has(#skin-sky:checked) .taskbar {
+  height: 34px;
+  padding-left: 0;
+  border: 0;
+  background: linear-gradient(180deg, #3d84f4 0%, #2463d8 10%, #1f58cf 90%, #1a48b0 100%);
+  color: #fff;
+}
+body:has(#skin-sky:checked) .taskbar .home {
+  width: auto;
+  height: 34px;
+  padding: 0 18px 0 10px;
+  gap: 6px;
+  display: flex;
+  border-radius: 0 14px 14px 0;
+  background: linear-gradient(180deg, #5fc35b 0%, #3a9e36 45%, #2f8a2c 100%);
+  color: #fff;
+  font: italic 700 15px/1 var(--ui);
+  text-shadow: 1px 1px 1px rgba(0,0,0,.4);
+  box-shadow: none;
+}
+body:has(#skin-sky:checked) .taskbar .home::after { content: "wowo"; }
+body:has(#skin-sky:checked) .taskbar .home .lbl { display: none; }
+body:has(#skin-sky:checked) .taskbar .item { border: 1px solid #1a44a6; border-radius: 3px; background: #3a7ef0; color: #fff; }
+body:has(#skin-sky:checked) .taskbar .item.on { background: #1c49ae; box-shadow: inset 1px 1px 2px rgba(0,0,0,.4); }
+body:has(#skin-sky:checked) .taskbar .tray { align-self: stretch; padding: 0 14px; border-left: 1px solid #0f3e9c; background: linear-gradient(180deg, #19a3f5, #0f8de8 50%, #1182df); }
+
+/* Gel: early-2000s Mac look */
+body:has(#skin-gel:checked) .win { border-color: rgba(0, 0, 0, .35); border-radius: 8px; }
+body:has(#skin-gel:checked) .win .bar {
+  position: relative;
+  justify-content: center;
+  padding-left: 64px;
+  border-bottom: 1px solid #a8a8a8;
+  background:
+    repeating-linear-gradient(180deg, #f4f4f4 0 1px, #e3e3e3 1px 2px);
+  color: #222;
+  font-weight: 400;
+  font-size: 13px;
+}
+body:has(#skin-gel:checked) .win .bar::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  width: 48px;
+  height: 12px;
+  background:
+    radial-gradient(circle at 6px 6px, #fff8 0 1.5px, transparent 2px),
+    radial-gradient(circle at 6px 6px, #ff5f57 0 5.5px, #c8382f 6px, transparent 6.5px),
+    radial-gradient(circle at 24px 6px, #fff8 0 1.5px, transparent 2px),
+    radial-gradient(circle at 24px 6px, #febc2e 0 5.5px, #c99216 6px, transparent 6.5px),
+    radial-gradient(circle at 42px 6px, #fff8 0 1.5px, transparent 2px),
+    radial-gradient(circle at 42px 6px, #28c840 0 5.5px, #1a9a2c 6px, transparent 6.5px);
+}
+body:has(#skin-gel:checked) .win.dim .bar::before { filter: grayscale(1) opacity(.5); }
+body:has(#skin-gel:checked) .win.dim .bar { filter: none; color: #888; }
+body:has(#skin-gel:checked) .bar .ttl { flex: 1; text-align: center; }
+body:has(#skin-gel:checked) .bar .bi,
+body:has(#skin-gel:checked) .bar .appicon,
+body:has(#skin-gel:checked) .bar > .px { display: none; }
+body:has(#skin-gel:checked) .win { --win-soft: #ececec; }
+body:has(#skin-gel:checked) .bfoot,
+body:has(#skin-gel:checked) .foot,
+body:has(#skin-gel:checked) .compose,
+body:has(#skin-gel:checked) .tools { background: repeating-linear-gradient(180deg, #f6f6f6 0 1px, #ececec 1px 2px); }
+body:has(#skin-gel:checked) .btn:not(.jbctl .btn) {
+  border: 1px solid #8a8a8a;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff 0%, #f1f1f1 50%, #e1e1e1 51%, #f4f4f4 100%);
+  color: #111;
+  text-shadow: none;
+  font-weight: 400;
+}
+body:has(#skin-gel:checked) .btn.go:not(.jbctl .btn),
+body:has(#skin-gel:checked) .btn.grape {
+  border-color: #2a5cad;
+  background: linear-gradient(180deg, #cfe6ff 0%, #6eb0fb 48%, #3b8cf2 50%, #8ec6ff 100%);
+  color: #06204a;
+}
+body:has(#skin-gel:checked) .taskbar {
+  left: 50%;
+  right: auto;
+  bottom: 8px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .35);
+  transform: translateX(-50%);
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,.4);
+}
+body:has(#skin-gel:checked) .taskbar .home .appicon { --s: 30px; }
+body:has(#skin-gel:checked) .taskbar .item { border-radius: 8px; background: rgba(255,255,255,.55); }
+body:has(#skin-gel:checked) .taskbar .tray { margin-left: 10px; }
+body:has(#skin-gel:checked) .menu { bottom: 62px; }
+body:has(#skin-gel:checked) .desk::before {
+  content: "wowo   File   Edit   View   Friends   Window   Help";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 44;
+  height: 22px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(0,0,0,.2);
+  background: linear-gradient(#fdfdfd, #e9e9e9);
+  color: #111;
+  font: 13px/22px "Lucida Grande", var(--ui);
+  white-space: pre;
+}
+body:has(#skin-gel:checked) .desk .win,
+body:has(#skin-gel:checked) .desk .icons { margin-top: 12px; }
+body:has(#skin-gel:checked) .sky-saver::before { display: none; }
+@media (max-width: 1199px) {
+  body:has(#skin-gel:checked) .taskbar { left: auto; bottom: 0; transform: none; border-radius: 0; }
+  body:has(#skin-gel:checked) .desk::before { position: relative; margin: -18px -16px 0; width: calc(100% + 32px); }
+  .menu, .bounce { display: none; }
+  .saver-card { position: relative; left: auto; bottom: auto; transform: none; white-space: normal; }
+  .sky-saver { min-height: 220px; justify-content: center; }
+  .saver-mail { position: relative; top: auto; right: auto; }
+}
+
+/* ---------- links and forms: the preview is clickable ---------- */
+:where(.desk a, .screen a) { color: inherit; text-decoration: none; }
+.desk a:is(.btn, .x, .icon, .row, .item, .home, .toast, .ringchip, .ring a, .menu a):hover { filter: brightness(1.06); }
+.desk a.row:hover { background: color-mix(in oklab, var(--tint, #cfe0ff) 55%, var(--win-bg)); filter: none; }
+.desk a.icon:hover .bi, .desk a.icon:hover .appicon { outline: 2px solid rgba(255,255,255,.7); outline-offset: 2px; border-radius: 10px; }
+.desk a:focus-visible, .desk button:focus-visible, .desk input:focus-visible { outline: 2px solid #2256c3; outline-offset: 2px; }
+.menu li:has(> a) { padding: 0; }
+.menu li > a { flex: 1; display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 6px; }
+.menu li > a:hover { background: var(--tint, #cfe0ff); filter: none; }
+input.field { width: 100%; min-width: 0; font-family: var(--ui); outline: none; }
+input.field::placeholder { color: var(--faint); }
+button.btn { cursor: pointer; }
+form.compose { margin: 0; }
+.wake { position: absolute; inset: 0; z-index: 5; }
+.saver-card, .saver-mail { pointer-events: none; z-index: 6; }
+
+/* ---------- small screens: windows stack ---------- */
+@media (max-width: 1199px) {
+  .desk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: auto;
+    height: auto;
+    padding: 18px 16px 0;
+  }
+  .desk .win,
+  .desk .toast {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+  }
+  .desk .win.wide { max-width: 100%; }
+  .desk .win .log { min-height: 220px; }
+  .desk .win .groups { flex: none; }
+  .icons { display: none; }
+  .taskbar {
+    position: relative;
+    width: calc(100% + 32px);
+    margin: 2px -16px 0;
+  }
+}
+@media (max-width: 720px) {
+  .hp-cols { grid-template-columns: 1fr; }
+  .hp-box + .hp-box { border-top: 2px dashed #e6d2ff; border-left: 0; }
+  .hp-head { align-items: flex-start; }
+  .taskbar .item:not(.on) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+  html { scroll-behavior: auto; }
+}

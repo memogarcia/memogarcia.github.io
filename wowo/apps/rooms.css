@@ -1,0 +1,467 @@
+/* Styles for the rooms app. Scope every rule under .desk.os. */
+.desk.os .rm-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  font-size: 12px;
+  color: var(--mute);
+}
+.desk.os .rm-pop > b {
+  color: var(--ink);
+  font-size: 13px;
+}
+.desk.os .rm-pick,
+.desk.os .rm-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.desk.os .rm-pick .btn {
+  padding: 3px 10px;
+}
+.desk.os .rm-pick .btn.on {
+  border-color: #8757fb;
+  background: var(--tint, #efe9ff);
+  font-weight: 700;
+}
+.desk.os .rm-photos {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  max-width: 360px;
+}
+.desk.os .rm-photos span {
+  aspect-ratio: 1;
+  border: 3px solid #fff;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px #d3d7e3,
+    0 2px 4px rgba(22, 26, 51, 0.15);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.desk.os .rm-photos span:hover {
+  transform: translateY(-2px);
+}
+.desk.os .shared .ph-strip span {
+  background-size: cover;
+  cursor: pointer;
+}
+.desk.os .shared .ph-strip span {
+  background-color: #d3d7e3;
+}
+.desk.os .members .row {
+  cursor: pointer;
+}
+.desk.os .rm-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 12px 8px;
+}
+.desk.os .rm-new .field {
+  flex: 1 1 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.desk.os .rm-new .note {
+  flex: 1 1 100%;
+  margin: 0;
+  color: #b3261e;
+}
+.desk.os .rooms .row {
+  cursor: pointer;
+}
+.desk.os .ringchip.on {
+  border-color: #8757fb;
+  background: var(--tint, #efe9ff);
+  font-weight: 700;
+}
+.desk.os .ringrow {
+  flex-wrap: wrap;
+}
+.desk.os .cards .rm-empty {
+  grid-column: 1 / -1;
+  padding: 16px 0;
+  font-size: 13px;
+}
+.desk.os .card .btn.done,
+.desk.os .found .btn.done {
+  color: #2d6a13;
+  border-color: #a1d486;
+  background: #f0faea;
+  cursor: default;
+}
+.desk.os .ab .found .say {
+  overflow-wrap: anywhere;
+}
+.desk.os .hoods li {
+  cursor: pointer;
+}
+.desk.os .viewer .photo {
+  background-size: cover;
+  min-height: 300px;
+}
+
+/* ---------- Find people ---------- */
+.desk.os .dir-main {
+  gap: 0;
+  padding: 0;
+}
+.desk.os .dir-hero {
+  flex: none;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(#effafb, #fff);
+}
+.desk.os .dir-top {
+  position: relative;
+}
+.desk.os .dir-top .field {
+  min-height: 42px;
+  padding: 8px 12px 8px 38px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+.desk.os .dir-top .btn {
+  min-height: 42px;
+  padding-inline: 20px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.desk.os .dir-glass {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  z-index: 1;
+  font-size: 15px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.desk.os .dir-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.desk.os .dir-pills .grow {
+  flex: 1;
+}
+.desk.os .dir-pills .ph-tab.on {
+  border-color: #0b7783;
+  background: #c8eff2;
+}
+.desk.os .dir-pills .btn {
+  padding: 4px 10px;
+}
+.desk.os .dir-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 16px 18px;
+  overflow-y: auto;
+}
+.desk.os .dir-scroll > * {
+  flex: none;
+}
+.desk.os .dir-scroll h3 {
+  margin: 4px 0 0;
+}
+.desk.os .dir-suggest[hidden] {
+  display: none;
+}
+.desk.os .sug-row {
+  display: flex;
+  gap: 8px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+.desk.os .sug {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 244px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--win-bg);
+  box-shadow: 0 1px 2px rgba(22, 26, 51, 0.06);
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+.desk.os .sug:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -12px rgba(22, 26, 51, 0.45);
+}
+.desk.os .sug-t {
+  flex: 1;
+  min-width: 0;
+}
+.desk.os .sug-t b,
+.desk.os .sug-t small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk.os .sug-t small {
+  color: var(--mute);
+  font-size: 11px;
+}
+.desk.os .sug .btn {
+  padding: 4px 10px;
+}
+
+/* neighborhoods */
+.desk.os .hoods li {
+  gap: 9px;
+  padding: 4px 8px;
+}
+.desk.os .hd-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 60%), var(--tint);
+  box-shadow: inset 0 0 0 1px rgba(22, 26, 51, 0.12);
+  font-size: 14px;
+}
+.desk.os .hoods li.on {
+  font-weight: 700;
+}
+.desk.os .hoods li:hover:not(.on) {
+  background: rgba(22, 26, 51, 0.05);
+}
+.desk.os .hoods li:focus-visible {
+  outline: 2px solid #2256c3;
+  outline-offset: -2px;
+}
+
+/* rings */
+.desk.os .ringchip {
+  padding: 5px 12px;
+  transition: border-color 0.12s ease;
+}
+.desk.os .ringchip:hover {
+  border-color: #85d0d7;
+}
+.desk.os .ringchip.live {
+  gap: 8px;
+  border-color: #a1d486;
+  background: #f0faea;
+  color: var(--ink);
+  text-decoration: none;
+}
+.desk.os .rc-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2bb04a;
+  animation: dir-pulse 1.8s ease-out infinite;
+}
+@keyframes dir-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgba(43, 176, 74, 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 7px rgba(43, 176, 74, 0);
+  }
+}
+
+/* people cards */
+.desk.os .cards {
+  grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+  gap: 12px;
+}
+.desk.os .pcard {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.desk.os .pcard:hover,
+.desk.os .pcard:focus-visible {
+  outline: none;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 28px -16px rgba(22, 26, 51, 0.5);
+}
+.desk.os .pcard:focus-visible {
+  box-shadow: 0 0 0 2px #2256c3, 0 16px 28px -16px rgba(22, 26, 51, 0.5);
+}
+.desk.os .pc-banner {
+  position: relative;
+  height: 64px;
+  background:
+    radial-gradient(circle at 15% 120%, rgba(255, 255, 255, 0.7) 0 28%, transparent 29%),
+    linear-gradient(120deg, var(--tint), color-mix(in oklab, var(--tint-edge) 55%, #fff));
+}
+.desk.os .pc-shots {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  gap: 4px;
+}
+.desk.os .pc-shots i {
+  width: 36px;
+  height: 44px;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  box-shadow: 0 2px 5px rgba(22, 26, 51, 0.3);
+  transition: transform 0.2s ease;
+}
+.desk.os .pc-shots i:nth-child(1) {
+  transform: rotate(-5deg);
+}
+.desk.os .pc-shots i:nth-child(2) {
+  transform: translateY(4px) rotate(2deg);
+}
+.desk.os .pc-shots i:nth-child(3) {
+  transform: rotate(6deg);
+}
+.desk.os .pcard:hover .pc-shots i:nth-child(1) {
+  transform: translateX(-4px) rotate(-9deg);
+}
+.desk.os .pcard:hover .pc-shots i:nth-child(3) {
+  transform: translateX(4px) rotate(10deg);
+}
+.desk.os .pc-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: -22px;
+  padding: 0 12px;
+}
+.desk.os .pc-head .bi {
+  border: 3px solid var(--win-bg);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(22, 26, 51, 0.2);
+}
+.desk.os .pc-id {
+  min-width: 0;
+  padding-bottom: 1px;
+}
+.desk.os .pc-id .nm {
+  font-size: 14px;
+}
+.desk.os .pc-status {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk.os .pc-status i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.desk.os .pc-status.here i {
+  background: var(--here);
+}
+.desk.os .pc-status.away i {
+  background: var(--away);
+}
+.desk.os .pc-status.off i {
+  box-shadow: inset 0 0 0 1.5px var(--off);
+}
+.desk.os .pcard .line,
+.desk.os .pcard .tags,
+.desk.os .pc-mutual {
+  margin: 8px 12px 0;
+}
+.desk.os .pc-mutual {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mute);
+  font-size: 11px;
+}
+.desk.os .pc-faces {
+  display: inline-flex;
+  flex: none;
+}
+.desk.os .pc-faces .bi {
+  --s: 18px;
+  box-shadow: 0 0 0 2px var(--win-bg), inset 0 0 0 1px rgba(22, 26, 51, 0.12);
+}
+.desk.os .pc-faces .bi + .bi {
+  margin-left: -6px;
+}
+.desk.os .pcard .acts {
+  margin: 10px 12px 12px;
+}
+.desk.os .skel-card {
+  display: grid;
+  gap: 10px;
+  height: 236px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--win-bg);
+}
+.desk.os .skel-card i {
+  border-radius: 8px;
+  background: linear-gradient(100deg, #eceef5 30%, #f7f8fc 50%, #eceef5 70%) 0 0 / 220% 100%;
+  animation: ph-shimmer 1.2s linear infinite;
+}
+.desk.os .skel-card i:first-child {
+  height: 56px;
+}
+.desk.os .dir-empty {
+  display: grid;
+  grid-column: 1 / -1;
+  justify-items: center;
+  gap: 4px;
+  padding: 36px 16px;
+  color: var(--mute);
+  text-align: center;
+}
+.desk.os .dir-empty span {
+  font-size: 34px;
+}
+.desk.os .dir-empty b {
+  color: var(--ink);
+  font-size: 14px;
+}
+.desk.os .dir-empty p {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk.os .pcard,
+  .desk.os .sug,
+  .desk.os .pc-shots i {
+    transition: none;
+  }
+  .desk.os .rc-pulse,
+  .desk.os .skel-card i {
+    animation: none;
+  }
+}

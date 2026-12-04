@@ -142,7 +142,8 @@ I have asked my trusted codex to build SaaS foundations several times already. A
       <pubDate>Sat, 27 Jun 2026 11:19:23 +0900</pubDate>
       
       <guid>https://memo.mx/posts/why-i-built-verachi/</guid>
-      <description>In a 900 person organization, we still could not answer a simple release question: what exactly are we shipping to the customer? We had one binary to release. My manager thought all features should go out. His manager had been told by the director that only X, Y, and Z were part of the customer commitment. The manager of an adjacent team wanted X, Y, and A, but only for some customers.</description>
+      <description>In a 900-person org, we still couldn&amp;rsquo;t answer a basic release question: what are we shipping to the customer?
+We had one binary to release. My manager thought all features were going out. His manager had heard from the director that only X, Y, and Z were committed. An adjacent team&amp;rsquo;s manager wanted X, Y, and A, but only for some customers. Engineers and release engineers were digging through Slack threads, private channels, and side conversations to reconstruct the decision.</description>
     </item>
     
     <item>

@@ -1,0 +1,220 @@
+/* the cork scrolls */
+.desk.os .cork {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background-attachment: local;
+}
+.desk.os .cork .pin.sticky {
+  background: var(--note, #ffe86e);
+}
+.desk.os .t-yellow { --note: #ffe86e; }
+.desk.os .t-pink { --note: #ffc2d6; }
+.desk.os .t-blue { --note: #bfe0ff; }
+.desk.os .t-green { --note: #c9f0b5; }
+.desk.os .t-orange { --note: #ffd2a1; }
+.desk.os .pin-text {
+  display: block;
+  white-space: pre-wrap;
+  outline: none;
+}
+.desk.os .pin-text[contenteditable] {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 2px #4a85f2;
+}
+.desk.os .pin-by {
+  display: block;
+  margin-top: 8px;
+  color: rgba(40, 30, 0, 0.55);
+  font: 11px/1 var(--ui);
+}
+.desk.os .pin-by::before {
+  content: "— ";
+}
+.desk.os .cork .pin.sel {
+  outline: 2px solid #2256c3;
+  outline-offset: 3px;
+}
+.desk.os .cork .pin.faded {
+  opacity: 0.2;
+  filter: saturate(0.3);
+}
+.desk.os .cork.tidy .pin {
+  transition:
+    left 0.5s cubic-bezier(0.2, 0.8, 0.3, 1),
+    top 0.5s cubic-bezier(0.2, 0.8, 0.3, 1),
+    transform 0.5s ease;
+}
+.desk.os .cork .pin.leaving {
+  animation: bd-fly 0.18s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes bd-fly {
+  to {
+    opacity: 0;
+    transform: translateX(-90px) scale(0.6) rotate(var(--r, 0deg));
+  }
+}
+.desk.os .pin-bar {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #161a33;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  color: #fff;
+  white-space: nowrap;
+  animation: mk-fade 0.12s ease-out;
+}
+.desk.os .pin-bar .sw {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: var(--note);
+  cursor: pointer;
+}
+.desk.os .pin-bar .sw.on {
+  box-shadow: 0 0 0 2px #161a33, 0 0 0 4px #fff;
+}
+.desk.os .pin-bar .pb {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  font: 700 12px/1.2 var(--ui);
+  cursor: pointer;
+}
+.desk.os .pin-bar .pb:hover,
+.desk.os .pin-bar .pb:focus-visible {
+  background: rgba(255, 255, 255, 0.26);
+  outline: none;
+}
+.desk.os .pin-bar .pb.danger:hover {
+  background: #e8443a;
+}
+.desk.os .bd-ghost {
+  position: absolute;
+  z-index: 60;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #161a33;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: 700 12px/1.2 var(--ui);
+  pointer-events: none;
+}
+.desk.os .bd-empty {
+  align-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.desk.os .bd-empty span {
+  font-size: 40px;
+}
+.desk.os .bd-empty b {
+  font-size: 16px;
+}
+.desk.os .bd-empty p {
+  max-width: 260px;
+  margin: 0;
+}
+.desk.os .bd-empty .btn {
+  margin-top: 8px;
+  pointer-events: auto;
+}
+.desk.os .pin.polaroid span {
+  overflow: hidden;
+  padding: 0 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* boards on a phone: boards as a row of chips, then the bar, then the cork */
+@media (max-width: 759px) {
+  .desk.os .bd {
+    display: flex;
+    flex-direction: column;
+  }
+  .desk.os .bd-list {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    overflow: auto hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .desk.os .bd-list h3 {
+    flex: none;
+    margin: 0;
+    font-size: 0;
+  }
+  .desk.os .bd-list h3:not(:has(.bd-plus)),
+  .desk.os .bd-list li.with,
+  .desk.os .bd-list li small {
+    display: none;
+  }
+  .desk.os .bd-list ul {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+  }
+  .desk.os .bd-list li {
+    flex: none;
+    white-space: nowrap;
+  }
+  .desk.os .bd-main {
+    flex: 1;
+  }
+  .desk.os .bd-bar {
+    position: relative;
+    padding: 10px 12px;
+  }
+  .desk.os .bd-row1 {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .desk.os .bd-id {
+    flex: 1 1 100%;
+  }
+  .desk.os .bd-acts {
+    flex: 1 1 100%;
+  }
+  .desk.os .bd-acts > .btn,
+  .desk.os .bd-host,
+  .desk.os .bd-host > .btn {
+    flex: 1;
+  }
+  .desk.os .bd-host {
+    position: static;
+  }
+  .desk.os .bd-host > .btn {
+    width: 100%;
+  }
+  .desk.os .bd-menu {
+    top: 100%;
+    right: 8px;
+    left: 8px;
+    width: auto !important;
+    margin-top: 2px;
+  }
+  .desk.os .bd-filters {
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+    overflow-x: auto;
+  }
+  .desk.os .bd-filters .ph-tab {
+    flex: none;
+  }
+}
