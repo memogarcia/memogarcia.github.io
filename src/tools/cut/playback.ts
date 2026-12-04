@@ -105,7 +105,7 @@ export function startPlayback(): void {
   if (S.exporting) return;
   const total = E.computeProjectDuration(project().clips);
   if (total <= 0) {
-    showToast('Add a clip or load the demo reel first');
+    showToast('Add a clip first');
     return;
   }
   closeTransitionPopover();

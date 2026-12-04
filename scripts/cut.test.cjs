@@ -311,40 +311,4 @@ with wrap`;
   assert.equal(E.formatTimecode(119.95, false), '01:59');
 }
 
-// The photo film covers 30 seconds, and every sound stays inside its recorded source.
-{
-  const { cutLastTrain, reelPhotos } = require(path.join(SRC, 'demo-sequence.ts'));
-  const media = {
-    station: { id: 'station', kind: 'audio', duration: 30 },
-    departure: { id: 'departure', kind: 'audio', duration: 6.621 },
-  };
-  for (const [id, name] of Object.entries(reelPhotos)) media[id] = { id, name, kind: 'image' };
-  const clips = cutLastTrain(media);
-  const shots = clips.filter((c) => c.track === 'video');
-  let end = 0;
-  for (const shot of shots) {
-    assert.equal(shot.start, end);
-    assert.ok(shot.sourceStart + shot.speed * shot.duration <= shot.mediaDuration);
-    end += shot.duration;
-  }
-  assert.equal(end, 30);
-  assert.equal(E.computeProjectDuration(clips), 30);
-  assert.ok(shots.every((c) => c.kind === 'image'));
-  const sounds = clips.filter((c) => c.track === 'audio');
-  assert.equal(sounds[0].start, 0);
-  assert.equal(sounds[0].duration, end);
-  for (const sound of sounds) {
-    assert.ok(sound.sourceStart + sound.duration * sound.speed <= sound.mediaDuration);
-    assert.ok(sound.start + sound.duration <= end);
-  }
-  // Sound leads the departure shot, rather than restarting abruptly with the picture.
-  assert.ok(sounds[1].start < shots.find((c) => c.mediaId === 'blur').start);
-  for (const key of Object.keys(reelPhotos)) {
-    assert.ok(readFileSync(path.join(ROOT, `static/img/cut-last-train-${key}-photo.webp`)).length > 1000);
-  }
-  for (const key of ['station', 'departure']) {
-    assert.ok(readFileSync(path.join(ROOT, `static/demos/cut-last-train-${key}.mp3`)).length > 1000);
-  }
-}
-
-console.log('Cut engine, demo timing, transitions, captions, history, and HTML integration checks passed.');
+console.log('Cut engine, transitions, captions, history, and HTML integration checks passed.');

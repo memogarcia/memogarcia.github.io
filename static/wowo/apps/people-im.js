@@ -1,5 +1,5 @@
 import { $, $$ } from "../desk.js";
-import { format, loadIm, sendIm } from "../talk.js";
+import { format, loadIm, sendIm, sendBuzz } from "../talk.js";
 
 const lbl = (el) => el.textContent.trim();
 
@@ -9,14 +9,15 @@ const TOOLS = {
   I: "Italic",
   U: "Underline",
   A: "Red text",
-  "🙂": "Smile"
+  "🙂": "Smile",
+  "🫨": "Buzz"
 };
 function imOpened(win) {
   for (const span of $$(".tools > span:not(.sep)", win)) {
     span.setAttribute("role", "button");
     span.tabIndex = 0;
     span.setAttribute("aria-label", TOOLS[lbl(span)] || lbl(span));
-    if (TOOLS[lbl(span)] !== "Smile")
+    if (TOOLS[lbl(span)] !== "Smile" && TOOLS[lbl(span)] !== "Buzz")
       span.setAttribute("aria-pressed", String(span.classList.contains("on")));
   }
   loadIm(win);
@@ -25,7 +26,8 @@ function imClick(event, win) {
   const tool = event.target.closest(".tools > span:not(.sep)");
   if (!tool) return false;
   const input = $("input[name=say]", win);
-  if (lbl(tool) === "🙂") input.value += "🙂";
+  if (lbl(tool) === "🫨") sendBuzz(win);
+  else if (lbl(tool) === "🙂") input.value += "🙂";
   else {
     tool.classList.toggle("on");
     tool.setAttribute("aria-pressed", String(tool.classList.contains("on")));

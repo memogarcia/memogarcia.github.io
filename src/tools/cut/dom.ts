@@ -28,7 +28,6 @@ export const el = {
   importBtn: btn('import-btn'),
   fileInput: input('file-input'),
   mediaList: div('media-list'),
-  reelCredits: byId<HTMLDetailsElement>('reel-credits'),
 
   // Left drawer tabs & captions
   tabMedia: div('tab-media'),
@@ -45,7 +44,6 @@ export const el = {
   previewCanvas: canvas('preview-canvas'),
   stageEmpty: div('stage-empty'),
   emptyImportBtn: btn('empty-import-btn'),
-  emptyDemoBtn: btn('empty-demo-btn'),
   timeCurrent: span('time-current'),
   timeTotal: span('time-total'),
   jumpStartBtn: btn('jump-start-btn'),

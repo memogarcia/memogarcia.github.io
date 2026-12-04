@@ -96,6 +96,7 @@
         <span class="logo" role="img" aria-label="wowo"><span>w</span><i></i><span>w</span><i></i></span>
         <p class="tagline">Pick a name. No password. Talk for an hour.</p>
         <label class="idrow"><span class="bi m c-blue">🙂</span><input class="nm field-bare" name="screen" placeholder="pick a screen name" maxlength="20" autocomplete="nickname" autocapitalize="none" spellcheck="false" aria-label="Screen name"></label>
+        <label class="so-agree"><input type="checkbox" name="terms"><span>I agree to the <a href="https://wowo.social/terms" target="_blank" rel="noopener">terms</a>. I'm responsible for what I post, and I won't post anything illegal.</span></label>
         <p class="so-note" role="alert" hidden></p>
         <a class="btn go big" href="#here">Sign on</a>
         <div class="opts">
@@ -105,7 +106,7 @@
         <span class="waited" style="display:none"><svg class="px"><use href="#px-note"/></svg>checking who is here…</span>
       </div>
     </section>
-  <p class="foot-note"><span>wowo is live. Everyone starts fresh at the top of every hour. Be kind: what you say is kept.</span></p>
+  <p class="foot-note"><span>wowo is live and we're testing it, so it resets every 60 minutes, on the hour. Be kind: what you say is kept, and you are responsible for it.</span></p>
 </div>
 
 <div class="desk os sky-day" id="desk" hidden>
@@ -123,11 +124,13 @@
     <a class="icon" href="#room"><span class="bi app c-grape">💬</span>Chat rooms</a>
     <a class="icon" href="#find"><span class="bi app c-teal">🔎</span>Find people</a>
     <a class="icon" href="#music"><span class="bi app c-graph">🎧</span>Music</a>
+    <a class="icon" href="#video"><span class="bi app c-graph">📺</span>Video</a>
     <a class="icon" href="#plans"><span class="bi app c-pink">📅</span>Plans</a>
     <a class="icon" href="#boards"><span class="bi app c-sun">📌</span>Boards</a>
     <a class="icon" href="#app-maker"><span class="bi app c-orange">🛠️</span>App maker</a>
     <a class="icon" href="#cut"><span class="bi app c-pink">✂️</span>Cut</a>
     <a class="icon" href="#typewriter"><span class="bi app c-sun">⌨️</span>Typewriter</a>
+    <a class="icon" href="#why"><span class="bi app c-sun">💌</span>Why wowo</a>
     <a class="icon" href="#stay"><span class="bi app c-lime">🔑</span>Stay on wowo</a>
   </div>
 
@@ -137,6 +140,7 @@
     <button class="home" type="button" aria-label="wowo menu" aria-expanded="false"><span class="appicon"><i></i><i></i></span></button>
     <div class="tasks"></div>
     <span class="tray">
+      <span class="hourleft" role="timer" aria-live="off" tabindex="0" aria-describedby="hourleft-tip" hidden><span aria-hidden="true">⏳</span><b></b><span class="hl-tip" id="hourleft-tip" role="tooltip"><strong>Time left this hour</strong><span class="hl-at"></span>We're testing wowo, so it resets every 60 minutes, on the hour. Everyone signs off and the friend list empties. Sign on again to start a fresh hour.</span></span>
       <button class="snd" type="button" aria-pressed="true" aria-label="Sounds">♪</button>
       <span class="clock"></span>
     </span>

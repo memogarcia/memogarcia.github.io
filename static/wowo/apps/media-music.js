@@ -5,6 +5,7 @@
 import { $, $$, toast, esc, home_pos, place } from "../desk.js";
 import * as audio from "./winamp-audio.js";
 import { markup } from "./winamp-ui.js";
+import { openVideo } from "./winamp-video.js";
 import { paintLabels, drawTime, drawVis, drawText, textStrip, textWidth, visMoving, VIS_MODES } from "./winamp-draw.js";
 import { pl, curIndex, display, fmt, addTracks, release, totals, renderList, firstSelected, listAction, bindScroll } from "./winamp-playlist.js";
 import { isAudio, fileTrack, probe } from "./winamp-files.js";
@@ -368,6 +369,8 @@ const ACTIONS = {
   eject: () => openFiles("replace"),
   "add-file": () => openFiles("append"),
   "add-dir": () => openFiles("append", true),
+  "add-url": () => openVideo(),
+  video: () => openVideo(),
   info: fileInfo,
   about: () => toast("<b>Winamp 2.95</b>, wowo edition. It really whips the llama's ass."),
   shuffle: () => ((s.shuffle = !s.shuffle), paintInfo(), save()),

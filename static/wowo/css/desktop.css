@@ -23,6 +23,11 @@ body.os { margin: 0; background: #05060d; }
 .desk.os { display: block; }
 .desk.os .win { position: absolute; max-width: none; contain: layout paint; }
 .desk.os .win .log, .desk.os .win input, .desk.os .win [contenteditable] { user-select: text; -webkit-user-select: text; }
+/* Text in app windows can be selected and copied. Title bars, buttons, icons,
+   sliders and Winamp's skin stay unselectable so dragging and clicking feel right. */
+.desk.os .win > :not(.bar) { user-select: text; -webkit-user-select: text; }
+.desk.os .win :is(button, .btn, a.x, .bi, .appicon, .px, [role="slider"], [role="tab"], [draggable="true"], .wc),
+.desk.os .wa-win .wa { user-select: none; -webkit-user-select: none; }
 .desk.os .win.opening { animation: os-open .14s cubic-bezier(.2, .8, .3, 1); }
 .desk.os .win.closing { animation: os-close .11s ease-in forwards; pointer-events: none; }
 .desk.os .win.minimizing { animation: os-min .15s ease-in forwards; pointer-events: none; transform-origin: 50% 100%; }
@@ -231,3 +236,70 @@ body.os { margin: 0; background: #05060d; }
 .desk.os .acc-done { margin: 0; padding: 6px 8px; border-radius: 6px; background: var(--tint, #daf3c9); font-weight: 700; }
 .desk.os .acc-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .desk.os .acc .foot { margin: 0 -14px; }
+
+/* Sign on: agree to the terms */
+.so .so-agree { display: flex; gap: 8px; align-items: flex-start; width: 100%; margin: 2px 0 0; color: var(--mute); font-size: 12px; line-height: 1.4; text-align: left; cursor: pointer; }
+.so .so-agree input { flex: none; width: 15px; height: 15px; margin: 1px 0 0; accent-color: #2256c3; }
+.so .so-agree a { color: #2256c3; }
+
+/* Why wowo: a short letter */
+.desk.os .win.why-win { display: flex; flex-direction: column; height: var(--h); }
+.desk.os .why-text { flex: 1; min-height: 0; overflow: auto; padding: 18px 24px 22px; background: #fffdf6; font-size: 14px; line-height: 1.6; }
+.desk.os .why-text h2 { margin: 0 0 10px; font: 700 24px/1.2 var(--fun, inherit); }
+.desk.os .why-text h3 { margin: 20px 0 6px; font: 600 16px/1.3 var(--fun, inherit); }
+.desk.os .why-text p { margin: 0 0 10px; }
+.desk.os .why-sign { margin-top: 18px !important; font-weight: 700; }
+
+/* The hour countdown in the tray */
+.desk.os .tray .hourleft { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px rgba(22, 26, 51, .14); color: var(--ink, #161a33); font-size: 12px; cursor: default; }
+.desk.os .tray .hourleft[hidden] { display: none; }
+.desk.os .tray .hourleft b { min-width: 3.6ch; font: 700 12px/1 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; text-align: right; }
+.desk.os .tray .hourleft.soon { background: #ffe1b8; box-shadow: inset 0 0 0 1px #e8a04a; color: #6b3a00; }
+.desk.os .tray .hourleft.last { background: #ffd2cc; box-shadow: inset 0 0 0 1px #d9483a; color: #8a1c12; animation: hourleft-pulse 1s ease-in-out infinite; }
+@keyframes hourleft-pulse { 50% { background: #fff0ed; } }
+@media (prefers-reduced-motion: reduce) { .desk.os .tray .hourleft.last { animation: none; } }
+.desk.os .tray .hourleft { position: relative; }
+.desk.os .tray .hourleft:focus-visible { outline: 2px solid #2256c3; outline-offset: 2px; }
+.desk.os .hl-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 240px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(22, 26, 51, .14), 0 10px 24px -8px rgba(22, 26, 51, .45);
+  color: var(--ink, #161a33);
+  font: 12px/1.45 var(--ui, system-ui, sans-serif);
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  transform: translateY(4px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .12s ease, transform .12s ease, visibility 0s .12s;
+}
+.desk.os .hl-tip::after { content: ""; position: absolute; right: 22px; bottom: -5px; width: 10px; height: 10px; background: #fff; transform: rotate(45deg); box-shadow: 1px 1px 0 rgba(22, 26, 51, .1); }
+.desk.os .hl-tip strong { font-size: 13px; }
+.desk.os .hl-at { font-weight: 700; }
+.desk.os .tray .hourleft:is(:hover, :focus-visible) .hl-tip { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+
+/* Buzz: the IM window shakes */
+.desk.os .win.buzzing { animation: buzz .7s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes buzz {
+  0%, 100% { translate: 0 0; }
+  10%, 50%, 90% { translate: -9px 3px; }
+  20%, 60% { translate: 9px -4px; }
+  30%, 70% { translate: -7px -3px; }
+  40%, 80% { translate: 7px 4px; }
+}
+.desk.os .log .buzz-line { margin: 6px 0; color: #b4231a; font-weight: 700; font-style: italic; }
+.desk.os .tools > span.buzz { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) {
+  .desk.os .win.buzzing { animation: buzz-flash .7s ease both; }
+  @keyframes buzz-flash { 30%, 70% { box-shadow: 0 0 0 4px #ff8a00; } }
+}

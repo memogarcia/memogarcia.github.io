@@ -54,6 +54,8 @@
 <script src="{{ $theme.RelPermalink }}"></script>
 {{ $style := resources.Get "blog/style.css" | fingerprint }}
 <link rel="stylesheet" href="{{ $style.RelPermalink }}">
+{{ $sky := resources.Get "blog/sky.css" | fingerprint }}
+<link rel="stylesheet" href="{{ $sky.RelPermalink }}">
 {{ if eq .Section "posts" }}
 {{ with .File }}
   {{ with resources.Get (printf "blog/posts/%s.css" .BaseFileName) }}

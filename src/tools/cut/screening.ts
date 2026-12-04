@@ -1,6 +1,5 @@
 // Use the actual editor canvas in a native modal: one renderer, with focus contained by the browser.
 import { computeProjectDuration, formatTimecode } from './engine/index.ts';
-import { REEL_ID } from './demo-sequence.ts';
 import { el } from './dom.ts';
 import { pausePlayback, renderPreview, seekTo, sizePreviewCanvas } from './playback.ts';
 import { project, S } from './state.ts';
@@ -31,8 +30,6 @@ export function openScreening(): void {
   placeholder = document.createComment('editor preview');
   stage.before(placeholder);
   dialog.append(stage);
-  const demo = project().clips.some((clip) => clip.mediaId?.startsWith(REEL_ID));
-  document.querySelector('#screening-title')!.textContent = demo ? 'Last Train / A photo film' : 'Preview';
   dialog.showModal();
   document.body.classList.add('is-screening');
   // A screening cannot drag a selected title or reframe an image accidentally.
@@ -57,7 +54,7 @@ function restoreStage(): void {
   el.previewCanvas.style.removeProperty('pointer-events');
   sizePreviewCanvas();
   renderPreview();
-  // Demo controls can be hidden after loading; always provide a visible return point.
+  // The focused control can be hidden meanwhile; always provide a visible return point.
   const target = returnFocus && returnFocus.tabIndex >= 0 && returnFocus.getClientRects().length ? returnFocus : openButton;
   target?.focus({ preventScroll: true });
 }

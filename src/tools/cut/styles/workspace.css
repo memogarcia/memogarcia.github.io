@@ -413,22 +413,6 @@
   font-size: 14px;
 }
 
-/* The sample is an aside, not a second call to action. */
-.stage-empty-link {
-  margin-top: 14px;
-  padding: 6px 8px;
-  border: 0;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.stage-empty-link:hover:not(:disabled) {
-  color: var(--ink);
-}
-
 /* Transport bar */
 
 .transport {

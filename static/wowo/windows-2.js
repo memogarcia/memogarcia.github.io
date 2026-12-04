@@ -183,6 +183,7 @@ document.querySelector("#desk .os-toasts").insertAdjacentHTML("beforebegin", `
         <li><a href="#here"><span class="appicon"><i></i><i></i></span>Friend list</a></li>
         <li><a href="#my-page"><span class="bi c-blue">🐞</span>My page</a></li>
         <li><a href="#apps"><span class="bi c-graph">🎧</span>Music</a></li>
+        <li><a href="#video"><span class="bi c-graph">📺</span>Video</a></li>
         <li class="hl"><a href="#apps"><span class="bi c-pink">📅</span>Plans</a></li>
         <li><a href="#room"><span class="bi c-grape">💬</span>Chat rooms</a></li>
         <li><a href="#find"><span class="bi c-teal">🔎</span>Find people</a></li>
@@ -192,6 +193,7 @@ document.querySelector("#desk .os-toasts").insertAdjacentHTML("beforebegin", `
         <li><a href="#cut"><span class="bi c-pink">✂️</span>Cut</a></li>
         <li><a href="#typewriter"><span class="bi c-sun">⌨️</span>Typewriter</a></li>
         <hr>
+        <li><a href="#why"><span class="bi c-sun">💌</span>Why wowo</a></li>
         <li><a href="#stay"><span class="bi c-lime">🔑</span>Stay on wowo<small>KEEP YOUR NAME</small></a></li>
         <li><a href="#away"><svg class="px"><use href="#px-note"/></svg>Away message</a></li>
         <li><a href="#sign-off"><svg class="px"><use href="#px-door-shut"/></svg>Sign off<small>DOOR CLOSES</small></a></li>

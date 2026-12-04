@@ -3,7 +3,6 @@ import * as E from './engine/index.ts';
 import type { AspectKey, Quality, Track } from './engine/index.ts';
 import { closeVideoGaps, deleteSelected, duplicateSelected, fitTimelineZoom, setZoom, splitAtPlayhead } from './actions.ts';
 import { scheduleAllAudioFrom, setMasterMuted } from './audio.ts';
-import { loadDemoReel } from './demo.ts';
 import { byId, closestFrom, el } from './dom.ts';
 import { closeExportModal, openExportModal, startExport, updateExportSummary } from './export.ts';
 import { commitState, redo, selectClip, undo } from './history.ts';
@@ -46,7 +45,6 @@ function wireLibrary(): void {
     el.fileInput.value = '';
     void ingestFiles(files);
   });
-  el.emptyDemoBtn.addEventListener('click', () => void loadDemoReel());
   el.tlTextBtn.addEventListener('click', () => addTextAtPlayhead('caption'));
 }
 

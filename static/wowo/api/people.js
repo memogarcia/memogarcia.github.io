@@ -133,20 +133,25 @@ export const clearMissed = () => request("DELETE", "/api/me/missed");
 
 /**
  * What the sign on screen shows: the last name used and how the hour stands.
- * @endpoint GET /api/world → { epoch, resetsAt, online, people }
+ * @endpoint GET /api/world → { epoch, resetsAt, online, people, terms }
  */
+let terms = null; // the terms version the server asks people to agree to
+export const termsVersion = () => terms;
 export async function getSession() {
   const world = await live.getWorld();
+  if (world.terms) terms = world.terms;
   return { screenName: live.lastName(), waited: 0, world };
 }
 
 /**
  * Signs on with a screen name (or as the same person again this hour) and
  * opens the push socket.
- * @endpoint POST /api/session { screenName, asAway?, sounds? } → { token, me, waited } | 400 bad_name | 409 name_taken
+ * `terms` is the version of wowo.social/terms they agreed to (from /api/world).
+ * @endpoint POST /api/session { screenName, terms, asAway?, sounds? } → { token, me, waited } | 400 bad_name | 400 terms | 409 name_taken
  */
 export async function signOn({ screenName = "", asAway = false, sounds = true } = {}) {
-  const session = await live.signOn(screenName, { asAway, sounds });
+  if (!terms) await getSession().catch(() => {});
+  const session = await live.signOn(screenName, { asAway, sounds, terms: terms ?? "" });
   setMe(session.me);
   remember(session.me);
   live.connect(pass);

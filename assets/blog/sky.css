@@ -1,0 +1,88 @@
+/* Theme change as a sky: the new appearance sweeps down at dusk and up at dawn,
+   while the toggle's icons set and rise on an arc. Ported from Midflight. */
+:root {
+  --ease-sky: cubic-bezier(0.45, 0, 0.2, 1);
+  --duration-sky: 900ms;
+}
+
+.theme-control > svg {
+  view-transition-name: theme-sky;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+
+.theme-control > svg > g {
+  display: inline !important;
+  transform-box: view-box;
+  transform-origin: 50% 210%;
+  animation: 0s var(--ease-sky) both sky-body-set;
+  will-change: transform, opacity;
+}
+
+:root[data-theme="device"] .theme-control > svg > .theme-icon-device,
+:root[data-theme="light"] .theme-control > svg > .theme-icon-light,
+:root[data-theme="dark"] .theme-control > svg > .theme-icon-dark {
+  animation-name: sky-body-rise;
+}
+
+:root[data-sky] .theme-control > svg > g {
+  animation-duration: var(--duration-sky);
+}
+
+@keyframes sky-body-rise {
+  from { transform: rotate(-70deg); opacity: 0; }
+  to { transform: rotate(0deg); opacity: 1; }
+}
+
+@keyframes sky-body-set {
+  from { transform: rotate(0deg); opacity: 1; }
+  to { transform: rotate(70deg); opacity: 0; }
+}
+
+:root:is([data-sky="dusk"], [data-sky="dawn"]) *:not(.theme-control > svg, .theme-control > svg *),
+:root:is([data-sky="dusk"], [data-sky="dawn"]) *::before,
+:root:is([data-sky="dusk"], [data-sky="dawn"]) *::after {
+  transition: none !important;
+}
+
+:root[data-sky]::view-transition-group(*),
+:root[data-sky]::view-transition-old(*),
+:root[data-sky]::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-sky]::view-transition-old(theme-sky) {
+  display: none;
+}
+
+:root[data-sky]::view-transition-new(root) {
+  mask-repeat: no-repeat;
+  mask-size: 100% 260%;
+  animation: var(--duration-sky) var(--ease-sky) both;
+  will-change: mask-position;
+}
+
+:root[data-sky="dusk"]::view-transition-new(root) {
+  mask-image: linear-gradient(to bottom, #000 38.5%, transparent 61.5%);
+  animation-name: sky-dusk;
+}
+
+:root[data-sky="dawn"]::view-transition-new(root) {
+  mask-image: linear-gradient(to top, #000 38.5%, transparent 61.5%);
+  animation-name: sky-dawn;
+}
+
+@keyframes sky-dusk {
+  from { mask-position: 0 100%; }
+  to { mask-position: 0 0; }
+}
+
+@keyframes sky-dawn {
+  from { mask-position: 0 0; }
+  to { mask-position: 0 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-control > svg > g { animation-duration: 0s !important; }
+}
