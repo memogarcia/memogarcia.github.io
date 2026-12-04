@@ -39,7 +39,11 @@ import {
   signOff as apiSignOff,
   setStatus as apiSetStatus,
   getMissed,
-  saveAwayMessage
+  saveAwayMessage,
+  typingTo,
+  onSignedOut,
+  minutesLeft,
+  scheduleReset
 } from "./api/people.js";
 
 // ---------- people (kept for apps that look names up) ----------
@@ -60,16 +64,25 @@ export function readPeople() {
   showWaited();
 }
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+/** Fills the sign on box with the last name used and shows who is here. */
 async function showWaited() {
   const el = $(".waited", login);
-  if (!el) return;
+  const field = $("input[name=screen]", login);
   try {
-    const { waited } = await getSession();
-    el.style.display = waited === 0 ? "none" : "";
-    el.lastChild.textContent = `${plural(waited, "message", "messages")} waited for you`;
+    const { screenName, world } = await getSession();
+    if (field && !field.value) field.value = screenName;
+    if (!el) return;
+    el.style.display = "";
+    el.lastChild.textContent = `${plural(world.online, "person", "people")} here now · fresh start in ${plural(minutesLeft(world.resetsAt), "minute", "minutes")}`;
   } catch {
-    el.style.display = "none";
+    if (el) el.style.display = "none";
   }
+}
+function loginNote(text) {
+  const note = $(".so .so-note", login);
+  if (!note) return;
+  note.textContent = text;
+  note.hidden = !text;
 }
 
 // ---------- IM windows ----------
@@ -361,6 +374,34 @@ export async function signOff() {
   } catch (error) {
     return toast(esc(error.message));
   }
+  toLogin();
+}
+/** Puts the signed-on person's name and face where the desktop shows "you". */
+function paintIdentity() {
+  const face = (el) => {
+    if (!el) return;
+    el.textContent = ME.emoji;
+    el.className = el.className.replace(/\bc-[a-z]+\b/, ME.color);
+  };
+  face($(".icons a[href='#my-page'] .bi", desk));
+  face($(".bi", saver));
+  const who = $(":scope > div > b", saver);
+  if (who) who.textContent = ME.screenName;
+  const menuWho = $(".menu .who", desk);
+  if (menuWho) {
+    face($(".bi", menuWho));
+    menuWho.lastChild.textContent = ME.screenName;
+  }
+  face($(".menu a[href='#my-page'] .bi", desk));
+  const me = $(".win .me", desk);
+  if (me) {
+    face($(".bi", me));
+    const name = $(".nm", me);
+    if (name) name.textContent = ME.screenName;
+  }
+}
+/** Puts the desktop away and shows the sign on screen. */
+function toLogin(note = "") {
   stopListening();
   chime(DOOR_SHUT);
   for (const w of allWins()) {
@@ -372,22 +413,49 @@ export async function signOff() {
   saver.hidden = true;
   desk.hidden = true;
   login.hidden = false;
+  loginNote(note);
   readPeople();
-  setTimeout(() => $(".btn.go", login)?.focus(), 50);
+  setTimeout(() => $("input[name=screen]", login)?.focus(), 50);
 }
+onSignedOut((reason) => {
+  if (desk.hidden) return readPeople();
+  toLogin(
+    reason === "reset"
+      ? "A new hour started. Everyone starts fresh: pick a name and sign on."
+      : "You were signed off. Sign on again."
+  );
+});
 export async function signOn() {
   if (busy) return;
   busy = true;
   const [sounds, asAway] = $$(".check .box", login).map(
     (b) => b.textContent === "✓"
   );
+  const screenName = ($("input[name=screen]", login)?.value || "").trim();
+  if (!screenName) {
+    busy = false;
+    loginNote("Pick a screen name first.");
+    return $("input[name=screen]", login)?.focus();
+  }
   try {
     setSounds(Boolean(sounds));
-    await apiSignOn({ asAway: Boolean(asAway), sounds: Boolean(sounds) });
+    await apiSignOn({ screenName, asAway: Boolean(asAway), sounds: Boolean(sounds) });
   } catch (error) {
     busy = false;
-    return toast(esc(error.message));
+    loginNote(error.message);
+    return $("input[name=screen]", login)?.select();
   }
+  loginNote("");
+  paintIdentity();
+  getSession()
+    .then(({ world }) =>
+      scheduleReset(
+        world.resetsAt,
+        (m) => toast(`<b>wowo starts fresh in ${m} minutes</b><small>EVERYONE SIGNS OFF AT THE TOP OF THE HOUR</small>`, { ms: 9000 }),
+        () => !desk.hidden && toLogin("A new hour started. Everyone starts fresh: pick a name and sign on.")
+      )
+    )
+    .catch(() => {});
   busy = false;
   readPeople();
   listen();
@@ -396,7 +464,17 @@ export async function signOn() {
   setStatus(asAway ? "away" : "here");
   chime(DOOR_OPEN);
   open(winBy("Friend list"), { focus: false });
-  if (!phone.matches) im("kai_skates");
-  else focus(winBy("Friend list"));
+  focus(winBy("Friend list"));
+  toast(`<b>You're on as ${esc(ME.screenName)}</b><small>SAY HI IN THE LOBBY · CLICK TO JOIN</small>`, {
+    onClick: () => $(`.icons a[href="#room"]`, desk)?.click(),
+    ms: 8000
+  });
 }
 export { isOpen };
+
+// Tell the other person you are typing.
+desk.addEventListener("input", (event) => {
+  if (!event.target.matches?.("input[name=say]")) return;
+  const win = event.target.closest(".win[data-im], .win[data-im-main]");
+  if (win) typingTo(imName(win));
+});

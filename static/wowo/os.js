@@ -138,6 +138,14 @@ login.addEventListener("click", (event) => {
   }
 });
 
+login.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.matches("input[name=screen]")) {
+    event.preventDefault();
+    setSounds($(".check .box", login)?.textContent === "✓");
+    signOn();
+  }
+});
+
 for (const type of ["pointerdown", "keydown"]) saver.addEventListener(type, comeBack);
 document.addEventListener("keydown", () => {
   if (!saver.hidden) comeBack();

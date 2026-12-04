@@ -1,456 +1,166 @@
-// People, friends, presence, IMs, away messages, sign on and off. Other api/
-// files import `person` and `PEOPLE` from here to show names, faces and colors.
+// People, friends, presence, IMs, away messages, sign on and off: the live
+// wowo API (see ../live.js). Everyone signed on this hour is on everyone's
+// friend list. Other api/ files still import `person`, `PEOPLE` and `FRIENDS`
+// from here for the preview apps that are not live yet (photos, pages, plans).
 //
-// Owner: the people app (friend list, IMs, away, sign on and off).
-//
-// The mock server also plays the other people: they sign on, go away, type
-// and answer. The UI only renders data and listens to push events:
+// Push events from the server, re-emitted to the apps:
 //   "presence.changed" { screenName, status, away, was }
-//   "friends.changed"  { added }
 //   "im.message"       { name, message }   a message from someone else
 //   "im.typing"        { name, typing }
 //   "me.missed"        { count }           while away, a message arrived
-import { ME, reply, fail, emit, newId, now } from "./mock.js";
+import { ME, setMe, request, emit } from "./mock.js";
+import * as live from "../live.js";
+import { PEOPLE, FRIENDS, timing } from "./people-data.js";
 
-import {
-  PEOPLE,
-  FRIENDS,
-  MOODS,
-  timing,
-  SEED,
-  TALK,
-  ANY,
-  AWAYS,
-  SAVED,
-  ARRIVALS
-} from "./people-data.js";
+export { PEOPLE, FRIENDS, timing, ME };
 
-export { PEOPLE, FRIENDS, timing };
+const enc = encodeURIComponent;
 
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
-const between = ([min, max]) => min + Math.random() * (max - min);
-const timers = new Set();
-function later(fn, ms) {
-  const timer = setTimeout(() => {
-    timers.delete(timer);
-    fn();
-  }, ms);
-  timer.unref?.();
-  timers.add(timer);
-  return timer;
-}
-function stopTimers() {
-  for (const timer of timers) clearTimeout(timer);
-  timers.clear();
+/** Keeps a real person's card where `person()` and the preview apps find it. */
+function remember(card) {
+  if (!card?.screenName) return card;
+  PEOPLE[card.screenName] = { ...(PEOPLE[card.screenName] ?? {}), ...card };
+  return card;
 }
 
-const me = {
-  on: false,
-  status: "here",
-  away: null,
-  autoReply: true,
-  sounds: true,
-  signOffMessage: "sleeping 💤 talk tmrw"
-};
-let saved = [...SAVED];
-let waited = 2;
-let missed = [];
-let pending = [];
-let conversations = new Map();
-
-function msg(from, text, kind = "msg", format = null) {
-  return { id: newId("msg"), from, text, format, at: now(), kind };
-}
-function convOf(name) {
-  if (!conversations.has(name))
-    conversations.set(name, {
-      name,
-      messages: [],
-      typing: false,
-      autoSent: false,
-      turn: 0,
-      waits: 0
-    });
-  return conversations.get(name);
-}
-function seedKai() {
-  const kai = {
-    name: "kai_skates",
-    typing: true,
-    autoSent: false,
-    turn: 0,
-    waits: 0,
-    messages: [
-      msg("kai_skates", "JUNE. you're on!!"),
-      msg(ME.screenName, "hiii :) just got home"),
-      msg("kai_skates", "skate park later? noor's coming"),
-      msg(ME.screenName, "can't, climbing at 6:30. tmrw?")
-    ]
-  };
-  conversations.set("kai_skates", kai);
-  const priya = convOf("priyaaa");
-  priya.messages = [
-    msg(ME.screenName, "call me when you're back??"),
-    msg(null, "Your message waits. priyaaa sees it when they sign on.", "sys")
-  ];
-  priya.waits = 1;
-}
-seedKai();
-
-function setPresence(screenName, status, away = null) {
-  const p = PEOPLE[screenName];
-  if (!p || (p.status === status && p.away === away)) return;
-  const was = p.status;
-  p.status = status;
-  p.away = status === "here" ? null : (away ?? p.away);
-  emit("presence.changed", { screenName, status, away: p.away, was });
-  if (status === "here" && was === "off") theySeeIt(screenName);
-}
-
-/** A friend who signs on answers a message that waited for them. */
-function theySeeIt(name) {
-  const conv = conversations.get(name);
-  if (!conv?.waits || !me.on) return;
-  conv.waits = 0;
-  later(() => {
-    if (me.on) deliver(name, pick(TALK[name] ?? ANY));
-  }, between(timing.signOnReply));
-}
-
-function deliver(name, text) {
-  const conv = convOf(name);
-  conv.typing = false;
-  const message = msg(name, text);
-  conv.messages.push(message);
-  emit("im.typing", { name, typing: false });
-  emit("im.message", { name, message });
-  return message;
-}
-
-/** One change in who is here: someone signs on, goes away, comes back or signs off. Returns it. */
-export function stepPresence() {
-  const name = pick(FRIENDS);
-  const p = PEOPLE[name];
-  if (p.status === "off") setPresence(name, "here");
-  else if (p.status === "away") setPresence(name, "here");
-  else if (Math.random() < 0.8) setPresence(name, "away", pick(AWAYS));
-  else setPresence(name, "off", null);
-  return { screenName: name, status: p.status };
-}
-function loopPresence() {
-  later(() => {
-    if (!me.on) return;
-    stepPresence();
-    loopPresence();
-  }, between(timing.presence));
+// Every push event passes here first, so the cache stays current whoever listens.
+function pass(topic, payload) {
+  if (topic === "presence.changed" && PEOPLE[payload.screenName]) {
+    PEOPLE[payload.screenName].status = payload.status;
+    PEOPLE[payload.screenName].away = payload.away;
+  }
+  emit(topic, payload);
 }
 
 // ---------- reads ----------
 
-/** A person's public card, or a stand-in for an unknown name. No delay: for rendering. */
+/** A person's card from what this page has seen, or a stand-in. No delay: for rendering. */
 export function person(screenName) {
   return structuredClone(
-    PEOPLE[screenName] ?? {
-      screenName,
-      emoji: "🙂",
-      color: "c-blue",
-      status: "off",
-      away: null
-    }
+    PEOPLE[screenName] ?? { screenName, emoji: "🙂", color: "c-blue", status: "off", away: null }
   );
 }
 
 /**
- * June's friends with their presence. `waits` is how many of June's messages
- * wait for a signed off friend. `mood` and `playing` come from the friend's page.
- * Never a last seen time.
- * @endpoint GET /api/friends → (Person & { waits: number, mood?: string, playing?: string })[]
+ * Everyone signed on this hour, with their presence.
+ * @endpoint GET /api/friends → (Person & { waits: number })[]
  */
-export function listFriends() {
-  return reply(
-    FRIENDS.map((name) => ({
-      ...PEOPLE[name],
-      ...MOODS[name],
-      waits: conversations.get(name)?.waits ?? 0
-    }))
-  );
+export async function listFriends() {
+  const list = await request("GET", "/api/friends");
+  return list.map(remember);
 }
 
 /**
  * One person by exact screen name.
  * @endpoint GET /api/people/{screenName} → Person | 404 not_found
  */
-export function getPerson(screenName) {
-  const found = PEOPLE[screenName];
-  return found
-    ? reply(found)
-    : fail(404, "not_found", `Nobody is called ${screenName}.`);
+export async function getPerson(screenName) {
+  return remember(await request("GET", `/api/people/${enc(screenName)}`));
 }
 
 /**
- * Adds someone to June's friend list. Emits "friends.changed".
- * @endpoint POST /api/friends { screenName } → Person | 404 not_found | 409 already_friends
+ * Everyone here is already a friend; the server says so.
+ * @endpoint POST /api/friends { screenName } → 404 not_found | 409 already_friends
  */
 export function addFriend(screenName) {
-  const found = PEOPLE[screenName];
-  if (!found) return fail(404, "not_found", `Nobody is called ${screenName}.`);
-  if (FRIENDS.includes(screenName))
-    return fail(409, "already_friends", `${screenName} is already your friend.`);
-  FRIENDS.push(screenName);
-  emit("friends.changed", { added: screenName });
-  return reply(found);
+  return request("POST", "/api/friends", { screenName });
 }
 
 /**
- * June's own card with her status and settings.
- * @endpoint GET /api/me → Person & { autoReply: boolean, sounds: boolean, signOffMessage: string }
+ * Your own card with status and settings.
+ * @endpoint GET /api/me → Person & { autoReply, sounds, signOffMessage }
  */
-export function getMe() {
-  const { status, away, autoReply, sounds, signOffMessage } = me;
-  return reply({
-    ...PEOPLE[ME.screenName],
-    status,
-    away,
-    autoReply,
-    sounds,
-    signOffMessage
-  });
+export async function getMe() {
+  return remember(await request("GET", "/api/me"));
 }
 
 // ---------- IMs ----------
 
 /**
- * The conversation with one person, oldest first. Anyone can be messaged.
- * @endpoint GET /api/im/{screenName} → { name, person: Person, messages: Message[], typing: boolean }
+ * The conversation with one person this hour, oldest first.
+ * @endpoint GET /api/im/{screenName} → { name, person, messages: Message[], typing }
  *   Message = { id, from: string|null, text, format: {b,i,u,a}|null, at, kind: "msg"|"auto"|"sys" }
  */
-export function getConversation(name) {
-  const conv = convOf(name);
-  return reply({
-    name,
-    person: person(name),
-    messages: conv.messages,
-    typing: conv.typing
-  });
+export async function getConversation(name) {
+  const conv = await request("GET", `/api/im/${enc(name)}`);
+  remember(conv.person);
+  return conv;
 }
 
 /**
- * Sends an IM. Returns the sent message and the lines the server adds at once
- * (an away friend's auto-reply, or "Your message waits"). A friend who is here
- * types and answers later: listen for "im.typing" and "im.message".
- * @endpoint POST /api/im/{screenName}/messages { text, format } → { message, followups: Message[] } | 400 empty | 409 signed_off
+ * Sends an IM. An away person's auto-reply and "your message waits" come back
+ * at once as `followups`; their answers arrive as "im.message".
+ * @endpoint POST /api/im/{screenName}/messages { text, format } → { message, followups } | 400 empty | 409 signed_off
  */
-export async function sendMessage(name, { text, format } = {}) {
-  const body = String(text ?? "")
-    .trim()
-    .slice(0, 300);
-  if (!body) return fail(400, "empty", "Type a message first.");
-  if (!me.on) return fail(409, "signed_off", "Sign on to send messages.");
-  const conv = convOf(name);
-  const message = msg(ME.screenName, body, "msg", format ?? null);
-  conv.messages.push(message);
-  const them = person(name);
-  const followups = [];
-  if (them.status === "here") {
-    const lines = TALK[name] ?? ANY;
-    const line = lines[conv.turn++ % lines.length];
-    later(
-      () =>
-        me.on &&
-        (conv.typing = true) &&
-        emit("im.typing", { name, typing: true }),
-      between(timing.typingAfter)
+export function sendMessage(name, { text, format } = {}) {
+  return request("POST", `/api/im/${enc(name)}/messages`, { text, format: format ?? null });
+}
+
+const pingers = new Map();
+/** Call on every keystroke in an IM; tells them you are typing. */
+export function typingTo(name) {
+  if (!pingers.has(name))
+    pingers.set(
+      name,
+      live.typingPinger((typing) => request("POST", `/api/im/${enc(name)}/typing`, { typing }))
     );
-    later(() => me.on && deliver(name, line), between(timing.reply));
-  } else if (them.status === "away") {
-    if (!conv.autoSent) {
-      conv.autoSent = true;
-      followups.push(msg(name, them.away || "away", "auto"));
-    }
-    followups.push(msg(null, `Your message waits for ${name}.`, "sys"));
-  } else {
-    conv.waits++;
-    followups.push(
-      msg(null, `Your message waits. ${name} sees it when they sign on.`, "sys")
-    );
-  }
-  conv.messages.push(...followups);
-  return reply({ message, followups });
+  pingers.get(name)();
 }
 
 // ---------- away ----------
 
-/**
- * Saved away messages, oldest first.
- * @endpoint GET /api/away-messages → string[]
- */
-export function getAwayMessages() {
-  return reply(saved);
-}
+/** @endpoint GET /api/away-messages → string[] */
+export const getAwayMessages = () => request("GET", "/api/away-messages");
+
+/** @endpoint POST /api/away-messages { text } → string[] | 400 empty */
+export const saveAwayMessage = (text) => request("POST", "/api/away-messages", { text });
 
 /**
- * Saves an away message for later. Returns the saved list.
- * @endpoint POST /api/away-messages { text } → string[] | 400 empty
- */
-export function saveAwayMessage(text) {
-  const body = String(text ?? "")
-    .trim()
-    .slice(0, 120);
-  if (!body) return fail(400, "empty", "Write what you are up to first.");
-  if (!saved.includes(body)) saved.push(body);
-  if (saved.length > 8) saved.shift();
-  return reply(saved);
-}
-
-/**
- * Sets June's status. Going away needs a message; "autoReply" answers IMs with
- * it. While away, the server queues what arrives. Coming back keeps it for
- * getMissed().
- * @endpoint PUT /api/me/status { status: "here"|"away", message?, autoReply? } → Person & status fields | 400 empty
+ * Sets your status. Going away needs a message; "autoReply" answers IMs with it.
+ * @endpoint PUT /api/me/status { status: "here"|"away", message?, autoReply? } → Me | 400 empty
  */
 export async function setStatus(status, { message, autoReply } = {}) {
-  if (!me.on) return fail(409, "signed_off", "Sign on first.");
-  if (status === "away") {
-    const text = String(message ?? "")
-      .trim()
-      .slice(0, 120);
-    if (!text) return fail(400, "empty", "Write what you are up to first.");
-    me.away = text;
-    me.autoReply = autoReply ?? me.autoReply;
-    if (me.status !== "away") {
-      me.status = "away";
-      missed = [];
-      pending = ARRIVALS.map((a) => ({ ...a }));
-      pending.forEach((item) =>
-        later(() => arrive(item), between(timing.arrivals))
-      );
-    }
-  } else if (me.status === "away") {
-    for (const item of [...pending]) arrive(item);
-    me.status = "here";
-    me.away = null;
-  }
-  PEOPLE[ME.screenName].status = me.status;
-  PEOPLE[ME.screenName].away = me.away;
-  emit("presence.changed", {
-    screenName: ME.screenName,
-    status: me.status,
-    away: me.away,
-    was: status === "away" ? "here" : "away"
-  });
-  return getMe();
+  return remember(await request("PUT", "/api/me/status", { status, message, autoReply }));
 }
 
-function arrive(item) {
-  if (!pending.includes(item)) return;
-  pending = pending.filter((p) => p !== item);
-  missed.push({
-    id: newId("miss"),
-    kind: item.kind,
-    from: item.from,
-    text: item.text,
-    at: now()
-  });
-  if (item.kind === "im") {
-    const conv = convOf(item.from);
-    const note = msg(item.from, item.text);
-    conv.messages.push(note);
-    emit("im.message", { name: item.from, message: note });
-    if (me.autoReply && me.away) {
-      const auto = msg(ME.screenName, me.away, "auto");
-      conv.messages.push(auto);
-      emit("im.message", { name: item.from, message: auto });
-    }
-  }
-  emit("me.missed", { count: missed.length });
-}
+/** @endpoint GET /api/me/missed → { id, kind: "im", from, text, at }[] */
+export const getMissed = () => request("GET", "/api/me/missed");
 
-/**
- * What arrived while June was away, oldest first.
- * @endpoint GET /api/me/missed → { id, kind: "im"|"page", from, text, at }[]
- */
-export function getMissed() {
-  return reply(missed);
-}
-
-/**
- * Clears the missed list ("Done" on While you were away).
- * @endpoint DELETE /api/me/missed → 204
- */
-export function clearMissed() {
-  missed = [];
-  return reply();
-}
+/** @endpoint DELETE /api/me/missed → 204 */
+export const clearMissed = () => request("DELETE", "/api/me/missed");
 
 // ---------- sign on and off ----------
 
 /**
- * What the sign on screen shows before June signs on.
- * @endpoint GET /api/session → { screenName, emoji, color, waited: number }
+ * What the sign on screen shows: the last name used and how the hour stands.
+ * @endpoint GET /api/world → { epoch, resetsAt, online, people }
  */
-export function getSession() {
-  return reply({ ...person(ME.screenName), waited });
+export async function getSession() {
+  const world = await live.getWorld();
+  return { screenName: live.lastName(), waited: 0, world };
 }
 
 /**
- * Signs June on. Starts the simulated people: kai finishes typing, noorlights
- * signs on, then someone changes every 20 to 60 seconds.
- * @endpoint POST /api/session { asAway?, sounds? } → { me, waited }
+ * Signs on with a screen name (or as the same person again this hour) and
+ * opens the push socket.
+ * @endpoint POST /api/session { screenName, asAway?, sounds? } → { token, me, waited } | 400 bad_name | 409 name_taken
  */
-export async function signOn({ asAway = false, sounds = true } = {}) {
-  stopTimers();
-  for (const [name, seed] of Object.entries(SEED))
-    Object.assign(PEOPLE[name], seed);
-  seedKai();
-  pending = [];
-  missed = [];
-  Object.assign(me, {
-    on: true,
-    sounds,
-    status: asAway ? "away" : "here",
-    away: asAway ? saved[saved.length - 1] : null
-  });
-  PEOPLE[ME.screenName].status = me.status;
-  PEOPLE[ME.screenName].away = me.away;
-  const count = waited;
-  waited = 0;
-  later(
-    () => me.on && deliver("kai_skates", "ok then saturday? 🛹"),
-    timing.kaiFinishes
-  );
-  later(
-    () =>
-      me.on &&
-      emit("presence.changed", {
-        screenName: "noorlights",
-        status: "here",
-        away: null,
-        was: "off"
-      }),
-    timing.noorSignsOn
-  );
-  loopPresence();
-  return reply({ me: await getMe(), waited: count });
+export async function signOn({ screenName = "", asAway = false, sounds = true } = {}) {
+  const session = await live.signOn(screenName, { asAway, sounds });
+  setMe(session.me);
+  remember(session.me);
+  live.connect(pass);
+  return { me: session.me, waited: session.waited };
 }
 
 /**
- * Signs June off and saves her sign off message. Friends see it as her away message.
+ * Signs off and saves your sign off message.
  * @endpoint DELETE /api/session { awayMessage? } → 204
  */
-export async function signOff({ awayMessage } = {}) {
-  const text = String(awayMessage ?? "")
-    .trim()
-    .slice(0, 120);
-  if (text) me.signOffMessage = text;
-  stopTimers();
-  me.on = false;
-  me.status = "off";
-  me.away = me.signOffMessage;
-  PEOPLE[ME.screenName].status = "off";
-  PEOPLE[ME.screenName].away = me.away;
-  pending = [];
-  waited = 2;
-  return reply();
+export function signOff({ awayMessage } = {}) {
+  return live.signOff(String(awayMessage ?? ""));
 }
 
-export { ME };
+/** Runs `fn(reason)` when the hour ends or the server forgets this person. */
+export const onSignedOut = live.onSignedOut;
+export const { minutesLeft, scheduleReset } = live;

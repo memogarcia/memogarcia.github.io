@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wowo · what to expect</title>
-<meta name="description" content="wowo.social brings back the friend list. Sign off. Your friends will wait.">
+<title>wowo · the friend list is back</title>
+<meta name="description" content="wowo is a social network from the 2000s, live: pick a screen name, see who is on, send IMs and hang out in chat rooms. Everyone starts fresh every hour.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Silkscreen&display=swap">
@@ -16,8 +16,8 @@
 <link rel="icon" href="/wowo/icon.png" type="image/png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="wowo">
-<meta property="og:title" content="Try wowo">
-<meta property="og:description" content="A working preview of wowo: sign on, message your friends, go away and come back. Sign off. Your friends will wait.">
+<meta property="og:title" content="wowo · the friend list is back">
+<meta property="og:description" content="A social network from the 2000s, live. Pick a screen name, see who is on, IM and join chat rooms. Everyone starts fresh every hour.">
 <meta property="og:url" content="https://memo.mx/wowo/">
 <meta property="og:image" content="https://memo.mx/wowo/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -92,17 +92,18 @@
       <div class="bar"><span class="appicon"><i></i><i></i></span><span class="ttl">wowo</span></div>
       <div class="so">
         <span class="logo" role="img" aria-label="wowo"><span>w</span><i></i><span>w</span><i></i></span>
-        <p class="tagline">Sign off. Your friends will wait.</p>
-        <div class="idrow"><span class="bi m c-blue">🐞</span><span class="nm">june.bug</span><span class="sw">Switch</span></div>
+        <p class="tagline">Pick a name. No password. Talk for an hour.</p>
+        <label class="idrow"><span class="bi m c-blue">🙂</span><input class="nm field-bare" name="screen" placeholder="pick a screen name" maxlength="20" autocomplete="nickname" autocapitalize="none" spellcheck="false" aria-label="Screen name"></label>
+        <p class="so-note" role="alert" hidden></p>
         <a class="btn go big" href="#here">Sign on</a>
         <div class="opts">
           <span class="check"><span class="box">✓</span>Sounds</span>
           <span class="check"><span class="box"></span>Sign on as away</span>
         </div>
-        <span class="waited"><svg class="px"><use href="#px-note"/></svg>2 messages waited for you</span>
+        <span class="waited" style="display:none"><svg class="px"><use href="#px-note"/></svg>checking who is here…</span>
       </div>
     </section>
-  <p class="foot-note"><span>This is a preview of wowo. Nothing you type is saved.</span></p>
+  <p class="foot-note"><span>wowo is live. Everyone starts fresh at the top of every hour. Be kind: what you say is kept.</span></p>
 </div>
 
 <div class="desk os sky-day" id="desk" hidden>

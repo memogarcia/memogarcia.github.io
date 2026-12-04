@@ -178,3 +178,9 @@ body.os { margin: 0; background: #05060d; }
   .os-saver .bounce, .os-saver .bounce > div,
   .desk.os .win.opening, .desk.os .win.closing, .desk.os .win.minimizing, .desk.os .menu:not([hidden]), .os-toast { animation: none; }
 }
+
+/* Live sign on: the screen name box and its error line. */
+.idrow:focus-within { border-color: var(--hue, #2f5bd3); box-shadow: 0 0 0 3px rgba(47, 91, 211, .18); }
+.idrow input.nm { min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-weight: 700; font-size: 14px; color: var(--ink); }
+.idrow input.nm::placeholder { color: var(--faint); font-weight: 500; }
+.so .so-note { margin: -4px 0 0; width: 100%; color: #c4271c; font-size: 12.5px; text-align: left; }
