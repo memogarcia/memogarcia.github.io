@@ -23,7 +23,8 @@ async function render(win) {
   if (!draft || !boards) return;
   state.draft = draft;
   state.boards = boards;
-  state.pick = board ?? draft.board ?? boards[0].id;
+  const has = (id) => boards.some((b) => b.id === id);
+  state.pick = [board, draft.board, boards[0]?.id].find(has) ?? NEW;
   paint(win);
 }
 
@@ -38,13 +39,13 @@ function paint(win) {
     <div class="preview-row"><span class="img" style="${preview}"></span><div><b class="pv-title">${esc(draft.title)}</b><small class="pv-sub">${esc(draft.subtitle)}</small></div></div>
     <div role="radiogroup" aria-label="Board"><span class="lbl">Board</span>
       ${boards
-        .filter((b) => b.section === "mine")
         .map((b) => radio(b.id, b.name, b.id === pick))
         .join("")}
       ${radio(NEW, "New board…", pick === NEW)}
       ${pick === NEW ? `<input class="field" name="board" placeholder="Name your board" maxlength="40" aria-label="New board name" style="margin:6px 0 0 23px;width:calc(100% - 23px)">` : ""}
     </div>
-    <div><span class="lbl">Note</span><input class="field" name="note" placeholder="${draft.kind === "sticky" ? "Write your note" : "Add a note (optional)"}" value="${esc(draft.note)}" maxlength="140"></div>`;
+    <div><span class="lbl">Note</span><input class="field" name="note" placeholder="${draft.kind === "sticky" ? "Write your note" : "Add a note (optional)"}" value="${esc(draft.note)}" maxlength="140"></div>
+    <small class="bd-hint">Boards stay on this computer.</small>`;
   $(".foot", win).innerHTML =
     `<button type="button" class="btn go" data-act="pin">Pin</button>`;
   if (pick === NEW) $("input[name=board]", win).focus();

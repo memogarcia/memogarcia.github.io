@@ -1,21 +1,3 @@
-.vc .tagname {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: rgba(0,0,0,.5);
-  color: #fff;
-  font: 8px/1 var(--px);
-  letter-spacing: .04em;
-}
-.vc .rec { position: absolute; top: 10px; left: 10px; color: #fff; font: 8px/1 var(--px); letter-spacing: .04em; display: flex; gap: 6px; align-items: center; }
-.vc .rec i { width: 7px; height: 7px; border-radius: 50%; background: var(--here); }
-.callbar { display: flex; gap: 6px; padding: 8px; }
-.callbar .btn { flex: 1; padding-inline: 4px; }
 .btn.stop {
   border-color: #9b1f12;
   background: linear-gradient(180deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,.06) 50%, rgba(255,255,255,0) 50.5%), linear-gradient(#ef6a52, #c8361f);

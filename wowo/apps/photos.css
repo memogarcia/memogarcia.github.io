@@ -1,0 +1,352 @@
+/* Photos: the user's own photos (pm-*). Loaded by apps/photos.js.
+   Shared layout (ph-*) lives in media.css; the viewer in photos-viewer.css. */
+
+/* ---------- window ---------- */
+.desk.os .win[aria-label="Shared photos"] {
+  min-width: 300px;
+}
+.desk.os .win[aria-label="Shared photos"] .ph-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+.desk.os .pm-none {
+  margin: 2px 8px 6px;
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.desk.os .pm-dragging .ph-nav[data-drop]:not([data-drop="all"]) {
+  box-shadow: inset 0 0 0 1px #9db8ef;
+}
+.desk.os .ph-nav.pm-over {
+  outline: 2px dashed #3d7be0;
+  outline-offset: -2px;
+  background: #dfeaff;
+  color: #10306e;
+}
+
+/* dropping files from the computer */
+.desk.os .pm-dropnote {
+  position: absolute;
+  inset: 6px;
+  z-index: 30;
+  display: none;
+  place-items: center;
+  border: 3px dashed #3d7be0;
+  border-radius: 10px;
+  background: rgba(61, 123, 224, 0.14);
+  pointer-events: none;
+}
+.desk.os .pm-dropnote b {
+  padding: 10px 18px;
+  border: 1px solid #2a5fc0;
+  border-radius: 999px;
+  background: linear-gradient(#5d97f0, #2e68cc);
+  color: #fff;
+  font: 600 15px/1.2 var(--fun);
+  box-shadow: 0 8px 20px -8px rgba(20, 50, 120, 0.7);
+}
+.desk.os .pm-dropping .pm-dropnote {
+  display: grid;
+}
+
+/* ---------- toolbar ---------- */
+.desk.os .pm-top {
+  flex: none;
+}
+.desk.os .pm-head {
+  border-bottom: 1px solid transparent;
+  transition: background 0.15s ease;
+}
+.desk.os .pm-head.pm-selecting {
+  border-bottom-color: #b9cdf3;
+  background: linear-gradient(#f2f6ff, #e3ecff);
+}
+.desk.os .pm-count {
+  margin-right: 4px;
+  color: #1f4fa8;
+  font-weight: 700;
+  font-size: 12px;
+}
+.desk.os .btn.pm-danger {
+  border-color: #d99a92;
+  color: #a1261a;
+}
+.desk.os .btn.pm-danger:hover {
+  background: linear-gradient(#fff, #ffe6e2);
+}
+.desk.os .pm-warn {
+  color: #a35a00;
+  font-weight: 700;
+}
+.desk.os .pm-pophost {
+  position: relative;
+}
+.desk.os .pm-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 15;
+  display: grid;
+  min-width: 200px;
+  max-height: 260px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--win-bg);
+  box-shadow: 0 12px 28px -6px rgba(20, 30, 70, 0.35);
+}
+.desk.os .pm-pop span {
+  padding: 6px 10px 2px;
+  color: var(--faint);
+  font: 700 10px/1.2 var(--ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.desk.os .pm-pop button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ink);
+  font: 13px/1.3 var(--ui);
+  text-align: left;
+  cursor: pointer;
+}
+.desk.os .pm-pop button:hover,
+.desk.os .pm-pop button:focus-visible {
+  background: #316ac5;
+  color: #fff;
+  outline: none;
+}
+.desk.os .pm-pop .pm-newrow {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 5px 5px;
+}
+
+/* the little prompt under the toolbar */
+.desk.os .pm-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 18px 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--note-edge);
+  border-radius: 8px;
+  background: var(--note);
+  color: var(--note-ink);
+  animation: pm-drop 0.16s ease-out;
+}
+@keyframes pm-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.desk.os .pm-asklab {
+  font-weight: 700;
+  font-size: 12px;
+}
+.desk.os .pm-ask .field {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.desk.os .pm-asktext {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 12px;
+}
+.desk.os .pm-err {
+  flex-basis: 100%;
+  margin: 0;
+  color: #b3261e;
+  font-size: 12px;
+}
+
+/* adding photos */
+.desk.os .pm-busy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 18px 8px;
+  color: var(--mute);
+  font-size: 12px;
+}
+.desk.os .pm-busy i {
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid #8aa6d8;
+  border-radius: 3px;
+  background: #fff;
+}
+.desk.os .pm-busy b {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #3b7de0 0 8px, #fff 8px 10px);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+
+/* ---------- the grid ---------- */
+.desk.os .pm-scroll {
+  padding-top: 2px;
+}
+.desk.os .pm-month h4 {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 -18px 8px;
+  padding: 8px 18px 6px;
+  background: var(--win-bg);
+}
+.desk.os .pm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 14px 12px;
+  padding-bottom: 10px;
+}
+.desk.os .pm-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 6px 4px;
+  border: 1px solid #d6d9e3;
+  border-radius: 3px;
+  background: #fff;
+  color: #3a3f55;
+  box-shadow: 0 1px 2px rgba(22, 26, 51, 0.18);
+  cursor: default;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+  user-select: none;
+}
+.desk.os .pm-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px -8px rgba(22, 26, 51, 0.5);
+}
+.desk.os .pm-tile:focus-visible {
+  outline: 2px dotted #316ac5;
+  outline-offset: 2px;
+}
+.desk.os .pm-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: repeating-conic-gradient(#eef0f5 0 25%, #e2e5ee 0 50%) 0 0 / 14px 14px;
+}
+.desk.os .pm-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.desk.os .pm-cap {
+  display: block;
+  padding: 5px 2px 1px;
+  overflow: hidden;
+  font: 11px/1.25 var(--ui);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk.os .pm-cap.none {
+  color: #9297ab;
+}
+.desk.os .pm-tick {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(10, 20, 50, 0.25);
+  color: #fff;
+  font: 700 11px/1 var(--ui);
+  font-style: normal;
+  opacity: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.12s ease;
+}
+.desk.os .pm-tile:hover .pm-tick {
+  opacity: 0.7;
+}
+.desk.os .pm-tile.on {
+  border-color: #316ac5;
+  background: #316ac5;
+  color: #fff;
+  box-shadow: 0 0 0 2px #9ec0f5;
+}
+.desk.os .pm-tile.on .pm-cap.none {
+  color: #dbe6fb;
+}
+.desk.os .pm-tile.on .pm-tick {
+  background: #2bb04a;
+  opacity: 1;
+}
+.desk.os .pm-tile.on img {
+  opacity: 0.88;
+}
+
+/* nothing here yet */
+.desk.os .pm-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 360px;
+  margin: 34px auto;
+  padding: 28px 24px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+.desk.os .pm-empty b {
+  font: 600 18px/1.2 var(--fun);
+}
+.desk.os .pm-empty p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 12px;
+}
+.desk.os .pm-empty small {
+  color: var(--faint);
+  font-size: 11px;
+}
+.desk.os .pm-dropart {
+  position: relative;
+  font-size: 46px;
+  line-height: 1;
+}
+.desk.os .pm-dropart i {
+  position: absolute;
+  right: -16px;
+  bottom: -6px;
+  font-size: 24px;
+  font-style: normal;
+}
+
+@media (max-width: 759px) {
+  .desk.os .pm-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk.os .pm-tile,
+  .desk.os .pm-ask {
+    animation: none;
+    transition: none;
+  }
+}

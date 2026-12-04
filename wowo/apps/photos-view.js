@@ -1,5 +1,7 @@
 import { esc } from "../desk.js";
 
+// HTML for the shared (mock api) side of Photos: friends' rolls and shared
+// albums. The user's own photos are drawn by photos-mine-view.js.
 export const EMOJI = ["📷", "🌅", "🧗", "🛹", "🎂", "🥟", "🌲", "🎞️", "🏖️", "🎧"];
 
 // ---------- words ----------
@@ -12,13 +14,6 @@ export const dayLabel = (iso) => {
   const sameYear = d.getFullYear() === new Date().getFullYear();
   return d.toLocaleDateString("en-US", { month: "long", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
 };
-const ago = (iso) => {
-  const min = Math.round((Date.now() - new Date(iso)) / 60000);
-  if (min < 2) return "just now";
-  if (min < 60) return `${min} minutes ago`;
-  if (min < 60 * 36) return `${Math.round(min / 60)} hours ago`;
-  return `${Math.round(min / 1440)} days ago`;
-};
 export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const names = (members) => {
   const others = members.filter((m) => m.screenName !== "june.bug").map((m) => m.screenName);
@@ -30,17 +25,13 @@ const face = (p, extra = "") => `<span class="bi ${extra} ${p.color}" title="${e
 const nav = (key, icon, label, count, on = false, dot = false) =>
   `<button type="button" class="ph-nav${on ? " on" : ""}" data-nav="${esc(key)}"${on ? ` aria-current="page"` : ""}><span class="ph-ico">${icon}</span><span class="ph-lbl">${esc(label)}</span>${dot ? `<i class="ph-dot" title="New photos"></i>` : ""}${count == null ? "" : `<small>${count}</small>`}</button>`;
 
-export function sideHtml(state) {
+/** The sidebar's lower half: what friends share (mock api). */
+export function sharedSideHtml(state) {
   const { view, summary, albums, rolls } = state;
-  const lib = (filter, icon, label, count, dot) =>
-    nav(`lib:${filter}`, icon, label, count, view.kind === "library" && view.filter === filter, dot);
   return `
-    <h3>LIBRARY</h3>
-    ${lib("all", "🖼️", "All photos", summary?.all)}
-    ${nav("albums", "📚", "Albums", summary?.albums, view.kind === "albums")}
-    ${lib("favorites", "❤️", "Favorites", summary?.favorites)}
-    ${lib("new", "✨", "New", summary?.newCount, false)}
-    <h3>ALBUMS <button type="button" class="ph-plus" data-act="newalbum" aria-label="New album" title="New album">＋</button></h3>
+    <h3>SHARED WITH ME <button type="button" class="ph-plus" data-act="newalbum" aria-label="New shared album" title="New shared album">＋</button></h3>
+    ${nav("lib:new", "✨", "New from friends", summary?.newCount, view.kind === "library" && view.filter === "new")}
+    ${nav("lib:favorites", "❤️", "Favorites", summary?.favorites, view.kind === "library" && view.filter === "favorites")}
     ${albums.map((a) => nav(`album:${a.id}`, a.emoji, a.name, a.count, view.kind === "album" && view.id === a.id, a.newCount > 0)).join("")}
     <h3>FRIENDS' ROLLS</h3>
     ${rolls.map((r) => nav(`roll:${r.id}`, r.with.emoji, r.id, r.count, view.kind === "roll" && view.id === r.id, r.newCount > 0)).join("")}`;
@@ -68,13 +59,6 @@ function grid(list, opts) {
         `<section class="ph-day"><h4>${esc(g.label)}<small>${plural(g.photos.length, "photo")}</small></h4><div class="ph-grid">${g.photos.map((p) => tile(p, opts)).join("")}</div></section>`
     )
     .join("");
-}
-
-const stack = (cover) =>
-  `<span class="ph-stack" aria-hidden="true">${[...cover].reverse().map((art, i, all) => `<i class="n${all.length - 1 - i}" style="background:${esc(art)}"></i>`).join("")}</span>`;
-
-function albumCard(a) {
-  return `<button type="button" class="ph-album" data-nav="album:${esc(a.id)}">${stack(a.cover)}<b>${a.emoji} ${esc(a.name)}</b><small>with ${esc(names(a.members))}</small><small>${plural(a.count, "photo")} · ${esc(ago(a.updatedAt))}</small>${a.newCount ? `<span class="ph-badge">${a.newCount} new</span>` : ""}</button>`;
 }
 
 const head = (title, sub, actions = "") =>
@@ -125,12 +109,8 @@ export function mainHtml(state) {
   if (error)
     return `<div class="ph-scroll ph-center"><p class="ph-err">${esc(error)} <button type="button" class="ph-link" data-act="reload">Try again</button></p></div>`;
   if (!data) return `<div class="ph-scroll"><div class="ph-skel" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
-  if (view.kind === "albums") {
-    return `${head("Albums", `${plural(state.albums.length, "album")}, shared with the friends in them`, btn("newalbum", "＋ New album", "go"))}
-      <div class="ph-scroll"><div class="ph-albums">${state.albums.map(albumCard).join("")}<button type="button" class="ph-album ph-addcard" data-act="newalbum"><span class="ph-addico">＋</span><b>New album</b><small>Pick friends, then photos</small></button></div></div>`;
-  }
   if (view.kind === "library") {
-    const text = { all: "Everything from your rolls and albums, newest first.", favorites: "Photos you liked. Only you see this.", new: "Photos your friends added since you last looked." }[view.filter];
+    const text = { all: "Everything friends shared with you, newest first.", favorites: "Photos you liked. Only you see this.", new: "Photos your friends added since you last looked." }[view.filter];
     const none = { all: ["No photos yet", "Photos your friends share show up here."], favorites: ["No favorites yet", "Open a photo and tap Like."], new: ["You are all caught up", "New photos from friends will appear here."] }[view.filter];
     return `${head(esc(data.title), `${plural(data.count, "photo")} · ${text}`, data.photos.length ? btn("slideshow", "▶ Slideshow") : "")}
       <div class="ph-scroll">${grid(data.photos) || empty(...none)}</div>`;
@@ -143,7 +123,7 @@ export function mainHtml(state) {
       `<span class="ph-big">${a.emoji}</span> ${esc(a.name)}`,
       `<span class="ph-faces">${faces}</span><span>with ${esc(names(a.members))} · ${plural(a.count, "photo")}</span>${a.newCount ? `<b class="ph-newpill">${a.newCount} new</b>` : ""}`,
       `${uploadNote(state)}${btn("slideshow", "▶ Slideshow")}${btn("addphotos", "＋ Add photos")}<span class="ph-pophost">${btn("invite", "Invite")}${
-        state.menu
+        state.invite
           ? `<div class="ph-pop" role="menu" aria-label="Invite a friend">${invitable.length ? invitable.map((f) => `<button type="button" role="menuitem" data-invite="${esc(f.screenName)}">${esc(f.emoji)} ${esc(f.screenName)}</button>`).join("") : `<span>Everyone you know is already in.</span>`}</div>`
           : ""
       }</span>${btn("upload", "From phone", "", Boolean(state.uploading))}`

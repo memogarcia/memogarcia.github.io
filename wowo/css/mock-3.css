@@ -421,34 +421,3 @@ footer.end .logo { font-size: 22px; color: var(--page-ink); }
 .jb .foot { border-color: #2c3150; background: #151826; justify-content: space-between; color: #9aa6cc; }
 .jb .check { color: #dfe8ff; }
 .jb .box { border-color: #4a5480; background: #262a40; color: #8ab4ff; }
-
-/* video chat */
-.vc {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  margin: 8px 8px 0;
-  border-radius: 6px;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
-    radial-gradient(circle at 50% 40%, #f2c3a0 0 15%, transparent 15.5%),
-    radial-gradient(circle at 50% 33%, #2b1d4f 0 18%, transparent 18.5%),
-    radial-gradient(ellipse 34% 30% at 50% 100%, #7c4dff 0 99%, transparent 100%),
-    linear-gradient(160deg, #3a2e66, #1d1838 70%);
-}
-.vc .self {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  width: 96px;
-  height: 68px;
-  border: 2px solid #fff;
-  border-radius: 5px;
-  background:
-    radial-gradient(circle at 50% 42%, #e9b48e 0 16%, transparent 16.5%),
-    radial-gradient(circle at 50% 34%, #5a3a22 0 19%, transparent 19.5%),
-    radial-gradient(ellipse 36% 30% at 50% 100%, #e8443a 0 99%, transparent 100%),
-    linear-gradient(#cfe0ff, #8fb2f0);
-  box-shadow: 0 4px 10px rgba(0,0,0,.35);
-}

@@ -1,5 +1,5 @@
 /* Styles for the media app. Scope every rule under .desk.os. */
-.desk.os :is(.ph-body, .jb, .vc, .callbar, .viewer) [hidden] {
+.desk.os :is(.ph-body, .wa, .viewer) [hidden] {
   display: none !important;
 }
 

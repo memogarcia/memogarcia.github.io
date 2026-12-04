@@ -1,0 +1,345 @@
+/* Music: Winamp 2.x main window, drawn in CSS. Positions follow the classic
+   skin's 275x116 main.bmp (minus the 14 px title bar, which is the shell's .bar).
+   The equalizer and playlist editor live in winamp-eq-pl.css. */
+.desk.os .win.wa-win {
+  --wa-face: linear-gradient(#d4d4dc, #9898a8);
+  --wa-face-down: linear-gradient(#8a8a99, #c2c2cc);
+  --wa-hi: #ececf2;
+  --wa-lo: #3a3a48;
+  --wa-ink: #17171f;
+  --wa-green: #00e000;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #14141c;
+  color: var(--wa-ink);
+  font: 8px/1 var(--px);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .35);
+}
+.desk.os .wa-win [hidden] { display: none !important; }
+.desk.os .wa-win canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+:where(.desk.os .wa-win) button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.desk.os .wa-win :is(button, [role="slider"], .wa-list):focus { outline: none; }
+.desk.os .wa-win :is(button, [role="slider"]):focus-visible { outline: 1px dotted #fff; outline-offset: 0; }
+
+/* ---------- title bar: the shell's .bar, skinned ---------- */
+.desk.os .wa-win > .bar,
+.desk.os .wa-sub {
+  position: relative;
+  height: 14px;
+  gap: 2px;
+  padding: 0 3px 0 4px;
+  border: 0;
+  background:
+    repeating-linear-gradient(#c8b679 0 1px, #4d4630 1px 2px) 0 4px / 100% 6px no-repeat,
+    linear-gradient(#3a3a50, #20202e);
+  color: #e9dba8;
+  filter: none;
+}
+.desk.os .win.wa-win.dim > .bar,
+.desk.os .win.wa-win.dim .wa-sub {
+  background:
+    repeating-linear-gradient(#7d7d88 0 1px, #34343e 1px 2px) 0 4px / 100% 6px no-repeat,
+    linear-gradient(#34343f, #1f1f28);
+  color: #9d9daa;
+  filter: none;
+}
+.desk.os .wa-win > .bar > .bi {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid;
+  border-color: var(--wa-hi) var(--wa-lo) var(--wa-lo) var(--wa-hi);
+  border-radius: 0;
+  background: radial-gradient(circle at 50% 50%, #f2c33a 0 2px, transparent 2.5px), var(--wa-face);
+  font-size: 0;
+  box-shadow: none;
+}
+.desk.os .wa-win > .bar > .ttl,
+.desk.os .wa-sub-ttl {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  font-size: 0;
+}
+.desk.os .wa-win > .bar > .ttl::before,
+.desk.os .wa-sub-ttl::before {
+  content: "WINAMP";
+  padding: 0 4px;
+  background: linear-gradient(#3a3a50, #20202e);
+  font: 700 italic 9px/14px Arial, Helvetica, sans-serif;
+  letter-spacing: .06em;
+}
+.desk.os .wa-sub-ttl::before { content: attr(data-t); }
+.desk.os .win.wa-win.dim > .bar > .ttl::before,
+.desk.os .win.wa-win.dim .wa-sub-ttl::before { background: linear-gradient(#34343f, #1f1f28); }
+.desk.os .wa-win > .bar .wc { gap: 1px; margin-left: 0; }
+.desk.os .wa-win > .bar .wc > button,
+.desk.os .wa-win > .bar .wc > a.x,
+.desk.os .wa-win > .bar > a.x,
+.desk.os .wa-sub-x {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid;
+  border-color: var(--wa-hi) var(--wa-lo) var(--wa-lo) var(--wa-hi);
+  border-radius: 0;
+  background: var(--wa-face);
+  font-size: 0;
+  color: transparent;
+  box-shadow: none;
+  filter: none;
+}
+.desk.os .wa-win > .bar .wc > *::after,
+.desk.os .wa-win > .bar > a.x::after,
+.desk.os .wa-sub-x::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 5px;
+  height: 1px;
+  border: 0;
+  background: var(--wa-ink);
+  box-shadow: none;
+  transform: none;
+}
+.desk.os .wa-win > .bar .wc > .wc-min::after { margin: auto auto 1px; }
+.desk.os .wa-win > .bar .wc > .wc-max::after { height: 3px; background: none; border: 1px solid var(--wa-ink); border-top-width: 1px; }
+.desk.os .wa-win > .bar .wc > a.x::after,
+.desk.os .wa-win > .bar > a.x::after,
+.desk.os .wa-sub-x::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background:
+    linear-gradient(45deg, transparent 43%, var(--wa-ink) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--wa-ink) 43% 57%, transparent 57%);
+}
+.desk.os .wa-win > .bar .wc > :active,
+.desk.os .wa-win > .bar > a.x:active,
+.desk.os .wa-sub-x:active { border-color: var(--wa-lo) var(--wa-hi) var(--wa-hi) var(--wa-lo); background: var(--wa-face-down); transform: none; }
+
+/* ---------- layout ---------- */
+.desk.os .wa {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.desk.os .wa-win.wa-x2 .wa { zoom: 2; }
+.desk.os .wa-main,
+.desk.os .wa-eq {
+  position: relative;
+  flex: none;
+  width: 275px;
+  margin: 0 auto;
+}
+.desk.os .wa-main {
+  height: 102px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .05), transparent 30%, rgba(255, 255, 255, .04) 70%, transparent),
+    linear-gradient(#34344a, #232333 45%, #1b1b28);
+  box-shadow: inset 1px 0 #50506a, inset -1px 0 #0c0c12, inset 0 -1px #0c0c12;
+}
+.desk.os .wa-main > * { position: absolute; }
+
+/* black LCD panels */
+.desk.os .wa-lcd {
+  background: #000;
+  box-shadow: inset 1px 1px #0a0a10, 1px 1px #5a5a72, -1px -1px #0e0e16;
+}
+.desk.os .wa-lcd-l { left: 22px; top: 8px; width: 82px; height: 39px; }
+.desk.os .wa-songbox { left: 109px; top: 10px; width: 157px; height: 10px; }
+.desk.os .wa-song { position: absolute; left: 2px; top: 2px; }
+.desk.os .wa-kbpsbox { left: 109px; top: 25px; width: 19px; height: 10px; }
+.desk.os .wa-khzbox { left: 154px; top: 25px; width: 14px; height: 10px; }
+.desk.os .wa-kbps,
+.desk.os .wa-khz { position: absolute; left: 2px; top: 2px; }
+.desk.os .wa-kbps-l { left: 131px; top: 27px; }
+.desk.os .wa-khz-l { left: 171px; top: 27px; }
+.desk.os .wa-mono { left: 213px; top: 28px; opacity: .22; }
+.desk.os .wa-stereo { left: 237px; top: 28px; opacity: .22; }
+.desk.os .wa-win.is-mono .wa-mono,
+.desk.os .wa-win.is-stereo .wa-stereo { opacity: 1; }
+
+/* clutter bar: O A I D V */
+.desk.os .wa-clutter {
+  left: 10px;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  width: 8px;
+  height: 43px;
+  background: #1a1a24;
+  box-shadow: 1px 1px #50506a, -1px -1px #0c0c12;
+}
+.desk.os .wa-clutter button {
+  flex: 1;
+  color: #8d8da0;
+  font: 6px/8px var(--px);
+  text-align: center;
+}
+.desk.os .wa-clutter button:hover,
+.desk.os .wa-clutter button[aria-pressed="true"] { color: #e9dba8; }
+
+/* play / pause / stop indicator */
+.desk.os .wa-status { left: 26px; top: 14px; width: 9px; height: 9px; }
+.desk.os .wa-status::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 2px;
+  height: 7px;
+  background: #0f300f;
+}
+.desk.os .wa-status[data-s="play"]::before { background: var(--wa-green); }
+.desk.os .wa-status::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  width: 6px;
+  height: 7px;
+}
+.desk.os .wa-status[data-s="play"]::after { background: var(--wa-green); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.desk.os .wa-status[data-s="pause"]::after { background: linear-gradient(90deg, #e8c000 0 2px, transparent 2px 4px, #e8c000 4px); }
+.desk.os .wa-status[data-s="stop"]::after { left: 3px; top: 2px; width: 5px; height: 5px; background: #c22; }
+
+.desk.os .wa-time { left: 36px; top: 12px; cursor: pointer; }
+.desk.os .wa-vis { left: 24px; top: 29px; cursor: pointer; }
+
+/* sliders: volume and balance */
+.desk.os .wa-slider { cursor: pointer; }
+.desk.os .wa-vol,
+.desk.os .wa-bal {
+  --c: #2fbf2f;
+  top: 43px;
+  height: 13px;
+  border-radius: 1px;
+  background:
+    linear-gradient(transparent 4px, #000 4px 9px, transparent 9px),
+    linear-gradient(var(--c), var(--c)) 0 5px / var(--fill, 100%) 3px no-repeat,
+    #1b1b26;
+  box-shadow: inset 1px 1px #0b0b12, inset -1px -1px #46465c;
+}
+.desk.os .wa-vol { left: 107px; width: 68px; }
+.desk.os .wa-bal { left: 177px; width: 38px; }
+.desk.os .wa-bal { background:
+    linear-gradient(transparent 4px, #000 4px 9px, transparent 9px),
+    linear-gradient(var(--c), var(--c)) 50% 5px / 100% 3px no-repeat,
+    #1b1b26; }
+.desk.os .wa-thumb {
+  position: absolute;
+  top: 1px;
+  left: var(--x, 0);
+  width: 14px;
+  height: 11px;
+  border: 1px solid;
+  border-color: var(--wa-hi) var(--wa-lo) var(--wa-lo) var(--wa-hi);
+  background:
+    linear-gradient(90deg, transparent 5px, #6a6a7a 5px 6px, #f4f4f8 6px 7px, transparent 7px),
+    var(--wa-face);
+}
+.desk.os .wa-slider.drag .wa-thumb,
+.desk.os .wa-seek.drag .wa-thumb { background: linear-gradient(90deg, transparent 5px, #6a6a7a 5px 6px, #f4f4f8 6px 7px, transparent 7px), var(--wa-face-down); }
+
+/* seek bar */
+.desk.os .wa-seek {
+  left: 16px;
+  top: 58px;
+  width: 248px;
+  height: 10px;
+  background: linear-gradient(#0c0c14, #1e1e2c);
+  box-shadow: inset 1px 1px #000, 1px 1px #50506a;
+  cursor: pointer;
+}
+.desk.os .wa-seek .wa-thumb { top: 0; width: 29px; height: 10px; background: linear-gradient(90deg, transparent 13px, #6a6a7a 13px 14px, #f4f4f8 14px 15px, transparent 15px), var(--wa-face); }
+.desk.os .wa-seek.drag .wa-thumb { background: linear-gradient(90deg, transparent 13px, #6a6a7a 13px 14px, #f4f4f8 14px 15px, transparent 15px), var(--wa-face-down); }
+.desk.os .wa-win:not(.has-track) .wa-seek .wa-thumb { display: none; }
+
+/* transport */
+.desk.os .wa-transport { left: 16px; top: 74px; display: flex; }
+.desk.os .wa-transport .wa-tb { position: relative; }
+.desk.os .wa-tb {
+  width: 23px;
+  height: 18px;
+  border: 1px solid;
+  border-color: var(--wa-hi) var(--wa-lo) var(--wa-lo) var(--wa-hi);
+  background: var(--wa-face);
+  color: var(--wa-ink);
+}
+.desk.os .wa-tb.wa-next { width: 22px; }
+.desk.os .wa-tb svg { position: absolute; inset: 0; margin: auto; width: 12px; height: 12px; fill: currentColor; }
+.desk.os .wa-tb:active,
+.desk.os .wa-tb.down { border-color: var(--wa-lo) var(--wa-hi) var(--wa-hi) var(--wa-lo); background: var(--wa-face-down); }
+.desk.os .wa-tb:active svg { transform: translate(1px, 1px); }
+.desk.os .wa-eject { left: 136px; top: 75px; width: 22px; height: 16px; }
+.desk.os .wa-eject svg { width: 11px; height: 11px; }
+
+/* toggles with a little light: shuffle, repeat, EQ, PL */
+.desk.os .wa-tog {
+  position: absolute;
+  border: 1px solid;
+  border-color: var(--wa-hi) var(--wa-lo) var(--wa-lo) var(--wa-hi);
+  background: var(--wa-face);
+  color: var(--wa-ink);
+  font: 8px/1 var(--px);
+  padding-left: 6px;
+  text-align: center;
+}
+.desk.os .wa-tog::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin-top: -2px;
+  background: #304030;
+  box-shadow: inset 1px 1px rgba(0, 0, 0, .4);
+}
+.desk.os .wa-tog[aria-pressed="true"]::before { background: #3cff3c; box-shadow: 0 0 3px #3cff3c; }
+.desk.os .wa-tog:active { border-color: var(--wa-lo) var(--wa-hi) var(--wa-hi) var(--wa-lo); background: var(--wa-face-down); }
+.desk.os .wa-shuffle { left: 164px; top: 75px; width: 47px; height: 15px; }
+.desk.os .wa-repeat { left: 211px; top: 75px; width: 28px; height: 15px; }
+.desk.os .wa-repeat svg { width: 13px; height: 8px; margin: 2px 0 0; fill: currentColor; }
+.desk.os .wa-eqbtn { left: 219px; top: 44px; width: 23px; height: 12px; font-size: 7px; }
+.desk.os .wa-plbtn { left: 242px; top: 44px; width: 23px; height: 12px; font-size: 7px; }
+
+.desk.os .wa-logo { left: 251px; top: 76px; width: 15px; height: 15px; }
+.desk.os .wa-logo svg { width: 15px; height: 15px; }
+.desk.os .wa-logo circle { fill: #2a2a3a; stroke: #c8b679; stroke-width: 1; }
+.desk.os .wa-logo path { fill: #f2c33a; }
+.desk.os .wa-logo:hover path { fill: #fff2a8; }
+
+/* dropping files */
+.desk.os .wa-dropmsg {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  border: 2px dashed var(--wa-green);
+  background: rgba(0, 0, 0, .6);
+  color: var(--wa-green);
+  font: 8px/1 var(--px);
+  pointer-events: none;
+}
+.desk.os .wa-win.dropping .wa-dropmsg { display: grid; }

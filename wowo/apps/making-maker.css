@@ -1,0 +1,457 @@
+/* App maker: the builder, the app preview, rules, My apps and app windows.
+   Loaded by apps/making-maker.js. */
+
+.desk.os .mk {
+  position: relative;
+  grid-template-columns: 150px 1fr 300px;
+}
+.desk.os .mk .am-tools,
+.desk.os .mk .am-props {
+  overflow: auto;
+}
+.desk.os .mk-tip {
+  margin: 6px 8px;
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.desk.os .mk-hint {
+  margin: 8px 0;
+  color: #6b7087;
+  font-size: 12px;
+  text-align: center;
+}
+.desk.os .mk-empty {
+  padding: 30px 10px;
+  border: 2px dashed #c9cedd;
+  border-radius: 10px;
+}
+
+/* top bar */
+.desk.os .mk-top .mk-url {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.desk.os .mk-top .mk-title {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk.os .mk-top .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.desk.os .mk-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  background: #fff4c2;
+  color: #1b1b22;
+  font-size: 12px;
+  animation: mk-fade 0.2s ease-out;
+}
+.desk.os .mk-banner > span {
+  flex: 1;
+  min-width: 180px;
+}
+.desk.os .mk-banner[hidden] {
+  display: none;
+}
+
+/* the app being built */
+.desk.os .mk .am-canvas {
+  overflow: auto;
+  place-items: start center;
+  padding: 22px 16px 40px;
+}
+.desk.os .mk-app {
+  width: 320px;
+  max-width: 100%;
+}
+.desk.os .mk-stage,
+.desk.os .mk-runwin {
+  background: #fff;
+  color: #1b1b22;
+}
+.desk.os .mk-app .mk-stage {
+  position: relative;
+  min-height: 120px;
+  max-height: none;
+  overflow: visible;
+}
+.desk.os .mk-stage.drop-in {
+  outline: 2px dashed #4a85f2;
+  outline-offset: -6px;
+}
+.desk.os .mk-slot {
+  position: relative;
+  padding: 4px;
+  border-radius: 8px;
+  outline: 1px dashed transparent;
+  cursor: grab;
+}
+.desk.os .mk-slot:hover {
+  outline-color: #efac78;
+}
+.desk.os .mk-slot.on,
+.desk.os .mk-slot:focus-visible {
+  outline: 2px solid #4a85f2;
+  outline-offset: 2px;
+}
+.desk.os .mk-slot.dragging {
+  opacity: 0.4;
+}
+.desk.os .mk-slot.drop-before::before,
+.desk.os .mk-slot.drop-after::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: #4a85f2;
+}
+.desk.os .mk-slot.drop-before::before {
+  top: -6px;
+}
+.desk.os .mk-slot.drop-after::after {
+  bottom: -6px;
+}
+.desk.os .mk-grip {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: #9aa0b4;
+  font-size: 12px;
+  opacity: 0;
+}
+.desk.os .mk-slot:hover .mk-grip,
+.desk.os .mk-slot.on .mk-grip {
+  opacity: 1;
+}
+
+/* parts (built and running) */
+.desk.os .poll .part.mk-p.vote {
+  display: flex;
+}
+.desk.os .mk-p .mk-btn {
+  align-self: stretch;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+.desk.os .mk-p .mk-text {
+  margin: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.desk.os .mk-p .mk-text.big {
+  font: 700 18px/1.25 var(--ui);
+}
+.desk.os .mk-tb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.desk.os .mk-img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.desk.os .mk-p .mk-dice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.desk.os .mk-face {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #1b1b22;
+  border-radius: 8px;
+  background: #fff;
+  color: #1b1b22;
+  font: 700 18px/1 var(--ui);
+}
+.desk.os .mk-p .mk-tl {
+  flex: 1;
+  font-size: 13px;
+}
+.desk.os .mk-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #ccd1df;
+  border-radius: 8px;
+}
+.desk.os .mk-count span {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+}
+.desk.os .mk-count b {
+  min-width: 2ch;
+  font: 700 22px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+.desk.os .mk-count .btn {
+  min-width: 32px;
+  padding: 4px 8px;
+}
+.desk.os .poll .part.list ul.mk-list:has(input) {
+  padding-left: 0;
+  list-style: none;
+}
+.desk.os .mk-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.desk.os .mk-list input:checked + span {
+  color: #8a8fa3;
+  text-decoration: line-through;
+}
+.desk.os .mk-pop {
+  position: sticky;
+  bottom: 8px;
+  align-self: center;
+  max-width: 90%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #1b1b22;
+  color: #fff;
+  font: 700 13px/1.3 var(--ui);
+  text-align: center;
+  box-shadow: 0 10px 20px -10px rgba(12, 18, 56, 0.6);
+  animation: mk-fade 0.18s ease-out;
+}
+
+/* properties and rules */
+.desk.os .mk .prop.col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.desk.os .mk .prop.col > .field {
+  width: auto;
+}
+.desk.os .mk .prop textarea.field {
+  min-height: 50px;
+  resize: vertical;
+  font: 12px/1.35 var(--ui);
+}
+.desk.os .mk .prop input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+.desk.os .mk-sw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.desk.os .mk-sw button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  background: repeating-conic-gradient(#d9dce6 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+  cursor: pointer;
+}
+.desk.os .mk-sw button[aria-pressed="true"] {
+  outline: 2px solid #4a85f2;
+  outline-offset: 2px;
+}
+.desk.os .mk-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 8px 5px;
+}
+.desk.os .prop .mk-row {
+  margin: 0;
+}
+.desk.os .mk-row .field {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.desk.os .mk-tools-row {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.desk.os .mk-rule {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 8px 10px;
+  padding-right: 26px;
+}
+.desk.os .mk-rule .lg .field {
+  width: auto;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #fff;
+  color: #1b1b22;
+  font: 12px/1.2 var(--ui);
+}
+.desk.os .mk-rule .lg em {
+  font-size: 11px;
+}
+.desk.os .mk-rule .mk-x {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 0;
+  padding: 2px 6px;
+}
+.desk.os .mk-add-rule {
+  margin: 0 8px;
+}
+
+/* My apps and Share */
+.desk.os .mk-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 24, 48, 0.28);
+}
+.desk.os .mk-sheet[hidden] {
+  display: none;
+}
+.desk.os .mk-card {
+  position: relative;
+  width: min(580px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--tint-edge, #efac78);
+  border-radius: 10px;
+  background: var(--win-bg, #fff);
+  color: var(--ink);
+  box-shadow: 0 20px 40px -18px rgba(12, 18, 56, 0.5);
+  animation: mk-fade 0.15s ease-out;
+}
+.desk.os .mk-card h2 {
+  margin: 0 30px 10px 0;
+  font: 700 16px/1.2 var(--ui);
+}
+.desk.os .mk-card p {
+  font-size: 13px;
+}
+.desk.os .mk-card .mk-row {
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.desk.os .mk-card .mk-tip {
+  margin: 8px 0 0;
+}
+.desk.os .mk-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 0;
+}
+.desk.os .mk-apps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.desk.os .mk-apps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.desk.os .mk-apps li.on {
+  border-color: #4a85f2;
+}
+.desk.os .mk-apps .mk-em {
+  font-size: 22px;
+}
+.desk.os .mk-nm {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 120px;
+}
+.desk.os .mk-nm b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk.os .mk-nm small {
+  color: var(--mute);
+  font-size: 11px;
+}
+.desk.os .mk-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.desk.os .mk-warn {
+  color: #c0392b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* an app in its own window */
+.desk.os .mk-runwin {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.desk.os .mk-runner .mk-stage {
+  max-height: none;
+  overflow: visible;
+}
+
+@media (max-width: 759px) {
+  .desk.os .mk {
+    grid-template-columns: 1fr;
+  }
+  .desk.os .mk-grip {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk.os .mk-pop,
+  .desk.os .mk-card,
+  .desk.os .mk-banner {
+    animation: none;
+  }
+}
+.desk.os .mk-runner .mk-runwin {
+  max-height: 70vh;
+}

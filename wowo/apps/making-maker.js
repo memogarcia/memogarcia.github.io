@@ -1,456 +1,469 @@
-// The App maker window: build a tiny app out of parts, try it, share it.
-import { $, $$, esc, toast, chime, BLIP } from "../desk.js";
-import { on } from "../api/mock.js";
-import {
-  getApp,
-  getPartInfo,
-  addPart,
-  updatePart,
-  removePart,
-  undoApp,
-  castVote,
-  addOption,
-  rollDice,
-  addListItem,
-  setShare,
-  shareApp
-} from "../api/making-apps.js";
-import { guard, debounce } from "./making-util.js";
+// The App maker window: a no-code builder. Parts on the left, the app in the
+// middle, properties and rules on the right. ▶ Try it runs the app for real.
+// Apps autosave in this browser; Share makes a link that carries the app.
+import { $, $$ } from "../desk.js";
+import { getApp, saveApp, listApps, createApp } from "../api/making-apps.js";
+import { TYPES, ACTIONS, LIMITS, COLORS, newPart } from "../api/making-app-parts.js";
+import { paletteHtml, canvasHtml, propsHtml } from "./maker-edit.js";
+import { run } from "./maker-run.js";
+import { showApps, showShare, closeSheet, sheetClick, offerShared } from "./maker-library.js";
+import { guard, say } from "./making-util.js";
+import { wireDrag } from "./maker-drag.js";
 
-const ID = "movie-night-poll";
-const TOOLS = [
-  ["button", "🔘", "Button"],
-  ["text", "🔤", "Text"],
-  ["textbox", "⌨️", "Text box"],
-  ["vote", "📊", "Vote"],
-  ["picture", "🖼️", "Picture"],
-  ["dice", "🎲", "Dice"],
-  ["timer", "⏱️", "Timer"],
-  ["list", "📋", "List"]
-];
-const AUDIENCE = [
-  ["me", "Only me", ""],
-  ["friends", "My friends", "they can add it to rooms"],
-  ["shelf", "App shelf", "everyone, after a safety check"]
-];
-const state = {
+// Styles live next to this module; index.html stays untouched.
+{
+  const href = new URL("./making-maker.css", import.meta.url).href;
+  if (!document.querySelector(`link[href="${href}"]`)) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    document.head.append(link);
+  }
+}
+
+const S = {
+  win: null,
   app: null,
   sel: null,
-  run: false,
-  pending: 0,
-  offs: [],
-  timers: new Map(),
-  seq: 0,
-  applied: 0,
-  props: 0
+  hist: [],
+  lastKey: "",
+  lastAt: 0,
+  runner: null,
+  saving: 0,
+  dirty: false,
+  loading: 0
 };
+const part = (id) => S.app.parts.find((p) => p.id === id);
 
-const part = (id) => state.app.parts.find((p) => p.id === id);
-const hex = (name) => state.app.palette[name] ?? "#ffe3d0";
-const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-const bar = (o) => `style="--v:${o.percent}%;--s:${o.percent / 100}"`;
-
-// ---------- parts ----------
-function voteHtml(p) {
-  const opts = p.options
-    .map(
-      (o) =>
-        `<div class="opt${state.sel?.partId === p.id && state.sel.optionId === o.id ? " sel" : ""}${p.mine === o.id ? " mine" : ""}" data-opt="${esc(o.id)}" role="button" tabindex="0" title="${o.percent}%" aria-label="${esc(o.label)}, ${o.votes} votes, ${o.percent}%" ${bar(o)}><i style="background:${hex(o.color)}"></i><span>${esc(o.label)}</span><span>${o.votes}</span></div>`
-    )
-    .join("");
-  return `<div class="q">${esc(p.question)}</div>${opts}<input class="field" placeholder="+ Add an option" aria-label="Add an option" data-add-option><span class="who-voted">${p.total} vote${p.total === 1 ? "" : "s"} · in the room "${esc(p.room)}"</span>`;
-}
-function timerText(p) {
-  const t = state.timers.get(p.id);
-  return `⏱️ ${mmss(t ? t.left : p.seconds)}`;
-}
-const BODY = {
-  vote: voteHtml,
-  button: (p) =>
-    `<button type="button" class="btn" data-fire>${esc(p.label)}</button>`,
-  text: (p) => `<p>${esc(p.text)}</p>`,
-  textbox: (p) =>
-    `<input class="field" placeholder="${esc(p.placeholder)}" aria-label="${esc(p.placeholder)}">`,
-  picture: (p) =>
-    `<div class="am-pic" style="background:${hex(p.color)}">${esc(p.emoji)}</div>`,
-  dice: (p) =>
-    `<button type="button" class="btn" data-fire>🎲 ${p.value ?? esc(p.label)}</button>`,
-  timer: (p) =>
-    `<span class="t">${timerText(p)}</span><button type="button" class="btn" data-fire>${state.timers.get(p.id)?.id ? "Pause" : "Start"}</button>`,
-  list: (p) =>
-    `<b>${esc(p.title)}</b><ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul><input class="field" placeholder="+ Add an item" aria-label="Add an item" data-add-item>`
-};
-const partHtml = (p) =>
-  `<div class="part ${p.type}${state.sel?.partId === p.id && !state.sel.optionId ? " am-sel" : ""}" data-part="${esc(p.id)}">${BODY[p.type](p)}</div>`;
-
-function paintPart(p) {
-  const old = $(`.poll [data-part="${CSS.escape(p.id)}"]`);
-  if (old) old.outerHTML = partHtml(p);
-}
-
-/** Updates a vote in place so the bars glide instead of jumping. */
-function updateVote(win, p) {
-  const el = $(`[data-part="${CSS.escape(p.id)}"]`, win);
-  const same =
-    el &&
-    $$("[data-opt]", el)
-      .map((o) => o.dataset.opt)
-      .join() === p.options.map((o) => o.id).join();
-  if (!same) return paintPart(p);
-  for (const o of p.options) {
-    const row = $(`[data-opt="${CSS.escape(o.id)}"]`, el);
-    row.style.setProperty("--v", `${o.percent}%`);
-    row.style.setProperty("--s", String(o.percent / 100));
-    row.classList.toggle("mine", p.mine === o.id);
-    row.title = `${o.percent}%`;
-    row.lastElementChild.textContent = String(o.votes);
-  }
-  $(".who-voted", el).textContent =
-    `${p.total} vote${p.total === 1 ? "" : "s"} · in the room "${p.room}"`;
-}
-
-// ---------- chrome ----------
-function paintBar(win) {
-  const a = state.app;
-  $(".ttl", win).textContent =
-    `App maker · ${a.title.toLowerCase()} · by ${a.by}`;
-  $(".ed-bar", win).innerHTML =
-    `<button type="button" class="btn ed-only" data-act="undo"${a.canUndo ? "" : " disabled"}>Undo</button>
-    <span class="url">wowo.social/apps/<b>${esc(a.id)}</b> · version ${esc(a.version)} · ${esc(a.status)}</span>
-    <span class="saved ed-only" role="status">Saved</span>
-    <button type="button" class="btn" data-act="run">${state.run ? "■ Stop" : "▶ Try it"}</button>
-    <button type="button" class="btn go ed-only" data-act="share">Share</button>`;
-}
-function saving(win, promise) {
-  const label = () => $(".saved", win);
-  state.pending += 1;
-  if (label()) label().textContent = "Saving…";
-  return promise.finally(() => {
-    state.pending -= 1;
-    if (!state.pending && label()) label().textContent = "Saved";
-  });
-}
-function setApp(win, app) {
-  state.app = app;
-  const undo = $("[data-act=undo]", win);
-  if (undo) undo.disabled = !app.canUndo;
-}
-
-async function paintProps(win) {
-  const a = state.app;
-  const sel =
-    state.sel && part(state.sel.partId)
-      ? state.sel
-      : (state.sel = {
-          partId: a.parts[0]?.id,
-          optionId: a.parts[0]?.options?.[0]?.id
-        });
-  const token = ++state.props;
-  const info = sel.partId
-    ? await guard(win, getPartInfo(a.id, sel.partId, sel.optionId))
-    : null;
-  if (token !== state.props) return;
-  const field = (p) =>
-    p.kind === "color"
-      ? `<select class="field" data-prop="${p.key}" aria-label="${esc(p.label)}" style="background:${hex(p.value)}">${Object.keys(
-          a.palette
-        )
-          .map(
-            (c) => `<option${c === p.value ? " selected" : ""}>${c}</option>`
-          )
-          .join("")}</select>`
-      : `<input class="field" data-prop="${p.key}" aria-label="${esc(p.label)}" value="${esc(String(p.value))}"${p.kind === "number" ? ' type="number" min="1"' : ""}>`;
-  const radios = AUDIENCE.map(
-    ([k, name, note]) =>
-      `<span class="radio" role="radio" aria-checked="${a.share === k}" tabindex="0" data-share="${k}" style="margin:0 8px 4px"><span class="o${a.share === k ? " on" : ""}"></span><span>${name}${note ? `<small>${note}</small>` : ""}</span></span>`
-  ).join("");
-  $(".am-props", win).innerHTML = `
-    <section class="sel-props">${info ? `<h3>SELECTED · ${info.title}</h3>${info.props.map((p) => `<div class="prop">${esc(p.label)}${field(p)}</div>`).join("")}${sel.optionId ? "" : `<div class="prop"><span></span><button type="button" class="btn" data-act="remove">Remove part</button></div>`}` : `<h3>NOTHING SELECTED</h3><div class="prop">Click a part to change it.</div>`}</section>
-    <section class="when-sec">${whenHtml(info)}</section>
-    <section><h3>THIS APP CAN SEE</h3><div class="perm">${a.permissions.map((p) => `<p class="${p.ok ? "yes" : "no"}">${p.ok ? "✓" : "✗"} ${esc(p.text)}</p>`).join("")}</div></section>
-    <section><h3>SHARE</h3>${radios}</section>`;
-}
-const whenHtml = (info) =>
-  `<h3>WHEN CLICKED</h3><div class="when">${(info?.when ?? []).map((w) => `<span class="lg ${w.role}">${esc(w.text).replace(/\{(.+?)\}/g, "<em>$1</em>")}</span>`).join("")}</div>`;
-
-function paintAll(win) {
-  paintBar(win);
-  $(".am-tools", win).innerHTML =
-    `<h3>PARTS · DRAG IN</h3>${TOOLS.map(([k, i, n]) => `<div role="button" tabindex="0" draggable="true" data-add="${k}"><i>${i}</i>${n}</div>`).join("")}`;
-  $(".poll", win).innerHTML = state.app.parts.map(partHtml).join("");
-  $(".am-canvas .bar .ttl", win).textContent = state.app.title;
-  $(".am-canvas .bar .bi", win).textContent = state.app.emoji;
-  win.classList.toggle("am-run", state.run);
-  return paintProps(win);
-}
-
-async function load(win) {
-  const app = await guard(win, getApp(ID));
-  if (!app) return;
-  state.app = app;
-  state.sel = {
-    partId: app.parts[0]?.id,
-    optionId: app.parts[0]?.options?.[0]?.id
-  };
-  await paintAll(win);
-}
-
-// ---------- actions ----------
-function select(win, partId, optionId) {
-  const same = state.sel?.partId === partId && state.sel.optionId === optionId;
-  state.sel = { partId, optionId };
-  for (const el of $$(".poll .am-sel, .poll .opt.sel", win))
-    el.classList.remove("am-sel", "sel");
-  const el = $(`[data-part="${CSS.escape(partId)}"]`, win);
-  if (optionId)
-    $(`[data-opt="${CSS.escape(optionId)}"]`, el)?.classList.add("sel");
-  else el.classList.add("am-sel");
-  if (!same) paintProps(win);
-}
-
-/** Applies a vote result unless a newer answer already arrived (replies can cross). */
-async function fresh(win, call) {
-  const mine = ++state.seq;
-  const app = await guard(win, call);
-  if (!app || mine < state.applied) return;
-  state.applied = mine;
-  setApp(win, app);
-  for (const p of app.parts.filter((x) => x.type === "vote"))
-    updateVote(win, p);
-}
-const vote = (win, partId, optionId) =>
-  fresh(win, castVote(state.app.id, partId, optionId));
-
-async function add(win, type) {
-  const mine = ++state.seq;
-  const done = await guard(win, saving(win, addPart(state.app.id, type)));
-  if (!done) return;
-  // Replies can cross when parts are added quickly: keep every added part.
-  const p = done.app.parts.find((x) => x.id === done.partId);
-  if (mine > state.applied) {
-    state.applied = mine;
-    setApp(win, done.app);
-  }
-  if (!part(p.id)) state.app.parts.push(p);
-  $(".poll", win).insertAdjacentHTML("beforeend", partHtml(p));
-  state.sel = { partId: p.id };
-  for (const el of $$(".poll .am-sel, .poll .opt.sel", win))
-    el.classList.remove("am-sel", "sel");
-  const el = $(`[data-part="${CSS.escape(p.id)}"]`, win);
-  el.classList.add("am-sel");
-  el.scrollIntoView({ block: "nearest" });
-  await paintProps(win);
-}
-
-// Edits to one target are merged and sent together; a different target flushes the first.
-let pending = null;
-const sendProps = debounce(async (win) => {
-  const { partId, optionId, props } = pending;
-  pending = null;
-  const app = await guard(
-    win,
-    saving(win, updatePart(state.app.id, partId, { optionId, props }))
+// ---------- markup ----------
+function build(win) {
+  for (const el of [...win.children]) if (!el.matches(".bar, .rz")) el.remove();
+  win.querySelector(".bar").insertAdjacentHTML(
+    "afterend",
+    `<div class="ed-bar mk-top">
+      <button type="button" class="btn ed-only" data-act="apps">📂 My apps</button>
+      <button type="button" class="btn ed-only" data-act="undo" disabled>↶ Undo</button>
+      <span class="url mk-url"><span class="mk-em" aria-hidden="true"></span><b class="mk-title"></b></span>
+      <span class="saved ed-only" role="status">Saved</span>
+      <button type="button" class="btn" data-act="run">▶ Try it</button>
+      <button type="button" class="btn go ed-only" data-act="share">Share</button>
+    </div>
+    <div class="mk-banner" hidden></div>
+    <div class="am mk">
+      <aside class="am-tools">${paletteHtml()}</aside>
+      <div class="am-canvas">
+        <section class="win c-orange mk-app" aria-label="App preview">
+          <div class="bar"><span class="bi c-orange"></span><span class="ttl"></span></div>
+          <div class="poll mk-stage"></div>
+        </section>
+      </div>
+      <aside class="am-props"></aside>
+      <div class="mk-sheet" hidden></div>
+    </div>`
   );
-  if (!app) return;
-  setApp(win, app);
-  const info = await guard(win, getPartInfo(app.id, partId, optionId));
-  const sec = $(".when-sec", win);
-  if (info && sec && state.sel?.partId === partId)
-    sec.innerHTML = whenHtml(info);
-}, 250);
-function saveProp(win, partId, optionId, props) {
-  if (pending && (pending.partId !== partId || pending.optionId !== optionId)) {
-    sendProps.flush();
-    const old = pending;
-    pending = null;
-    guard(
-      win,
-      saving(
-        win,
-        updatePart(state.app.id, old.partId, {
-          optionId: old.optionId,
-          props: old.props
-        })
-      )
-    );
+}
+
+// ---------- painting ----------
+function paintTop() {
+  const w = S.win;
+  $(".ttl", w).textContent = `App maker · ${S.app.name}`;
+  $(".mk-title", w).textContent = S.app.name;
+  $(".mk-url .mk-em", w).textContent = S.app.emoji;
+  $(".mk-app .bar .bi", w).textContent = S.app.emoji;
+  $(".mk-app .bar .ttl", w).textContent = S.app.name;
+  $("[data-act=undo]", w).disabled = !S.hist.length;
+  $("[data-act=run]", w).textContent = S.runner ? "■ Stop" : "▶ Try it";
+}
+function paintCanvas() {
+  if (S.runner) return;
+  $(".mk-stage", S.win).innerHTML = canvasHtml(S.app, S.sel);
+}
+function paintProps() {
+  $(".am-props", S.win).innerHTML = propsHtml(S.app, S.sel);
+}
+function paintRules() {
+  const box = $(".mk-rules", S.win);
+  if (!box || box.contains(document.activeElement)) return;
+  const tmp = document.createElement("div");
+  tmp.innerHTML = propsHtml(S.app, S.sel);
+  box.replaceWith($(".mk-rules", tmp));
+}
+function paintSlot(id) {
+  const slot = $(`.mk-stage [data-part="${CSS.escape(id)}"]`, S.win);
+  if (!slot) return paintCanvas();
+  const tmp = document.createElement("div");
+  tmp.innerHTML = canvasHtml({ ...S.app, parts: [part(id)] }, S.sel);
+  slot.replaceWith(tmp.firstElementChild);
+}
+function paintAll() {
+  paintTop();
+  paintCanvas();
+  paintProps();
+}
+
+// ---------- history and saving ----------
+/** Call before changing the app. Edits to the same field within a moment share one undo step. */
+function remember(key = "") {
+  const t = Date.now();
+  if (key && key === S.lastKey && t - S.lastAt < 1500) {
+    S.lastAt = t;
+    return;
   }
-  pending = { partId, optionId, props: { ...pending?.props, ...props } };
-  sendProps(win);
+  S.hist.push(JSON.stringify(S.app));
+  if (S.hist.length > 80) S.hist.shift();
+  S.lastKey = key;
+  S.lastAt = t;
+}
+let saveTimer = 0;
+function changed() {
+  S.dirty = true;
+  $("[data-act=undo]", S.win).disabled = !S.hist.length;
+  $(".saved", S.win).textContent = "Saving…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 500);
+}
+async function flush() {
+  clearTimeout(saveTimer);
+  if (!S.dirty || !S.app) return;
+  S.dirty = false;
+  S.saving += 1;
+  const ok = await guard(S.win, saveApp(S.app));
+  S.saving -= 1;
+  const label = $(".saved", S.win);
+  if (label && !S.saving && !S.dirty) label.textContent = ok ? "Saved" : "Not saved";
+}
+function undo() {
+  const last = S.hist.pop();
+  if (!last) return;
+  S.app = JSON.parse(last);
+  S.lastKey = "";
+  if (S.sel && !part(S.sel)) S.sel = null;
+  paintAll();
+  changed();
 }
 
-function editProp(win, input) {
-  const { partId, optionId } = state.sel;
-  const p = part(partId);
-  const key = input.dataset.prop;
-  const target = optionId ? p.options.find((o) => o.id === optionId) : p;
-  const value =
-    input.type === "number"
-      ? Math.max(1, Number(input.value) || 1)
-      : input.value;
-  target[key] = value;
-  if (key === "color") input.style.background = hex(value);
-  if (p.type === "timer" && key === "seconds") state.timers.delete(partId);
-  if (p.type === "dice") p.value = null;
-  paintPart(p);
-  if (p.type === "vote") updateVote(win, p);
-  saveProp(win, partId, optionId, { [key]: value });
+async function openApp(id) {
+  const mine = ++S.loading;
+  await flush();
+  stopRun();
+  const app = await guard(S.win, getApp(id));
+  if (!app || mine !== S.loading) return;
+  Object.assign(S, { app, sel: null, hist: [], lastKey: "" });
+  closeSheet(S.win);
+  paintAll();
+  $(".saved", S.win).textContent = "Saved";
+}
+async function openLast() {
+  const list = await guard(S.win, listApps());
+  if (!list) return;
+  if (list.last) return openApp(list.last);
+  const app = await guard(S.win, createApp("poll"));
+  if (app) return openApp(app.id);
 }
 
-async function fire(win, partEl) {
-  const p = part(partEl.dataset.part);
-  if (p.type === "button") toast(esc(p.message));
-  if (p.type === "dice") {
-    const r = await guard(win, rollDice(state.app.id, p.id));
-    if (!r) return;
-    p.value = r.value;
-    paintPart(p);
-    const el = $(`[data-part="${CSS.escape(p.id)}"] .btn`, win);
-    el.classList.add("rolled");
-    setTimeout(() => el.classList.remove("rolled"), 200);
+// ---------- editing ----------
+function select(id) {
+  S.sel = id && part(id) ? id : null;
+  for (const slot of $$(".mk-stage .mk-slot", S.win)) {
+    const on = slot.dataset.part === S.sel;
+    slot.classList.toggle("on", on);
+    slot.setAttribute("aria-pressed", String(on));
   }
-  if (p.type === "timer") toggleTimer(win, p);
+  paintProps();
 }
-function toggleTimer(win, p) {
-  const t = state.timers.get(p.id) ?? { left: p.seconds, id: 0 };
-  if (t.id) {
-    clearInterval(t.id);
-    t.id = 0;
-  } else {
-    if (t.left <= 0) t.left = p.seconds;
-    t.id = setInterval(() => {
-      t.left -= 1;
-      const el = $(`[data-part="${CSS.escape(p.id)}"]`, win);
-      if (el) $(".t", el).textContent = `⏱️ ${mmss(t.left)}`;
-      if (t.left <= 0) {
-        clearInterval(t.id);
-        t.id = 0;
-        state.timers.delete(p.id);
-        paintPart(p);
-        toast("⏱️ <b>Time's up!</b>");
-        chime(BLIP);
-      }
-    }, 1000);
+function addPart(type, at) {
+  if (!TYPES[type]) return;
+  if (S.app.parts.length >= LIMITS.parts) return say(S.win, `An app can have up to ${LIMITS.parts} parts.`);
+  remember();
+  const p = newPart(type, S.app.parts);
+  const index = at ?? (S.sel ? S.app.parts.findIndex((x) => x.id === S.sel) + 1 : S.app.parts.length);
+  S.app.parts.splice(index, 0, p);
+  S.sel = p.id;
+  paintCanvas();
+  paintProps();
+  changed();
+  $(`.mk-stage [data-part="${p.id}"]`, S.win)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function movePart(id, to) {
+  const from = S.app.parts.findIndex((p) => p.id === id);
+  if (from < 0) return;
+  const index = Math.max(0, Math.min(S.app.parts.length - 1, to > from ? to - 1 : to));
+  if (index === from) return;
+  remember();
+  const [p] = S.app.parts.splice(from, 1);
+  S.app.parts.splice(index, 0, p);
+  paintCanvas();
+  changed();
+}
+function removePart(id) {
+  if (!part(id)) return;
+  remember();
+  const i = S.app.parts.findIndex((p) => p.id === id);
+  S.app.parts.splice(i, 1);
+  S.app.rules = S.app.rules.filter((r) => r.when.part !== id);
+  for (const r of S.app.rules) if (r.do.target === id) r.do.target = "";
+  S.sel = S.app.parts[Math.min(i, S.app.parts.length - 1)]?.id ?? null;
+  paintCanvas();
+  paintProps();
+  changed();
+  $(".mk-stage .mk-slot.on", S.win)?.focus({ preventScroll: true });
+}
+function copyPart(id) {
+  const p = part(id);
+  if (!p || S.app.parts.length >= LIMITS.parts) return;
+  remember();
+  const copy = { ...structuredClone(p), id: newPart(p.type, S.app.parts).id };
+  S.app.parts.splice(S.app.parts.indexOf(p) + 1, 0, copy);
+  S.sel = copy.id;
+  paintCanvas();
+  paintProps();
+  changed();
+}
+
+/** A property field changed. */
+function editField(input) {
+  const p = part(S.sel);
+  if (!p) return;
+  const key = input.dataset.f;
+  const kind = TYPES[p.type].fields.find((f) => f[0] === key)?.[2];
+  if (!kind) return;
+  const n = Math.round(Number(input.value));
+  if (kind === "number" && (!Number.isFinite(n) || input.value.trim() === "")) return;
+  remember(`${p.id}.${key}`);
+  if (kind === "check") p[key] = input.checked;
+  else if (kind === "items") p[key] = input.value.split("\n").slice(0, LIMITS.items).map((s) => s.slice(0, 120));
+  else if (kind === "number")
+    p[key] = key === "sides" ? Math.min(1000, Math.max(2, n)) : key === "seconds" ? Math.min(3600, Math.max(1, n)) : Math.min(9999, Math.max(-9999, n));
+  else p[key] = input.value.slice(0, 300);
+  paintSlot(p.id);
+  paintRules();
+  changed();
+}
+function setColor(btn) {
+  const p = part(S.sel);
+  const key = btn.dataset.f;
+  if (!p || !(btn.dataset.v === "" ? key === "bg" : COLORS[btn.dataset.v])) return;
+  remember();
+  p[key] = btn.dataset.v;
+  for (const b of $$("button", btn.parentElement)) b.setAttribute("aria-pressed", String(b === btn));
+  paintSlot(p.id);
+  changed();
+}
+function editOption(input) {
+  const p = part(S.sel);
+  const o = p?.options?.find((x) => x.id === input.dataset.optLabel);
+  if (!o) return;
+  remember(`${p.id}.${o.id}`);
+  o.label = input.value.slice(0, 60);
+  paintSlot(p.id);
+  changed();
+}
+function optionAct(act, id) {
+  const p = part(S.sel);
+  if (!p?.options) return;
+  if (act === "opt-add" && p.options.length >= LIMITS.options) return;
+  remember();
+  if (act === "opt-add") {
+    let n = p.options.length + 1;
+    while (p.options.some((o) => o.id === `o${n}`)) n += 1;
+    p.options.push({ id: `o${n}`, label: `choice ${n}`, votes: 0 });
+  } else p.options = p.options.filter((o) => o.id !== id);
+  paintSlot(p.id);
+  paintProps();
+  changed();
+  if (act === "opt-add") $$(".am-props [data-opt-label]", S.win).at(-1)?.select();
+}
+function editApp(input) {
+  const key = input.dataset.app;
+  remember(`app.${key}`);
+  S.app[key] = input.value.slice(0, key === "name" ? 40 : 8);
+  paintTop();
+  changed();
+}
+
+// ---------- rules ----------
+function addRule() {
+  if (!S.app.parts.length || S.app.rules.length >= LIMITS.rules) return;
+  remember();
+  const src = part(S.sel) ?? S.app.parts[0];
+  const counter = S.app.parts.find((p) => p.type === "counter");
+  let n = S.app.rules.length + 1;
+  while (S.app.rules.some((r) => r.id === `r${n}`)) n += 1;
+  S.app.rules.push({
+    id: `r${n}`,
+    when: { part: src.id, event: TYPES[src.type].events[0] },
+    do: counter ? { action: "add", target: counter.id, value: "" } : { action: "message", target: "", value: "Hooray!" }
+  });
+  paintProps();
+  changed();
+}
+function editRule(input) {
+  const r = S.app.rules.find((x) => x.id === input.closest("[data-rule]")?.dataset.rule);
+  if (!r) return;
+  const k = input.dataset.r;
+  remember(`${r.id}.${k}`);
+  const v = input.value;
+  if (k === "part") {
+    const src = part(v);
+    if (!src) return;
+    r.when.part = v;
+    if (!TYPES[src.type].events.includes(r.when.event)) r.when.event = TYPES[src.type].events[0];
+  } else if (k === "event") r.when.event = v;
+  else if (k === "action" && ACTIONS[v]) {
+    const def = ACTIONS[v];
+    r.do = {
+      action: v,
+      target: S.app.parts.find((p) => def.target.includes(p.type))?.id ?? "",
+      value: def.value === "color" ? "pink" : (def.value ?? "")
+    };
+  } else if (k === "target") r.do.target = v;
+  else if (k === "value") r.do.value = v.slice(0, 120);
+  if (k !== "value") {
+    const box = $(".mk-rules", S.win);
+    const tmp = document.createElement("div");
+    tmp.innerHTML = propsHtml(S.app, S.sel);
+    box.replaceWith($(".mk-rules", tmp));
+    $(`.mk-rules [data-rule="${r.id}"] [data-r="${k}"]`, S.win)?.focus({ preventScroll: true });
   }
-  state.timers.set(p.id, t);
-  paintPart(p);
+  changed();
+}
+function removeRule(id) {
+  remember();
+  S.app.rules = S.app.rules.filter((r) => r.id !== id);
+  paintProps();
+  changed();
 }
 
-async function addToList(win, input, kind) {
-  const el = input.closest("[data-part]");
-  const text = input.value.trim();
-  if (!text) return;
-  const call =
-    kind === "option"
-      ? addOption(state.app.id, el.dataset.part, text)
-      : addListItem(state.app.id, el.dataset.part, text);
-  const app = await guard(win, saving(win, call));
-  if (!app) return;
-  setApp(win, app);
-  paintPart(part(el.dataset.part));
-  $(`[data-part="${CSS.escape(el.dataset.part)}"] input.field`, win).focus();
+// ---------- try it ----------
+function startRun() {
+  if (S.runner) return;
+  closeSheet(S.win);
+  S.win.classList.add("am-run");
+  S.runner = run(S.app, $(".mk-stage", S.win));
+  paintTop();
+}
+function stopRun() {
+  if (!S.runner) return;
+  S.runner.stop();
+  S.runner = null;
+  S.win.classList.remove("am-run");
+  paintTop();
+  paintCanvas();
 }
 
-async function change(win, call) {
-  const app = await guard(win, saving(win, call));
-  if (!app) return;
-  setApp(win, app);
-  await paintAll(win);
-}
-
-function stopTimers() {
-  for (const t of state.timers.values()) clearInterval(t.id);
-  state.timers.clear();
-}
+const typing = (t) => t.matches?.("input, textarea, select, [contenteditable]");
 
 export const maker = {
   mount(win) {
-    win.addEventListener("dragstart", (e) => {
-      const tool = e.target.closest?.("[data-add]");
-      if (tool)
-        e.dataTransfer?.setData("text/plain", `part:${tool.dataset.add}`);
+    S.win = win;
+    build(win);
+    wireDrag(win, {
+      busy: () => Boolean(S.runner),
+      add: (type, at) => addPart(type, at),
+      move: (id, at) => movePart(id, at)
     });
-    win.addEventListener(
-      "dragover",
-      (e) => e.target.closest?.(".am-canvas") && e.preventDefault()
-    );
-    win.addEventListener("drop", (e) => {
-      const data = e.dataTransfer?.getData("text/plain") ?? "";
-      if (!e.target.closest?.(".am-canvas") || !data.startsWith("part:"))
-        return;
-      e.preventDefault();
-      add(win, data.slice(5));
-    });
+    offerShared(win, { openApp });
   },
-  open(win) {
-    state.run = false;
-    load(win);
-    state.offs.push(on("apps.vote", () => fresh(win, getApp(ID))));
+  open() {
+    if (!S.app) return openLast();
+    paintAll();
   },
-  close(win) {
-    stopTimers();
-    state.run = false;
-    win.classList.remove("am-run");
-    for (const off of state.offs.splice(0)) off();
+  close() {
+    stopRun();
+    closeSheet(S.win);
+    flush();
   },
   click(event, win) {
     const t = event.target;
     if (t.closest("a.x")) return false;
-    const act = t.closest("[data-act]")?.dataset.act;
-    if (act === "undo") return (change(win, undoApp(state.app.id)), true);
-    if (act === "run") {
-      state.run = !state.run;
-      paintBar(win);
-      win.classList.toggle("am-run", state.run);
-      return true;
-    }
-    if (act === "share") {
-      guard(win, shareApp(state.app.id)).then((r) => {
-        if (!r) return;
-        state.app.status = r.status;
-        state.app.version = r.version;
-        paintBar(win);
-        toast(`Shared <b>${esc(r.url)}</b><br>${esc(r.message)}`);
+    if (t.closest(".mk-banner")) return true;
+    if (t.closest(".mk-sheet")) {
+      sheetClick(event, win, {
+        currentId: () => S.app?.id,
+        app: () => S.app,
+        openApp,
+        flush,
+        renamed: (name) => ((S.app.name = name), paintAll()),
+        forget: async () => {
+          S.app = null;
+          await openLast();
+        }
       });
       return true;
     }
-    if (act === "remove")
-      return (change(win, removePart(state.app.id, state.sel.partId)), true);
+    if (!S.app) return true;
+    const btn = t.closest("[data-act]");
+    const act = btn?.dataset.act;
+    if (act === "run") return (S.runner ? stopRun() : startRun()), true;
+    if (S.runner) return true;
+    if (act === "apps") return (flush().then(() => showApps(win, S.app.id)), true);
+    if (act === "share") return (flush(), showShare(win, S.app)), true;
+    if (act === "undo") return undo(), true;
+    if (act === "up" || act === "down") {
+      const i = S.app.parts.findIndex((p) => p.id === S.sel);
+      if (i >= 0) movePart(S.sel, act === "up" ? i - 1 : i + 2);
+      return true;
+    }
+    if (act === "copy") return copyPart(S.sel), true;
+    if (act === "remove") return removePart(S.sel), true;
+    if (act === "opt-add" || act === "opt-del") return optionAct(act, btn.dataset.id), true;
+    if (act === "rule-add") return addRule(), true;
+    if (act === "rule-del") return removeRule(btn.closest("[data-rule]").dataset.rule), true;
     const tool = t.closest("[data-add]");
-    if (tool) return (add(win, tool.dataset.add), true);
-    const radio = t.closest("[data-share]");
-    if (radio) {
-      guard(win, setShare(state.app.id, radio.dataset.share)).then(
-        (app) => app && (setApp(win, app), paintProps(win))
-      );
-      return true;
-    }
-    const partEl = t.closest(".poll [data-part]");
-    if (!partEl)
-      return Boolean(t.closest("select, input, label, button, .am-props"));
-    const opt = t.closest("[data-opt]");
-    if (opt) {
-      if (!state.run) select(win, partEl.dataset.part, opt.dataset.opt);
-      vote(win, partEl.dataset.part, opt.dataset.opt);
-      return true;
-    }
-    if (!state.run) select(win, partEl.dataset.part);
-    if (t.closest("[data-fire]")) fire(win, partEl);
-    return true;
+    if (tool) return addPart(tool.dataset.add), true;
+    const swatch = t.closest(".mk-sw [data-f]");
+    if (swatch) return setColor(swatch), true;
+    const slot = t.closest(".mk-slot");
+    if (slot) return select(slot.dataset.part), true;
+    if (t.closest(".am-canvas") && !t.closest(".mk-app")) return select(null), true;
+    return Boolean(t.closest("button, input, select, textarea, label, .am-props"));
   },
   key(event, win) {
     const t = event.target;
-    if (event.key === "Enter") {
-      if (t.matches("[data-add-option]"))
-        return (event.preventDefault(), addToList(win, t, "option"), true);
-      if (t.matches("[data-add-item]"))
-        return (event.preventDefault(), addToList(win, t, "item"), true);
-      if (t.matches("[role=button], [role=radio], [data-opt]"))
-        return (t.click(), true);
+    const k = event.key;
+    if (k === "Escape" && !$(".mk-sheet", win).hidden) return closeSheet(win), true;
+    if (k === "Escape" && S.runner) return stopRun(), true;
+    if (!S.app || S.runner) return false;
+    if ((event.metaKey || event.ctrlKey) && k.toLowerCase() === "z" && !event.shiftKey && !typing(t)) {
+      event.preventDefault();
+      return undo(), true;
+    }
+    if (t.closest(".mk-sheet")) {
+      if (k === "Enter" && t.matches("[data-rename]")) {
+        event.preventDefault();
+        $("[data-sheet=rename-ok]", t.closest("li")).click();
+        return true;
+      }
+      return false;
+    }
+    if ((k === "Enter" || k === " ") && t.matches("[data-add], .mk-slot")) {
+      event.preventDefault();
+      t.click();
+      return true;
+    }
+    if ((k === "Delete" || k === "Backspace") && S.sel && !typing(t) && t.closest(".am-canvas, .am-props, .am-tools, .mk-top") !== null) {
+      event.preventDefault();
+      removePart(S.sel);
+      return true;
+    }
+    if (t.matches(".mk-slot") && (k === "ArrowUp" || k === "ArrowDown") && event.altKey) {
+      event.preventDefault();
+      const i = S.app.parts.findIndex((p) => p.id === t.dataset.part);
+      movePart(t.dataset.part, k === "ArrowUp" ? i - 1 : i + 2);
+      $(`.mk-slot[data-part="${CSS.escape(t.dataset.part)}"]`, win)?.focus();
+      return true;
     }
     return false;
   },
-  input(event, win) {
-    if (event.target.matches("[data-prop]") && state.sel)
-      editProp(win, event.target);
+  input(event) {
+    const t = event.target;
+    if (!S.app || S.runner || t.closest(".mk-sheet")) return;
+    if (t.matches("[data-f]")) return editField(t);
+    if (t.matches("[data-opt-label]")) return editOption(t);
+    if (t.matches("[data-app]")) return editApp(t);
+    if (t.matches("[data-r]")) return editRule(t);
   }
 };
+
+// Keep work safe if the tab closes mid-edit.
+addEventListener("pagehide", () => flush());

@@ -15,26 +15,34 @@ export { ME, reply, fail, emit, newId, now };
 
 export const BLOCK_TYPES = {
   about: "About me",
+  text: "Rich text",
   photos: "Photos",
   nowplaying: "Now playing",
   guestbook: "Guestbook",
-  rings: "My rings",
   links: "Links",
-  plans: "Plans",
   quote: "Quote",
-  video: "Video",
-  favorites: "Favorite things"
+  favorites: "Favorite things",
+  plans: "Plans",
+  rings: "My rings",
+  friends: "Top friends",
+  marquee: "Marquee",
+  counter: "Counter"
 };
-export const BACKGROUNDS = ["sky", "night", "checks", "sunset", "meadow"];
-export const FONTS = ["round", "web", "pixel", "hand"];
+export const BACKGROUNDS = ["sky", "night", "checks", "sunset", "meadow", "grid", "candy", "space"];
+export const FONTS = ["round", "web", "pixel", "hand", "type"];
 
 /** What a new block says until its owner writes something. */
 export const BLOCK_DEFAULTS = {
-  links: "my climbing gym\nbest dumpling recipe\nlake moth radio",
+  about: "Write a little about yourself here.",
+  text: "**Bold** with two stars, *italic* with one.\n- lists start with a dash\nLinks work too: https://memo.mx",
+  links: "my climbing gym https://example.com\nbest dumpling recipe https://example.com",
   plans: "Sat 15 · skate sesh 🛹\n2:00 PM · Riverside skate park",
   quote: "“The best view comes after the hardest climb.”",
-  video: "Video chat me any time I'm here. 📹",
-  favorites: "bus window seats\nlate sunsets\nladybugs\nhot chocolate"
+  favorites: "bus window seats\nlate sunsets\nladybugs\nhot chocolate",
+  friends: "noorlights\nkai_skates\nmochi.exe\nfilmfan_jo",
+  marquee: "★ welcome to my page ★ sign my guestbook ★",
+  counter: "1024",
+  nowplaying: ""
 };
 
 // ---------- seed data ----------
@@ -45,13 +53,7 @@ const RINGS = {
     count: 41,
     order: "random",
     roomId: "film-photo-ring",
-    members: [
-      "filmfan_jo",
-      "noorlights",
-      "mika.moth",
-      "leo_draws",
-      "oscar_otter"
-    ]
+    members: ["filmfan_jo", "noorlights", "mika.moth", "leo_draws", "oscar_otter"]
   },
   climbing: {
     id: "climbing",
@@ -59,13 +61,7 @@ const RINGS = {
     count: 23,
     order: "random",
     roomId: "climbing-ring",
-    members: [
-      "ana_banana",
-      "june.bug",
-      "kai_skates",
-      "pinecone",
-      "tomas_at_sea"
-    ]
+    members: ["ana_banana", "june.bug", "kai_skates", "pinecone", "tomas_at_sea"]
   },
   skate: {
     id: "skate",
@@ -82,12 +78,7 @@ const PAGES = {
     mood: "cozy ☕",
     nowPlaying: { title: "slow bus home", artist: "Lake Moth" },
     about: "film photos, night walks, too many plants. ask me about moths.",
-    photos: [
-      "Night walk",
-      "Moth on the window",
-      "Plant shelf",
-      "Corner shop at dusk"
-    ],
+    photos: ["Night walk", "Moth on the window", "Plant shelf", "Corner shop at dusk"],
     rings: ["film-photo"]
   },
   kai_skates: {
@@ -221,46 +212,107 @@ function defaultBlocks(name) {
   return list;
 }
 
-/**
- * Keeps only plain style rules: no at-rules (so no @import), no url(),
- * no scripts, no escapes, nothing fixed to the screen. Returns clean CSS.
- */
-export function safeCss(css) {
-  let text = String(css ?? "").replace(/\/\*[\s\S]*?\*\//g, "");
-  text = text
-    .replace(/@[^{;]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")
-    .replace(/@[^;{]*;/g, "");
+const URL_OK = /url\(\s*(['"]?)https:\/\/[^\s'"()\\]+\1\s*\)/gi;
+const VALUE_BAD = /expression\s*\(|javascript:|vbscript:|@import|image-set|src\(|-moz-binding|[{}]/i;
+const SELECTOR_OK = /^[\w\s.#:>+~*,\-[\]="'()^$|%]+$/;
+
+function cleanDecls(body, dropped) {
   const out = [];
-  for (const [, selector, body] of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const sel = selector.trim();
-    if (!sel || !/^[\w\s.#:>+~*,\-[\]="'()^$|]+$/.test(sel)) continue;
-    const decls = body
-      .split(";")
-      .map((d) => d.trim())
-      .filter((d) => {
-        const at = d.indexOf(":");
-        if (at < 1) return false;
-        const prop = d.slice(0, at).trim().toLowerCase();
-        const value = d.slice(at + 1).toLowerCase();
-        if (
-          !/^[a-z-]+$/.test(prop) ||
-          prop === "behavior" ||
-          prop === "-moz-binding"
-        )
-          return false;
-        if (
-          /url\(|expression|javascript:|@import|\\|<|image-set|src\(/.test(
-            value
-          )
-        )
-          return false;
-        if (prop === "position" && /fixed|sticky/.test(value)) return false;
-        return true;
-      });
-    if (decls.length) out.push(`${sel} { ${decls.join("; ")}; }`);
+  for (const raw of body.split(";")) {
+    const d = raw.trim();
+    if (!d) continue;
+    const at = d.indexOf(":");
+    const prop = at > 0 ? d.slice(0, at).trim().toLowerCase() : "";
+    const value = at > 0 ? d.slice(at + 1).trim() : "";
+    if (!/^-?[a-z][a-z-]*$/.test(prop) || !value) {
+      dropped.add(d.slice(0, 40));
+      continue;
+    }
+    if (prop === "behavior" || prop === "-moz-binding") {
+      dropped.add(prop);
+      continue;
+    }
+    if (VALUE_BAD.test(value)) {
+      dropped.add(`${prop}: ${value.slice(0, 30)}`);
+      continue;
+    }
+    if (/url\(/i.test(value.replace(URL_OK, ""))) {
+      dropped.add("url() that is not https");
+      continue;
+    }
+    if (prop === "position" && /fixed|sticky/i.test(value)) {
+      dropped.add(`position: ${value}`);
+      continue;
+    }
+    out.push(`${prop}: ${value}`);
   }
-  return out.join("\n");
+  return out;
 }
+
+/** Index of the brace that closes the one at `open`, or -1. */
+function closing(text, open) {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === "{") depth++;
+    else if (text[i] === "}" && --depth === 0) return i;
+  }
+  return -1;
+}
+
+function cleanRules(text, nested, dropped) {
+  const out = [];
+  let i = 0;
+  while (i < text.length) {
+    const open = text.indexOf("{", i);
+    if (open < 0) break;
+    let prelude = text.slice(i, open);
+    const cut = Math.max(prelude.lastIndexOf(";"), prelude.lastIndexOf("}"));
+    if (cut >= 0) {
+      const junk = prelude.slice(0, cut).trim();
+      if (/@import/i.test(junk)) dropped.add("@import");
+      prelude = prelude.slice(cut + 1);
+    }
+    prelude = prelude.trim();
+    const close = closing(text, open);
+    const inner = text.slice(open + 1, close < 0 ? text.length : close);
+    i = close < 0 ? text.length : close + 1;
+    if (prelude.startsWith("@")) {
+      if (!nested && /^@media\s[\w\s(),:.\-]+$/i.test(prelude)) {
+        const body = cleanRules(inner, true, dropped);
+        if (body.length) out.push(`${prelude} {\n${body.join("\n")}\n}`);
+      } else dropped.add(prelude.split(/\s/)[0]);
+      continue;
+    }
+    if (inner.includes("{")) continue;
+    if (!prelude || !SELECTOR_OK.test(prelude)) {
+      if (prelude) dropped.add(`selector ${prelude.slice(0, 30)}`);
+      continue;
+    }
+    const decls = cleanDecls(inner, dropped);
+    if (decls.length) out.push(`${prelude} { ${decls.join("; ")}; }`);
+  }
+  return out;
+}
+
+/**
+ * Cleans page CSS: plain style rules and @media only. Drops @import and other
+ * at-rules, url() that is not https, expression(), behavior, -moz-binding,
+ * javascript:, escapes, `<` (so no `</style`), and position fixed or sticky.
+ * Returns the clean CSS and a list of what was left out.
+ */
+export function cssReport(css) {
+  const dropped = new Set();
+  const text = String(css ?? "")
+    .slice(0, 8000)
+    .replace(/\/\*[\s\S]*?(\*\/|$)/g, "")
+    .replace(/<\/?\s*style/gi, () => (dropped.add("</style>"), ""))
+    .replace(/[<\\]/g, "");
+  const clean = cleanRules(text, false, dropped).join("\n");
+  return { css: clean, dropped: [...dropped] };
+}
+
+/** The clean CSS alone (see cssReport). */
+export const safeCss = (css) => cssReport(css).css;
 
 const myProfile = () => ({
   screenName: ME.screenName,
@@ -384,14 +436,13 @@ export function getMyPage() {
 
 /**
  * Saves the draft. Nothing is public until publish().
- * @endpoint PUT /api/me/page/draft { blocks, background, font, css } → { savedAt } | 400 bad_draft
+ * @endpoint PUT /api/me/page/draft { blocks, background, font, css, look? } → { savedAt } | 400 bad_draft
  */
 export function saveDraft(next) {
   const ok =
     next &&
     Array.isArray(next.blocks) &&
-    next.blocks.length > 0 &&
-    next.blocks.length <= 30 &&
+    next.blocks.length <= 40 &&
     next.blocks.every(
       (b) =>
         b &&
@@ -399,21 +450,24 @@ export function saveDraft(next) {
         BLOCK_TYPES[b.type] &&
         (b.body === undefined || String(b.body).length <= 2000)
     ) &&
-    BACKGROUNDS.includes(next.background) &&
-    FONTS.includes(next.font) &&
-    String(next.css ?? "").length <= 4000;
+    BACKGROUNDS.includes(next.background ?? "sky") &&
+    FONTS.includes(next.font ?? "round") &&
+    String(next.css ?? "").length <= 8000;
   if (!ok) return fail(400, "bad_draft", "That page could not be saved.");
   draft = structuredClone({
     blocks: next.blocks.map((b) => ({
       id: b.id,
       type: b.type,
-      title: BLOCK_TYPES[b.type],
+      title: String(b.title ?? BLOCK_TYPES[b.type]).slice(0, 40),
       ...(b.body === undefined ? {} : { body: String(b.body) }),
-      hidden: Boolean(b.hidden)
+      hidden: Boolean(b.hidden),
+      ...(b.half ? { half: true } : {}),
+      ...(b.variant ? { variant: String(b.variant) } : {})
     })),
-    background: next.background,
-    font: next.font,
-    css: String(next.css ?? "")
+    background: next.background ?? "sky",
+    font: next.font ?? "round",
+    css: String(next.css ?? ""),
+    ...(next.look ? { look: next.look } : {})
   });
   return reply({ savedAt: now() });
 }

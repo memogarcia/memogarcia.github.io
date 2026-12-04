@@ -56,7 +56,6 @@ export const APPS = {
   "#my-page": "My page editor",
   "#photos": "Shared photos",
   "#music": "Music",
-  "#video": "Video chat with noorlights",
   "#plans": "Plans",
   "#boards": "Boards",
   "#app-maker": "App maker",
@@ -64,7 +63,7 @@ export const APPS = {
   "#sign-off": "Sign off window",
   "#room": "Chat room: film photo ring",
 };
-export const MENU_LABELS = { "Music": "#music", "Video chat": "#video", "Plans": "#plans", "Photos": "#photos" };
+export const MENU_LABELS = { "Music": "#music", "Plans": "#plans", "Photos": "#photos" };
 export let top = 10;
 export const home_pos = new WeakMap();
 

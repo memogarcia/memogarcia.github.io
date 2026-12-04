@@ -1,0 +1,257 @@
+/* Music: Winamp 2.x equalizer and playlist editor. Main window in winamp.css. */
+
+.desk.os .wa-sub {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* ---------- equalizer (275x116) ---------- */
+.desk.os .wa-eq {
+  height: 116px;
+  background: linear-gradient(#2e2e42, #1f1f2d 50%, #191924);
+  box-shadow: inset 1px 0 #50506a, inset -1px 0 #0c0c12, inset 0 -1px #0c0c12;
+}
+.desk.os .wa-eq > * { position: absolute; }
+.desk.os .wa-eq > .wa-sub { left: 0; top: 0; right: 0; }
+.desk.os .wa-eqon { left: 14px; top: 18px; width: 26px; height: 12px; font-size: 7px; }
+.desk.os .wa-eqauto { left: 40px; top: 18px; width: 32px; height: 12px; font-size: 7px; }
+.desk.os .wa-eqgraph {
+  left: 86px;
+  top: 17px;
+  box-shadow: 1px 1px #50506a, -1px -1px #0c0c12;
+}
+.desk.os .wa-eqpre {
+  left: 217px;
+  top: 18px;
+  width: 44px;
+  height: 12px;
+  border: 1px solid;
+  border-color: var(--wa-hi) var(--wa-lo) var(--wa-lo) var(--wa-hi);
+  background: var(--wa-face);
+  font: 7px/1 var(--px);
+}
+.desk.os .wa-eqpre:active,
+.desk.os .wa-eqpre[aria-expanded="true"] { border-color: var(--wa-lo) var(--wa-hi) var(--wa-hi) var(--wa-lo); background: var(--wa-face-down); }
+.desk.os .wa-band { top: 38px; left: calc(78px + var(--i) * 18px); width: 14px; height: 74px; }
+.desk.os .wa-band.wa-pre { left: 21px; }
+.desk.os .wa-eqs {
+  --c: #d6c000;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 63px;
+  background:
+    linear-gradient(90deg, transparent 5px, #000 5px 9px, transparent 9px),
+    linear-gradient(var(--c), var(--c)) 6px var(--top, 31px) / 2px calc(100% - var(--top, 31px) - 1px) no-repeat,
+    linear-gradient(#22222f, #15151e);
+  box-shadow: inset 1px 1px #0b0b12, inset -1px -1px #46465c;
+}
+.desk.os .wa-eqs .wa-thumb {
+  left: 1px;
+  top: var(--y, 26px);
+  width: 12px;
+  height: 11px;
+  background:
+    linear-gradient(transparent 4px, #6a6a7a 4px 5px, #f4f4f8 5px 6px, transparent 6px),
+    var(--wa-face);
+}
+.desk.os .wa-eqs.drag .wa-thumb {
+  background:
+    linear-gradient(transparent 4px, #6a6a7a 4px 5px, #f4f4f8 5px 6px, transparent 6px),
+    var(--wa-face-down);
+}
+.desk.os .wa-bandl { position: absolute; top: 66px; left: 50%; transform: translateX(-50%); }
+.desk.os .wa-db { left: 45px; }
+.desk.os .wa-db-t { top: 40px; }
+.desk.os .wa-db-m { top: 67px; }
+.desk.os .wa-db-b { top: 94px; }
+.desk.os .wa-presets {
+  left: 128px;
+  top: 31px;
+  z-index: 5;
+  width: 140px;
+  max-height: 82px;
+  overflow: auto;
+  padding: 2px;
+  border: 1px solid;
+  border-color: #fff #404040 #404040 #fff;
+  background: #d4d0c8;
+  color: #000;
+  font: 11px/1.2 Tahoma, Verdana, sans-serif;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, .5);
+}
+.desk.os .wa-presets-h { padding: 2px 14px; color: #808080; font-size: 10px; }
+.desk.os .wa-presets button {
+  display: block;
+  width: 100%;
+  padding: 2px 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+.desk.os .wa-presets button:hover,
+.desk.os .wa-presets button:focus { background: #0a246a; color: #fff; }
+
+/* always on top (the A in the clutter bar) */
+.desk.os .win.wa-win.wa-top { z-index: calc(var(--z, 1) + 500); }
+
+/* ---------- playlist editor ---------- */
+.desk.os .wa-pl {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(90deg, #2c2c3e, #222231 50%, #2c2c3e);
+  box-shadow: inset 1px 0 #50506a, inset -1px 0 #0c0c12;
+}
+.desk.os .wa-pl-top,
+.desk.os .win.wa-win.dim .wa-pl-top { height: 20px; background-position: 0 7px, 0 0; }
+.desk.os .wa-pl-top .wa-sub-ttl::before { line-height: 20px; }
+.desk.os .wa-pl-mid {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0 6px 0 12px;
+  background:
+    repeating-linear-gradient(#3a3a50 0 1px, #1e1e2b 1px 3px) 3px 0 / 5px 100% no-repeat,
+    repeating-linear-gradient(#3a3a50 0 1px, #1e1e2b 1px 3px) right 17px top 0 / 3px 100% no-repeat;
+}
+.desk.os .wa-list {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+  scrollbar-width: none;
+  background: #000;
+  box-shadow: inset 1px 1px #000, 1px 1px #50506a;
+  color: #00ff00;
+  font: 10px/13px Arial, Helvetica, sans-serif;
+  cursor: default;
+}
+.desk.os .wa-list::-webkit-scrollbar { display: none; }
+.desk.os .wa-list li {
+  display: flex;
+  gap: 4px;
+  padding: 0 3px;
+  white-space: nowrap;
+}
+.desk.os .wa-list li .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.desk.os .wa-list li .d { flex: none; }
+.desk.os .wa-list li.sel { background: #0000c6; }
+.desk.os .wa-list li.cur { color: #fff; }
+.desk.os .wa-list li.wa-empty {
+  display: block;
+  padding: 14px 6px;
+  color: #00ff00;
+  white-space: normal;
+  text-align: center;
+  line-height: 15px;
+}
+.desk.os .wa-list li.wa-empty b { color: #fff; font-weight: 400; }
+.desk.os .wa-list:focus-visible { box-shadow: inset 0 0 0 1px #00ff00; }
+.desk.os .wa-scroll {
+  position: relative;
+  flex: none;
+  width: 8px;
+  margin-left: 6px;
+  background: #11111a;
+}
+.desk.os .wa-sthumb {
+  position: absolute;
+  left: 0;
+  top: var(--y, 0);
+  width: 8px;
+  height: 18px;
+  border: 1px solid;
+  border-color: var(--wa-hi) var(--wa-lo) var(--wa-lo) var(--wa-hi);
+  background:
+    linear-gradient(transparent 7px, #6a6a7a 7px 8px, transparent 8px 9px, #6a6a7a 9px 10px, transparent 10px),
+    var(--wa-face);
+  cursor: pointer;
+}
+.desk.os .wa-scroll.off .wa-sthumb { display: none; }
+
+.desk.os .wa-pl-foot {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  height: 38px;
+  padding: 10px 8px 0 12px;
+  background: linear-gradient(#26263a, #1b1b28);
+  box-shadow: inset 0 1px #50506a, inset 1px 0 #50506a, inset -1px 0 #0c0c12, inset 0 -1px #0c0c12;
+}
+.desk.os .wa-plbs { display: flex; gap: 7px; }
+.desk.os .wa-plb {
+  width: 22px;
+  height: 18px;
+  border: 1px solid;
+  border-color: var(--wa-hi) var(--wa-lo) var(--wa-lo) var(--wa-hi);
+  background: var(--wa-face);
+  font: 6px/7px var(--px);
+  text-align: center;
+}
+.desk.os .wa-plb:active,
+.desk.os .wa-plb[aria-expanded="true"] { border-color: var(--wa-lo) var(--wa-hi) var(--wa-hi) var(--wa-lo); background: var(--wa-face-down); }
+.desk.os .wa-plinfo {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 6px;
+  align-items: center;
+  margin: -3px 6px 0 auto;
+}
+.desk.os .wa-total { grid-column: 1 / -1; justify-self: end; }
+.desk.os .wa-minis { display: flex; gap: 1px; }
+.desk.os .wa-mb {
+  position: relative;
+  width: 9px;
+  height: 8px;
+}
+.desk.os .wa-mb::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: #9a9aac;
+}
+.desk.os .wa-mb:hover::after { background: #e9dba8; }
+.desk.os .wa-mb[data-act="prev"]::after { clip-path: polygon(0 0, 25% 0, 25% 50%, 100% 0, 100% 100%, 25% 50%, 25% 100%, 0 100%); }
+.desk.os .wa-mb[data-act="play"]::after { clip-path: polygon(15% 0, 90% 50%, 15% 100%); }
+.desk.os .wa-mb[data-act="pause"]::after { clip-path: polygon(10% 0, 40% 0, 40% 100%, 10% 100%, 10% 0, 60% 0, 90% 0, 90% 100%, 60% 100%, 60% 0); }
+.desk.os .wa-mb[data-act="stop"]::after { inset: 1px 2px; }
+.desk.os .wa-mb[data-act="next"]::after { clip-path: polygon(0 0, 75% 50%, 75% 0, 100% 0, 100% 100%, 75% 100%, 75% 50%, 0 100%); }
+.desk.os .wa-mb[data-act="eject"]::after { clip-path: polygon(50% 0, 100% 60%, 0 60%, 0 75%, 100% 75%, 100% 100%, 0 100%, 0 60%); }
+.desk.os .wa-mini {
+  padding: 1px 2px;
+  background: #000;
+}
+.desk.os .wa-plb[data-menu="list"] { flex: none; }
+
+/* pop-up strips above ADD / REM / SEL / MISC / LIST OPTS */
+.desk.os .wa-pop {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #000;
+  background: #000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, .5);
+}
+.desk.os .wa-pop button {
+  width: 30px;
+  height: 18px;
+  border-left: 3px solid #00b400;
+  background: linear-gradient(#3b3b52, #24243a);
+  color: #e6e6f0;
+  font: 6px/1 var(--px);
+}
+.desk.os .wa-pop button + button { border-top: 1px solid #000; }
+.desk.os .wa-pop button:hover,
+.desk.os .wa-pop button:focus { background: linear-gradient(#5b5b7a, #3a3a58); color: #fff; }
+
+@media (max-width: 759px) {
+  .desk.os .wa-list { font-size: 13px; line-height: 20px; }
+}
