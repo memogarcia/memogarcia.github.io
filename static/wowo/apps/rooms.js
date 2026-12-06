@@ -72,7 +72,7 @@ function lineHtml(m) {
     const spans = m.photos
       .map(
         (p) =>
-          `<span data-css="${esc(p.css)}" style="background:${esc(p.css)}"></span>`
+          `<span data-id="${esc(p.id)}" data-css="${esc(p.css)}" style="background:${esc(p.css)}"></span>`
       )
       .join("");
     const who = m.from === ME.screenName ? "You" : esc(m.from);
@@ -218,9 +218,39 @@ async function openPop(win, kind) {
     pop.innerHTML = `${head("Invite friends who are here")}${chips ? `<div class="rm-pick">${chips}</div>` : "<span>Nobody else is here to invite.</span>"}<div class="rm-acts">${chips ? `<span class="btn go" data-act="invite">Invite</span>` : ""}<span class="btn" data-act="cancel">Cancel</span></div>`;
   } else {
     const photos = await api.listRoomPhotos();
-    pop.innerHTML = `${head("Share a photo")}<div class="rm-photos">${photos.map((p) => `<span data-share="${p.id}" style="background:${esc(p.css)}" role="button" aria-label="Share this photo"></span>`).join("")}</div><div class="rm-acts"><span class="btn" data-act="cancel">Cancel</span></div>`;
+    pop.innerHTML = `${head("Share a photo")}<div class="rm-photos">${photos.map((p) => `<span data-share="${esc(p.id)}" style="background:${esc(p.css)}" role="button" aria-label="Share this photo"></span>`).join("")}</div><div class="rm-acts"><label class="btn go">Upload from this computer…<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label><span class="btn" data-act="cancel">Cancel</span></div><small class="rm-note">Up to 1 MB. Uploaded pictures are gone when the hour ends.</small>`;
+    $("input[type=file]", pop).addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) uploadAndShare(win, file);
+    });
   }
   $(".tools", win).before(pop);
+}
+async function uploadAndShare(win, file) {
+  closePop(win);
+  if (!cur) return;
+  const roomId = cur.room.id;
+  addLine(win, `<p class="sys rm-uploading">Uploading your picture…</p>`);
+  try {
+    const photo = await api.uploadPhoto(file);
+    const m = await api.shareRoomPhotos(roomId, [photo.id]);
+    if (roomId === cur?.room.id) addLine(win, lineHtml(m));
+  } catch (e) {
+    addLine(win, `<p class="sys">${esc(message(e))}</p>`);
+  } finally {
+    $(".rm-uploading", win)?.remove();
+  }
+}
+/** Takes pictures out of the room log, and shared lines left empty. */
+function dropPhotos(ids) {
+  const win = roomWin();
+  if (!win) return;
+  for (const id of ids)
+    for (const span of $$(`.ph-strip span[data-id="${CSS.escape(id)}"]`, win)) {
+      const shared = span.closest(".shared");
+      span.remove();
+      if (shared && !$(".ph-strip span", shared)) shared.remove();
+    }
 }
 async function popAct(win, el) {
   const pop = el.closest(".rm-pop");
@@ -251,12 +281,24 @@ async function popAct(win, el) {
   }
 }
 
-function viewPhoto(css) {
+function viewPhoto(css, id = "") {
   const win = document.createElement("section");
   win.className = "win c-teal viewer";
   win.dataset.temp = "1";
   win.setAttribute("aria-label", "Room photo");
-  win.innerHTML = `<div class="bar"><span class="bi c-teal">📷</span><span class="ttl">Photo</span><a class="x" href="#here">CLOSE</a></div><div class="photo" style="background:${esc(css)}"></div>`;
+  const uploaded = id.startsWith("up_");
+  win.innerHTML = `<div class="bar"><span class="bi c-teal">📷</span><span class="ttl">Photo</span><a class="x" href="#here">CLOSE</a></div><div class="photo" style="background:${esc(css)}"></div>${uploaded ? `<div class="rm-acts viewer-acts"><span class="btn" data-report-photo>Report this picture</span></div>` : ""}`;
+  if (uploaded)
+    $("[data-report-photo]", win).addEventListener("click", async () => {
+      try {
+        const { message: m } = await api.reportPhoto(id);
+        dropPhotos([id]);
+        close(win);
+        toast(esc(m.text));
+      } catch (e) {
+        toast(esc(message(e)));
+      }
+    });
   win.hidden = true;
   desk.insertBefore(win, menu);
   const n = $$(".viewer", desk).length * 24;
@@ -278,7 +320,7 @@ function roomClick(event, win) {
   );
   if (pop) return void popAct(win, pop) || true;
   const photo = t.closest(".shared .ph-strip span");
-  if (photo) return void viewPhoto(photo.dataset.css) || true;
+  if (photo) return void viewPhoto(photo.dataset.css, photo.dataset.id) || true;
   const row = t.closest(".members .row[data-who]");
   if (row) {
     const m = cur?.members.find((p) => p.screenName === row.dataset.who);
@@ -396,6 +438,7 @@ register({
         cur.members = members;
         renderMembers(win2);
       }),
+      on("photos.hidden", ({ ids }) => dropPhotos(ids ?? [])),
       on("room.typing", ({ roomId, who, typing }) => {
         if (roomId !== cur?.room.id) return;
         cur.typing[typing ? "add" : "delete"](who);
