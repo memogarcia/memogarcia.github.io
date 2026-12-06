@@ -10,7 +10,16 @@
     </image>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-US</language>
-    <lastBuildDate>Fri, 04 Dec 2026 15:03:00 +0900</lastBuildDate><atom:link href="https://memo.mx/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Sun, 06 Dec 2026 14:39:00 +0900</lastBuildDate><atom:link href="https://memo.mx/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Apple Intelligence vs. Gemma 4 on the same lab sheet</title>
+      <link>https://memo.mx/posts/apple-intelligence-vs-gemma/</link>
+      <pubDate>Sun, 06 Dec 2026 14:39:00 +0900</pubDate>
+      
+      <guid>https://memo.mx/posts/apple-intelligence-vs-gemma/</guid>
+      <description>The glucose row below has two legible numbers. The specimen was collected on November 17, when the result was 108 mg/dL. The lab reissued the report on December 4 and printed 89 in a comparison column for December 1. Apple&amp;rsquo;s on-device model read the specimen date as 2026-11-17. Then it pulled all six results on the page from the December 1 column, wrote 89 next to glucose, and turned the 70-109 reference range into 109-109.</description>
+    </item>
+    
     <item>
       <title>Istio by Example</title>
       <link>https://memo.mx/posts/istio-by-example/</link>

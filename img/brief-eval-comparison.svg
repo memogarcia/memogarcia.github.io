@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="940" viewBox="0 0 960 940" role="img" aria-labelledby="title desc">
+  <title id="title">Apple Intelligence vs. Gemma 4 on Brief's lab eval</title>
+  <desc id="desc">M4 Pro Mac benchmark comparing Gemma 4 E4B, Gemma 4 E2B, and Apple Intelligence (AFM 3 Core Advanced) across 18 fictional lab sheets. E4B led on exact rows (79 of 110), perfect pages (13 of 18), and headings at 1,024 tokens (18 of 18), while Apple Intelligence was much faster (4.6 seconds per page vs 22.5 seconds for E4B) and worked at Brief's 48-token heading limit (12 of 18 vs 0 for Gemma).</desc>
+  <rect width="960" height="940" rx="18" fill="#f5f1e7"/>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="40" y="45" font-size="16" fill="#656960" font-weight="600">BRIEF / LAB EVALS</text>
+    <text x="40" y="94" font-size="34" fill="#30332e" font-weight="600">Apple Intelligence vs. Gemma 4</text>
+    <text x="40" y="132" font-size="22" fill="#656960" font-weight="400">18 fictional lab sheets on an M4 Pro Mac (9 English, 9 Japanese, 110 rows).</text>
+
+    <!-- Legend -->
+    <rect x="40" y="164" width="16" height="16" rx="4" fill="#426d63"/>
+    <text x="64" y="178" font-size="17" fill="#30332e" font-weight="600">Gemma 4 E4B</text>
+    <text x="182" y="178" font-size="16" fill="#656960">3.66 GB mobile</text>
+
+    <rect x="330" y="164" width="16" height="16" rx="4" fill="#8f8778"/>
+    <text x="354" y="178" font-size="17" fill="#30332e" font-weight="600">Gemma 4 E2B</text>
+    <text x="472" y="178" font-size="16" fill="#656960">2.59 GB mobile</text>
+
+    <rect x="620" y="164" width="16" height="16" rx="4" fill="#80628d"/>
+    <text x="644" y="178" font-size="17" fill="#30332e" font-weight="600">Apple Intelligence</text>
+    <text x="798" y="178" font-size="16" fill="#656960">0 B download</text>
+
+    <!-- Group 1: Exact lab rows -->
+    <text x="40" y="250" font-size="22" fill="#30332e" font-weight="600">Exact lab rows</text>
+    <text x="40" y="278" font-size="17" fill="#656960">Name, value, unit, range</text>
+
+    <text x="356" y="236" text-anchor="end" font-size="15" fill="#426d63" font-weight="600">E4B</text>
+    <rect x="370" y="218" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="218" width="287.3" height="24" rx="5" fill="#426d63"/>
+    <text x="786" y="236" font-size="20" fill="#426d63" font-weight="600">79 / 110</text>
+
+    <text x="356" y="268" text-anchor="end" font-size="15" fill="#656960" font-weight="600">E2B</text>
+    <rect x="370" y="250" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="250" width="258.2" height="24" rx="5" fill="#8f8778"/>
+    <text x="786" y="268" font-size="20" fill="#656960" font-weight="600">71 / 110</text>
+
+    <text x="356" y="300" text-anchor="end" font-size="15" fill="#80628d" font-weight="600">Apple</text>
+    <rect x="370" y="282" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="282" width="101.8" height="24" rx="5" fill="#80628d"/>
+    <text x="786" y="300" font-size="20" fill="#80628d" font-weight="600">28 / 110</text>
+
+    <!-- Group 2: Perfect pages -->
+    <text x="40" y="382" font-size="22" fill="#30332e" font-weight="600">Perfect pages</text>
+    <text x="40" y="410" font-size="17" fill="#656960">Includes 4 control sheets</text>
+
+    <text x="356" y="368" text-anchor="end" font-size="15" fill="#426d63" font-weight="600">E4B</text>
+    <rect x="370" y="350" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="350" width="288.9" height="24" rx="5" fill="#426d63"/>
+    <text x="786" y="368" font-size="20" fill="#426d63" font-weight="600">13 / 18</text>
+
+    <text x="356" y="400" text-anchor="end" font-size="15" fill="#656960" font-weight="600">E2B</text>
+    <rect x="370" y="382" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="382" width="111.1" height="24" rx="5" fill="#8f8778"/>
+    <text x="786" y="400" font-size="20" fill="#656960" font-weight="600">5 / 18</text>
+
+    <text x="356" y="432" text-anchor="end" font-size="15" fill="#80628d" font-weight="600">Apple</text>
+    <rect x="370" y="414" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="414" width="44.4" height="24" rx="5" fill="#80628d"/>
+    <text x="786" y="432" font-size="20" fill="#80628d" font-weight="600">2 / 18</text>
+
+    <!-- Group 3: Column heading task -->
+    <text x="40" y="514" font-size="22" fill="#30332e" font-weight="600">Column headings</text>
+    <text x="40" y="542" font-size="17" fill="#656960">Apple at 48 tok; Gemma at 1,024</text>
+
+    <text x="356" y="500" text-anchor="end" font-size="15" fill="#426d63" font-weight="600">E4B</text>
+    <rect x="370" y="482" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="482" width="400" height="24" rx="5" fill="#426d63"/>
+    <text x="786" y="500" font-size="20" fill="#426d63" font-weight="600">18 / 18</text>
+
+    <text x="356" y="532" text-anchor="end" font-size="15" fill="#656960" font-weight="600">E2B</text>
+    <rect x="370" y="514" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="514" width="288.9" height="24" rx="5" fill="#8f8778"/>
+    <text x="786" y="532" font-size="20" fill="#656960" font-weight="600">13 / 18</text>
+
+    <text x="356" y="564" text-anchor="end" font-size="15" fill="#80628d" font-weight="600">Apple</text>
+    <rect x="370" y="546" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="546" width="266.7" height="24" rx="5" fill="#80628d"/>
+    <text x="786" y="564" font-size="20" fill="#80628d" font-weight="600">12 / 18</text>
+
+    <!-- Divider -->
+    <line x1="40" y1="598" x2="920" y2="598" stroke="#d6d1c5" stroke-width="1"/>
+
+    <!-- Group 4: Median full-page speed (lower is faster, 0-25s scale) -->
+    <text x="40" y="656" font-size="22" fill="#30332e" font-weight="600">Full-page latency</text>
+    <text x="40" y="684" font-size="17" fill="#656960">Median seconds / page</text>
+    <text x="40" y="706" font-size="15" fill="#426d63" font-weight="600">Shorter is faster</text>
+
+    <text x="356" y="642" text-anchor="end" font-size="15" fill="#80628d" font-weight="600">Apple</text>
+    <rect x="370" y="624" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="624" width="73.6" height="24" rx="5" fill="#80628d"/>
+    <text x="786" y="642" font-size="20" fill="#80628d" font-weight="600">4.6 s</text>
+
+    <text x="356" y="674" text-anchor="end" font-size="15" fill="#656960" font-weight="600">E2B</text>
+    <rect x="370" y="656" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="656" width="209.6" height="24" rx="5" fill="#8f8778"/>
+    <text x="786" y="674" font-size="20" fill="#656960" font-weight="600">13.1 s</text>
+
+    <text x="356" y="706" text-anchor="end" font-size="15" fill="#426d63" font-weight="600">E4B</text>
+    <rect x="370" y="688" width="400" height="24" rx="5" fill="#e7e1d4"/>
+    <rect x="370" y="688" width="360.0" height="24" rx="5" fill="#426d63"/>
+    <text x="786" y="706" font-size="20" fill="#426d63" font-weight="600">22.5 s</text>
+
+    <text x="370" y="736" font-size="15" fill="#656960">0 s</text>
+    <text x="770" y="736" text-anchor="end" font-size="15" fill="#656960">25 s</text>
+
+    <!-- Bottom callout: Covered cells + 48-token note -->
+    <rect x="40" y="762" width="880" height="118" rx="14" fill="#f3e3dd"/>
+    <text x="62" y="800" font-size="22" fill="#ad5944" font-weight="600">Covered values guessed (4 unreadable cells): E4B 1/4 · Apple 2/4 · E2B 4/4</text>
+    <text x="62" y="833" font-size="17" fill="#30332e">At Brief's 48-token cap, Apple picked 12/18 headings in 0.8 s; both Gemmas returned 0/18.</text>
+    <text x="62" y="859" font-size="17" fill="#30332e">Apple's 2 perfect pages were both control sheets (0 of 14 lab reports were completely exact).</text>
+
+    <text x="40" y="914" font-size="16" fill="#656960">Apple ran AFM 3 Core Advanced via Foundation Models; Gemma ran GGUF + vision projector in LM Studio.</text>
+  </g>
+</svg>

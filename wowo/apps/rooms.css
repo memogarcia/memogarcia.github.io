@@ -107,6 +107,12 @@
   background-size: cover;
   min-height: 300px;
 }
+.desk.os .viewer-acts {
+  padding: 6px 8px;
+}
+.desk.os .rm-note {
+  color: #6b7088;
+}
 
 /* ---------- Find people ---------- */
 .desk.os .dir-main {

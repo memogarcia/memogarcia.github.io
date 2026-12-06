@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="770" viewBox="0 0 960 770" role="img" aria-labelledby="title desc">
+  <title id="title">Default with Apple. Optional upgrade to Gemma 4 E4B.</title>
+  <desc id="desc">Brief ships with Apple Vision and Apple Intelligence at zero extra download. Users who want full-page offline reading can opt in to Gemma 4 E4B via an Apple-hosted on-demand Background Assets pack and remove it anytime without losing records.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#426d63"/>
+    </marker>
+  </defs>
+  <rect width="960" height="770" rx="18" fill="#f5f1e7"/>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="40" y="45" font-size="16" fill="#656960" font-weight="600">BRIEF / ARCHITECTURE</text>
+    <text x="40" y="94" font-size="34" fill="#30332e" font-weight="600">Default with Apple. Opt in to Gemma.</text>
+    <text x="40" y="132" font-size="22" fill="#656960" font-weight="400">Keep initial installs at 0 B of weights while offering E4B on demand.</text>
+
+    <!-- Step 1 -->
+    <rect x="40" y="172" width="265" height="214" rx="14" fill="#fffcf5" stroke="#d6d1c5"/>
+    <rect x="40" y="188" width="4" height="30" fill="#80628d"/>
+    <text x="58" y="210" font-size="23" fill="#80628d" font-weight="600">1 / Built-in default</text>
+    <text x="58" y="250" font-size="19" fill="#30332e">Apple Vision reads cells</text>
+    <text x="58" y="282" font-size="19" fill="#30332e">Apple Intelligence picks</text>
+    <text x="58" y="310" font-size="19" fill="#30332e">column on iOS 27 (0.8 s)</text>
+    <text x="58" y="360" font-size="16" fill="#656960">0 B extra download</text>
+
+    <!-- Arrow 1 -> 2 -->
+    <path d="M305 279 H345" fill="none" stroke="#426d63" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <!-- Step 2 -->
+    <rect x="348" y="172" width="265" height="214" rx="14" fill="#fffcf5" stroke="#d6d1c5"/>
+    <rect x="348" y="188" width="4" height="30" fill="#426d63"/>
+    <text x="366" y="210" font-size="23" fill="#426d63" font-weight="600">2 / On-demand pack</text>
+    <text x="366" y="250" font-size="19" fill="#30332e">Apple-hosted Asset Pack</text>
+    <text x="366" y="282" font-size="19" fill="#30332e">Gemma 4 E4B (3.66 GB)</text>
+    <text x="366" y="314" font-size="19" fill="#30332e">Signed runtime in app</text>
+    <text x="366" y="360" font-size="16" fill="#656960">Starts only on user tap</text>
+
+    <!-- Arrow 2 -> 3 -->
+    <path d="M613 279 H653" fill="none" stroke="#426d63" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <!-- Step 3 -->
+    <rect x="656" y="172" width="264" height="214" rx="14" fill="#fffcf5" stroke="#d6d1c5"/>
+    <rect x="656" y="188" width="4" height="30" fill="#426d63"/>
+    <text x="674" y="210" font-size="23" fill="#426d63" font-weight="600">3 / Offline reader</text>
+    <text x="674" y="250" font-size="19" fill="#30332e">Reused for later scans</text>
+    <text x="674" y="282" font-size="19" fill="#30332e">Paper beside each value</text>
+    <text x="674" y="314" font-size="19" fill="#30332e">Removable in settings</text>
+    <text x="674" y="360" font-size="16" fill="#656960">Records stay intact</text>
+
+    <!-- Background Assets policy strip -->
+    <text x="40" y="434" font-size="19" fill="#656960" font-weight="600">Background Assets download policy</text>
+
+    <rect x="40" y="452" width="274" height="118" rx="14" fill="#fffcf5" stroke="#d6d1c5"/>
+    <rect x="40" y="468" width="4" height="28" fill="#ad5944"/>
+    <text x="58" y="489" font-size="22" fill="#ad5944" font-weight="600">essential</text>
+    <text x="58" y="521" font-size="18" fill="#30332e">Adds to initial install</text>
+    <text x="58" y="548" font-size="16" fill="#656960">Bloats App Store download</text>
+
+    <rect x="343" y="452" width="274" height="118" rx="14" fill="#fffcf5" stroke="#d6d1c5"/>
+    <rect x="343" y="468" width="4" height="28" fill="#ad5944"/>
+    <text x="361" y="489" font-size="22" fill="#ad5944" font-weight="600">prefetch</text>
+    <text x="361" y="521" font-size="18" fill="#30332e">Starts during install</text>
+    <text x="361" y="548" font-size="16" fill="#656960">Downloads before user asks</text>
+
+    <rect x="646" y="452" width="274" height="118" rx="14" fill="#e5ece5" stroke="#426d63" stroke-width="1.5"/>
+    <rect x="646" y="468" width="4" height="28" fill="#426d63"/>
+    <text x="664" y="489" font-size="22" fill="#426d63" font-weight="600">onDemand</text>
+    <text x="664" y="521" font-size="18" fill="#30332e">Waits for user request</text>
+    <text x="664" y="548" font-size="16" fill="#426d63" font-weight="600">Used by Brief</text>
+
+    <!-- Bottom callout -->
+    <rect x="40" y="602" width="880" height="100" rx="14" fill="#e5ece5"/>
+    <text x="62" y="641" font-size="23" fill="#426d63" font-weight="600">Use each model where it actually holds up</text>
+    <text x="62" y="676" font-size="19" fill="#30332e">Apple Intelligence assists layout fast for free; Gemma 4 E4B handles full-page reading if requested.</text>
+
+    <text x="40" y="740" font-size="17" fill="#656960">Downloader extension shares an app group with Brief and calls ensureLocalAvailability(of:).</text>
+  </g>
+</svg>
