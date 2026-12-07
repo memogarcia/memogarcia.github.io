@@ -10,7 +10,7 @@ draft: true
 
 Every team has a runbook that says "in case of regional failure, failover to the secondary region." Very few teams have actually done it.
 
-The gap between "we have a plan" and "we've practiced the plan" is where outages turn into catastrophes. I've watched teams discover during a real incident that their failover script had a hardcoded hostname from two migrations ago. That's not a tooling failure. That's a testing failure.
+The gap between "we have a plan" and "we've practiced the plan" is where outages turn into catastrophes. I've watched teams discover during a real incident that their failover script had a hardcoded hostname from two migrations ago. That happens when failover paths never get tested.
 
 ## Chaos testing vs. disaster drills
 
@@ -18,7 +18,7 @@ These are different things and people mix them up, but both are things I really 
 
 **Chaos testing** is continuous. You inject failures into production (or staging) to see how the system responds automatically. Kill a pod. Drop a network link. Corrupt a config. Does the system self-heal? Does the alert fire? Does the auto-scaler react?
 
-**Disaster drills** are scheduled exercises where the _team_ practices responding. The goal isn't to test the system. It's to test the humans and the process. Can the on-call engineer find the runbook? Does the escalation path work? Does the Incident Commander know what to declare?
+**Disaster drills** are scheduled exercises where the _team_ practices responding. The goal is to test the humans and the process. Can the on-call engineer find the runbook? Does the escalation path work? Does the Incident Commander know what to declare?
 
 You need both. Chaos testing validates architecture. Disaster drills validate organization.
 
@@ -74,9 +74,9 @@ People freeze the first time. That's normal and exactly why you practice.
 
 The runbook is always out of date. Accept this. Build runbook review into the drill retro.
 
-Don't surprise people with drills during high-stress periods. A disaster drill during a product launch is not training, it's sabotage.
+Don't surprise people with drills during high-stress periods like a product launch.
 
-Make drills safe. If someone makes a mistake, that's data, not blame. If people are afraid to fail during practice, they'll be afraid to act during a real incident.
+Make drills safe. Treat mistakes during practice as findings to fix rather than reasons to blame people. If people are afraid to fail during practice, they'll be afraid to act during a real incident.
 
 ## Game days
 
@@ -103,4 +103,4 @@ Netflix calls theirs "Chaos Engineering days." Google ran what they called DiRT 
 
 Running these exercises means sometimes things break. That's the point. An engineering culture that can't tolerate controlled failure during practice won't handle uncontrolled failure during a real incident.
 
-The goal isn't to prove the system is reliable. It's to find where it isn't, before your users do.
+The point is to find where the system breaks before your users do.

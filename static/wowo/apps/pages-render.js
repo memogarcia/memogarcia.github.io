@@ -94,7 +94,7 @@ function friendsHtml(body) {
 function counterHtml(body, visits) {
   const start = Math.max(0, Number.parseInt(String(body).replace(/\D/g, ""), 10) || 0);
   const digits = String(Math.min(start + (visits || 0), 99999999)).padStart(6, "0");
-  return `<div class="pg-odo" aria-label="${Number(digits)} visitors">${[...digits].map((d) => `<span>${d}</span>`).join("")}</div><small class="pg-sub">visitors · counted on this computer</small>`;
+  return `<div class="pg-odo" aria-label="${Number(digits)} visitors">${[...digits].map((d) => `<span>${d}</span>`).join("")}</div><small class="pg-sub">visitors</small>`;
 }
 
 function photosHtml(photos, mode) {
@@ -138,7 +138,7 @@ function guestbookHtml(doc, ctx) {
     return `${entries}${more}${empty}<div class="gb-sign"><input class="field" disabled placeholder="Visitors sign here" aria-label="Guestbook entry"><button type="button" class="btn grape" disabled>Sign</button></div>`;
   const shared = ctx.source === "shared";
   return `${entries}${more}${empty}<div class="gb-sign"><input class="field" placeholder="Write in the guestbook" aria-label="Guestbook entry" maxlength="300" autocomplete="off"><button type="button" class="btn grape" data-act="sign">${shared ? "Make reply link" : "Sign"}</button></div>${
-    shared ? `<p class="pg-sub">No server keeps this page, so signing makes a reply link to send to ${esc(doc.name)}.</p>` : ""
+    shared ? `<p class="pg-sub">Signing makes a reply link you can send to ${esc(doc.name)}.</p>` : ""
   }<div class="gb-err" role="alert" hidden></div><div class="gb-reply" hidden></div>`;
 }
 

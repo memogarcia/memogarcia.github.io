@@ -96,12 +96,3 @@ curl -s https://api.example.com/v1/chat/completions \
 }
 ```
 
-## Verification / DoD
-- Front matter includes `post_type: technical` and `structure: reference`.
-- Each term is a single concise line or two, actionable for engineers.
-- At least one runnable example (curl) and one schema example included.
-- Scope is API/serving‑oriented; no deep theory detours.
-
-## Systems Note
-Shared vocabulary lowers coordination tax. Ambiguity is the real latency killer.
-

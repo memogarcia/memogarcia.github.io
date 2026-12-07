@@ -10,7 +10,7 @@ const board = (id, emoji, name, pins) => ({ id, origin: id, emoji, name, owner: 
 export const SEED = [
   board("b_saved", "📥", "Saved", [
     pin("pin_s1", "sticky", 40, 40, 190, -2, "#4a85f2", {
-      text: "Boards stay on this computer. Share puts the whole board inside a link.",
+      text: "Pin notes, photos, and links here. Use Share to send a board to a friend.",
       tint: "yellow"
     }),
     pin("pin_s2", "link", 270, 60, 230, 2, "#e8443a", {

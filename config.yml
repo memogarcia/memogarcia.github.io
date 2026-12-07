@@ -92,7 +92,7 @@ related:
 
 params:
   env: production
-  description: "Engineering notes on distributed systems, software craft, AI tooling, and quiet local-first web utilities by Memo Garcia."
+  description: "Engineering notes on distributed systems, software engineering, AI tools, and web tools by Memo Garcia."
   author: "Memo Garcia"
   keywords: ["software engineering", "distributed systems", "cloud infrastructure", "AI coding tools", "developer tools"]
   

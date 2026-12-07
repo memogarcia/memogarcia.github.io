@@ -69,6 +69,6 @@ If your team is small, your codebase is one language, and builds take seconds, B
 
 ## The real value
 
-The build graph as a source of truth is more powerful than just fast builds. You can query it. `bazel query 'rdeps(//..., //lib:config)'` tells you every target that depends on `config`. You can use `bazel cquery` for configured dependency analysis. You can enforce visibility rules so teams can't depend on each other's internals without explicit permission.
+A build graph as a source of truth pays off beyond fast builds. You can query it. `bazel query 'rdeps(//..., //lib:config)'` tells you every target that depends on `config`. You can use `bazel cquery` for configured dependency analysis. You can enforce visibility rules so teams can't depend on each other's internals without explicit permission.
 
 The build system becomes a map of your codebase's architecture. That map is always accurate because the build won't work if it isn't.

@@ -1,7 +1,7 @@
 ---
 title: "Labs"
 draft: false
-description: "Hands-on multi-region Kubernetes, GitOps with Argo CD, Istio service mesh, AWS IAM identity, CI/CD, progressive delivery, chaos testing, and load testing training guides."
+description: "Multi-region Kubernetes labs covering GitOps with Argo CD, Istio, AWS IAM, CI/CD, chaos testing, and load testing."
 ---
 
 - [Multi-Region Cloud Training Overview](/posts/multi-region-learning/)

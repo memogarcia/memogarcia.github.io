@@ -11,9 +11,7 @@ Culture evolves over time, driven by both external influences and internal dynam
 
 Culture manifests itself in various ways, including tangible aspects like clothing and symbols, and intangible elements such as values and underlying assumptions. 
 
-Schein categorizes culture into three levels: visible artifacts, espoused values, and deeply embedded assumptions, highlighting the complexity of cultural evolution and its physical and philosophical expressions.
-
-For Schein's three levels of culture:
+Schein categorizes culture into three levels:
 
 1. Artifacts: These are the visible structures, processes, and languages in an organization. An example would be the design and layout of a company's office space or its dress code.
 

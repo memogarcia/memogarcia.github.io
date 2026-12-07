@@ -112,7 +112,7 @@ function loadVideoMedia(file: File): Promise<MediaItem | null> {
       settled = true;
       release();
       URL.revokeObjectURL(url);
-      showToast(`Could not decode ${file.name}`);
+      showToast(`Could not read ${file.name}`);
       resolve(null);
     };
     const timer = setTimeout(fail, METADATA_TIMEOUT_MS);
@@ -220,7 +220,7 @@ export async function loadAudioMedia(file: File): Promise<MediaItem | null> {
     }
   }
   URL.revokeObjectURL(url);
-  showToast(`Could not decode audio: ${file.name}`);
+  showToast(`Could not read audio: ${file.name}`);
   return null;
 }
 
@@ -261,7 +261,7 @@ export function detachVideoAudio(clipId: string): void {
   if (!clip) return;
   const media = clip.mediaId ? mediaMap.get(clip.mediaId) : undefined;
   if (!media || !(media.audioBuffer || media.streamedAudio)) {
-    showToast('No audio stream found in this video');
+    showToast('No audio track in this video');
     return;
   }
   const audioClip = E.createAudioClip(media, clip.start, {

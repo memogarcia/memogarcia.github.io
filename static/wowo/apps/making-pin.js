@@ -44,8 +44,7 @@ function paint(win) {
       ${radio(NEW, "New board…", pick === NEW)}
       ${pick === NEW ? `<input class="field" name="board" placeholder="Name your board" maxlength="40" aria-label="New board name" style="margin:6px 0 0 23px;width:calc(100% - 23px)">` : ""}
     </div>
-    <div><span class="lbl">Note</span><input class="field" name="note" placeholder="${draft.kind === "sticky" ? "Write your note" : "Add a note (optional)"}" value="${esc(draft.note)}" maxlength="140"></div>
-    <small class="bd-hint">Boards stay on this computer.</small>`;
+    <div><span class="lbl">Note</span><input class="field" name="note" placeholder="${draft.kind === "sticky" ? "Write your note" : "Add a note (optional)"}" value="${esc(draft.note)}" maxlength="140"></div>`;
   $(".foot", win).innerHTML =
     `<button type="button" class="btn go" data-act="pin">Pin</button>`;
   if (pick === NEW) $("input[name=board]", win).focus();

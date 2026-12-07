@@ -23,11 +23,11 @@ let lastProjectSaveOk = true;
 
 function refreshSaveStatus(): void {
   if (!lastProjectSaveOk) {
-    setSaveStatus('Not saved', false, 'This browser refused local storage. Edits will be lost on reload.');
+    setSaveStatus('Not saved', false, 'Could not save. Edits will be lost on reload.');
   } else if (S.unsavedMedia.size) {
     const n = S.unsavedMedia.size;
     setSaveStatus('Media not saved', false,
-      `${n} imported ${n === 1 ? 'file' : 'files'} could not be stored locally (storage full or private window). `
+      `${n} imported ${n === 1 ? 'file' : 'files'} could not be saved (storage full or private window). `
       + 'Clips using them will be missing after a reload.');
   } else {
     setSaveStatus('Saved', true);
@@ -191,7 +191,7 @@ export async function restoreSavedSession(): Promise<void> {
   fitTimelineZoom();
   renderAll();
   if (dropped) {
-    showToast(`${dropped} ${dropped === 1 ? 'clip was' : 'clips were'} not restored: their media was never saved`);
+    showToast(`${dropped} ${dropped === 1 ? 'clip was' : 'clips were'} not restored because the source media was not saved`);
   }
 }
 

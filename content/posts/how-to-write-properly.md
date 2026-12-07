@@ -16,11 +16,11 @@ Everyone says "be concise." Have you tried explaining microservices in three sen
 
 "Know your audience." Sure. Except your audience is junior devs who need context, senior engineers who want solutions, and product managers who just want to know if it'll break again.
 
-Here's what I've learned about writing from an engineering perspective:
+What actually works for engineering writing:
 
 1. **Write like you're debugging.** Start with the symptom, show your investigation, present your solution. Don't hide the process. It's often more valuable than the conclusion.
 
-2. **Embrace iteration.** Your first draft will be terrible. That's not a bug, it's a feature. Get ideas out, then refactor like code.
+2. **Embrace iteration.** Your first draft will be rough. Get ideas out, then refactor like code.
 
 3. **Document your assumptions.** That obvious thing? It's not. Future-you will thank present-you for explaining the why.
 
@@ -32,14 +32,8 @@ Writing is system design. You're building an information architecture that moves
 
 Sometimes that needs verbose error messages. Sometimes extensive logging. Sometimes the elegant solution looks messy but handles edge cases.
 
-Most writing advice optimizes for style. Engineering writing optimizes for understanding. Not the same thing.
+Most writing advice optimizes for style, while engineering writing optimizes for understanding.
 
-Here's what understanding gets you: it forces clear thinking about what you actually know versus what you think you know. Rubber duck debugging for ideas.
+Writing for understanding exposes what you actually know versus what you only think you know. It works like rubber duck debugging for ideas.
 
-When I write about Kubernetes networking, I discover gaps in my understanding. Explaining forces me to test mental models against reality. When explanations fall apart, that's when I learn most.
-
-Maybe the real question isn't "how do you write properly?" Maybe it's "how do you think clearly?"
-
-Answer: you write. Badly at first, better through iteration.
-
-The best technical writing follows debugging principles: start with the problem, show your work, explain reasoning, provide reproducible examples.
+When I write about Kubernetes networking, I discover gaps in my understanding. Explaining forces me to test what I think happens against reality. When explanations fall apart, that's when I learn most.

@@ -4,9 +4,9 @@ date: 2025-01-19T10:00:00-06:00
 draft: true
 ---
 
-You've been using Claude Code for basic tasks. Time to unlock its real power.
+Once you know the basics of Claude Code, you can configure hooks, agents, output styles, and MCP servers to automate recurring work.
 
-This tutorial builds a Python task management API from scratch, progressively adding Claude Code's advanced features. Each step produces observable results. No toy examples, no fluff—just practical patterns you'll use daily.
+This tutorial builds a Python task management API from scratch, adding one Claude Code feature at a time so each step has a concrete result.
 
 ## Prerequisites
 
@@ -18,7 +18,7 @@ You need:
 
 ## Part 1: Project Initialization with Hooks
 
-Hooks transform repetitive setup into automated workflows. Start with a fresh project.
+Hooks run shell commands automatically on file or command events. Start with a fresh project.
 
 ### Step 1: Create the Basic Hook
 
@@ -55,7 +55,7 @@ def health_check():
     return {"status": "healthy"}
 ```
 
-Watch the hook trigger automatically. Your environment materializes without manual intervention.
+When the file is created, the hook runs `uv init` and installs the dependencies automatically.
 
 ### Step 2: Add Development Hooks
 
@@ -95,11 +95,11 @@ Run the API:
 uv run uvicorn main:app --reload
 ```
 
-Visit `http://localhost:8000/health`. Your development environment is now self-maintaining.
+Visit `http://localhost:8000/health`. New edits now trigger formatting and type checking automatically.
 
 ## Part 2: Specialized Agents
 
-Agents bring domain expertise to your project. Each agent excels at specific tasks.
+Agents let you define separate instruction sets for specific tasks.
 
 ### Step 3: Configure Domain Agents
 
@@ -305,7 +305,7 @@ curl -X POST http://localhost:8000/tasks \
 curl http://localhost:8000/tasks
 ```
 
-Your agents just built a production-ready API with proper separation of concerns.
+The agents generated separate modules for models, schemas, and FastAPI routes.
 
 ## Part 3: Output Styles
 
@@ -539,7 +539,7 @@ Push to GitHub. Tests run automatically. MCP servers bridge Claude to external s
 
 ## Part 5: Complete Orchestration
 
-Combine all features into a cohesive workflow.
+Combine hooks, agents, output styles, and MCP servers into named workflows.
 
 ### Step 10: Orchestration Configuration
 
@@ -614,8 +614,6 @@ Claude orchestrates the entire process:
 4. **MCP Database** validates query performance
 5. **MCP GitHub** creates pull request with all changes
 
-The complete implementation appears in minutes, not hours.
-
 ### Step 12: Advanced Integration
 
 Create `.claude/integration.yml` for complex scenarios:
@@ -659,16 +657,14 @@ integrations:
         action: "Emergency deploy"
 ```
 
-## Real-World Power
+## Putting It Together
 
-You've built a complete task management API with:
+You've built a task management API with:
 - Automated environment setup via hooks
-- Domain-expert agents collaborating on implementation
-- Adaptive output styles for different contexts
+- Domain-specific agents collaborating on implementation
+- Output styles matched to different contexts
 - MCP servers connecting to external systems
-- Orchestrated workflows replacing manual processes
-
-This isn't a toy. It's how modern AI-assisted development works.
+- Orchestrated workflows replacing manual steps
 
 ### Performance Metrics
 
@@ -694,27 +690,25 @@ After:
 
 4. **MCP servers break the sandbox**. Direct database access, GitHub integration, persistent memory.
 
-5. **Orchestration creates compound productivity**. Workflows execute complex sequences flawlessly.
+5. **Orchestration chains steps together**. Workflows run multi-step sequences from a single prompt.
 
 ## Next Steps
 
-Your Claude Code setup now runs like a well-oiled machine. Extend it:
+From here, you can extend the setup:
 
 1. Add monitoring MCP server for production observability
 2. Create specialized agents for your domain
 3. Build workflow templates for common patterns
 4. Integrate with your existing tool chain
 
-The configuration files in this tutorial work immediately. Copy them, customize for your stack, and watch your development velocity transform.
+Copy these configuration files and adapt the triggers, tools, and prompts to your stack.
 
 ## Repository
 
 Find the complete task API with all configurations at [github.com/yourusername/taskapi-claude-demo](https://github.com).
 
-Remember: These features compose. Hooks trigger during agent work. MCP servers provide data to agents. Output styles adapt to workflow stages. The sum exceeds the parts.
-
-Welcome to augmented development. Your AI assistant just became a development platform.
+These features compose: hooks run during agent edits, MCP servers supply data to agents, and output styles switch per workflow stage.
 
 ---
 
-*Built with Claude Code v2.x. Tested on macOS and Linux. Windows users may need path adjustments.*
+*Tested with Claude Code v2.x on macOS and Linux. Windows users may need path adjustments.*

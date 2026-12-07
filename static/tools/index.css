@@ -344,21 +344,13 @@ main {
   outline-offset: 4px;
 }
 
-.no {
-  order: -2;
-  justify-self: end;
-  font: 11px var(--type);
-  letter-spacing: 0.08em;
-  color: var(--ink-soft);
-}
-
 .art {
   order: -1;
   width: 100%;
   max-width: 280px;
   height: auto;
   justify-self: center;
-  margin: 2px 0 16px;
+  margin: 6px 0 16px;
   overflow: visible;
   fill: none;
   stroke: var(--ink);

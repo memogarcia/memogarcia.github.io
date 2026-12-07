@@ -46,7 +46,7 @@ I've seen a few patterns when teams make this migration.
 
 ## Making deployment traceable
 
-The fix isn't one tool. It's stitching together the information that the single pipeline used to give you for free.
+Fixing this means stitching together the signals that the single pipeline used to give you in one place.
 
 ### 1. Give deployments a correlation ID
 
@@ -74,6 +74,7 @@ Two annotations. The deploy channel now knows what Argo CD is doing.
 Argo CD can also write back a GitHub commit status. This puts a green checkmark (or red X) on the commit in GitHub, which is the place developers already look.
 
 After the migration, the developer's workflow stays the same: push code, check the commit for a green checkmark. The mechanism behind that checkmark changed completely, but the interface didn't.
+
 ### 4. Dagger's own observability
 
 One of the reasons to pick Dagger over raw GitHub Actions is that Dagger Cloud gives you pipeline traces. Each step is a node in a DAG with timing, caching, and output. If the CI step fails, you debug it in Dagger Cloud, not in GitHub's log viewer.
@@ -137,4 +138,4 @@ Three things minimum:
 2. Notifications from Argo CD to where the team already looks (Slack, GitHub)
 3. Clear ownership of which failures belong to CI (Dagger) and which belong to CD (Argo CD)
 
-If you don't do these, you'll end up with a more powerful architecture that nobody trusts. And a system nobody trusts is a system nobody uses.
+Without these pieces, the split architecture is harder to trust than the monolithic pipeline it replaced.

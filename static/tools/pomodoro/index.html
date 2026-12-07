@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pomodoro · A Shadow Dial Focus Timer</title>
-  <meta name="description" content="Local-first Pomodoro timer drawn as a shadow dial. A lamp rides a ring, a pin stands in the middle, and the pin's shadow is the hand. Turn the ring to wind it, with synthesized ratchet, tick and bell sounds.">
+  <meta name="description" content="Pomodoro timer drawn as a shadow dial. Turn the ring to wind it, with ratchet, tick, and bell sounds.">
   <link rel="canonical" href="https://memo.mx/tools/pomodoro/">
   <meta property="og:site_name" content="Memo Garcia">
   <meta property="og:title" content="Pomodoro">
-  <meta property="og:description" content="A Pomodoro timer where the hand is a shadow. Turn the ring to wind it. Everything stays in your browser.">
+  <meta property="og:description" content="A Pomodoro timer where the hand is a shadow. Turn the ring to wind it.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://memo.mx/tools/pomodoro/">
   <meta property="og:locale" content="en_US">
@@ -33,7 +33,7 @@
         "browserRequirements": "Requires JavaScript",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "description": "Pomodoro focus timer drawn as a shadow dial: a lamp on a ring, a pin, and its shadow as the hand. Wind it by turning the ring. Focus and break lengths, daily session log and settings are stored only in localStorage.",
+        "description": "Pomodoro focus timer drawn as a shadow dial. Turn the ring to wind it, with custom focus and break lengths and a daily session log.",
         "author": { "@type": "Person", "name": "Memo Garcia", "url": "https://memo.mx/about/" }
       },
       {
@@ -151,7 +151,7 @@
   </div>
 
   <div id="log" class="panel log" hidden>
-    <p id="log-empty" class="log-empty">Finished focus sessions are typed here. They stay in this browser.</p>
+    <p id="log-empty" class="log-empty">Finished focus sessions appear here.</p>
     <ol id="log-list" class="log-list" hidden></ol>
     <div id="log-actions" class="panel-actions" hidden>
       <button id="log-copy" type="button">Copy</button>

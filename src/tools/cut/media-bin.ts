@@ -67,7 +67,7 @@ function mediaRow(media: MediaItem): HTMLElement {
     img.alt = '';
     thumb.appendChild(img);
   } else {
-    thumb.textContent = media.kind === 'audio' ? '♪' : 'VID';
+    thumb.textContent = media.kind === 'audio' ? 'AUD' : 'VID';
   }
 
   const kindLabel = media.kind === 'image' ? 'IMG' : media.kind === 'audio' ? 'AUD' : 'VID';
@@ -104,7 +104,7 @@ export function renderMediaBin(): void {
   perf.mediaBinRebuilds += 1;
   if (!mediaMap.size) {
     el.mediaList.replaceChildren(create('p', 'empty-note',
-      'Imported files stay in your browser. Click any item to append it to the timeline.'));
+      'No files yet. Click an imported item to add it to the timeline.'));
     return;
   }
   el.mediaList.replaceChildren(...Array.from(mediaMap.values(), mediaRow));

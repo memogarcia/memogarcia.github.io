@@ -10,7 +10,7 @@ import { showToast } from './ui.ts';
 export function splitAtPlayhead(): void {
   const target = E.findClipToSplit(project().clips, project().selectedClipId, S.playhead);
   if (!target) {
-    showToast('Move the red playhead inside a clip to split');
+    showToast('Move the playhead inside a clip to split');
     return;
   }
   const res = E.splitClipAt(project().clips, target.id, S.playhead);

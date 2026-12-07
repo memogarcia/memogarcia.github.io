@@ -202,7 +202,7 @@ function saveNow(win) {
     store.saveDraft(S.doc);
     const at = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     setSaved(win, "Draft saved");
-    $(".ed-bar .saved", win).title = `Saved on this computer at ${at}`;
+    $(".ed-bar .saved", win).title = `Saved at ${at}`;
     setUrl(win);
     return true;
   } catch {
@@ -279,7 +279,7 @@ async function publishNow(win) {
   setSaved(win, "Published");
   setUrl(win);
   emit("pages.published", { screenName: ME.screenName });
-  toast(`<b>Published on this computer</b><small>COPY YOUR LINK TO SHARE IT · CLICK TO COPY</small>`, { onClick: () => copyLink(win), ms: 8000 });
+  toast(`<b>Page published</b><small>COPY YOUR LINK TO SHARE IT · CLICK TO COPY</small>`, { onClick: () => copyLink(win), ms: 8000 });
 }
 async function copyLink(win) {
   const pub = store.get().published;
@@ -290,8 +290,7 @@ async function copyLink(win) {
     const input = $("input", row);
     input.value = link;
     row.hidden = false;
-    const kb = Math.round(link.length / 102.4) / 10;
-    $("small", row).textContent = `The whole page is inside this link (${kb} KB). No server keeps it. Your own photos stay on this computer: the link shows their captions only.${link.length > 8000 ? " Some chats cut links this long." : ""}`;
+    $("small", row).textContent = `Share this link to let friends open your page. Your own photos show their captions only.${link.length > 8000 ? " Some chats cut links this long." : ""}`;
     let copied = false;
     try {
       await navigator.clipboard.writeText(link);

@@ -22,7 +22,7 @@ export function markActiveTool(): void {
 export function setSaveStatus(text: string, saved: boolean, title = ''): void {
   el.saveStatus.textContent = text;
   el.saveStatus.classList.toggle('is-saved', saved);
-  el.saveStatus.title = title || 'Edits and imported files auto-save locally in IndexedDB';
+  el.saveStatus.title = title || 'Project saves automatically';
 }
 
 export function stripExtension(name: string): string {

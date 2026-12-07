@@ -74,7 +74,7 @@ export function topHtml(state) {
     sub = `${plural(list.length, "photo")} · made ${esc(day(album.createdAt))}`;
   } else {
     title = `<span class="ph-big">🖼️</span> All photos`;
-    sub = `${plural(list.length, "photo")} · kept in this browser, never uploaded${state.persist ? "" : ` · <b class="pm-warn">only until you close this tab</b>`}`;
+    sub = `${plural(list.length, "photo")}${state.persist ? "" : ` · <b class="pm-warn">only until you close this tab</b>`}`;
   }
   let acts;
   if (n) {
@@ -107,8 +107,7 @@ export function gridHtml(state) {
     return `<div class="pm-empty"><div class="pm-dropart" aria-hidden="true">🖼️<i>📥</i></div>
       <b>${album ? "This album is empty" : "No photos yet"}</b>
       <p>${album ? "Drop photos here, or select some in All photos and use <b>📁 Album</b>." : "Drag photos from your computer into this window, or pick them."}</p>
-      ${btn("m-add", "＋ Add photos", "go")}
-      <small>Photos stay in this browser. Nothing is uploaded.</small></div>`;
+      ${btn("m-add", "＋ Add photos", "go")}</div>`;
   }
   const groups = [];
   for (const p of list) {

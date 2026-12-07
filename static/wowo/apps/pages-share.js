@@ -72,7 +72,7 @@ function receiveSign(v) {
   const added = store.addEntry(entry);
   if (added) emit("pages.guestbook", { screenName: ME.screenName, entry });
   const other = typeof v.to === "string" && v.to !== ME.screenName ? ` · IT WAS FOR ${esc(v.to.slice(0, 40).toUpperCase())}` : "";
-  toast(`<b>${esc(from)} signed your guestbook</b><small>${added ? "SAVED ON THIS COMPUTER" : "ALREADY IN YOUR GUESTBOOK"}${other} · CLICK TO SEE IT</small>`, {
+  toast(`<b>${esc(from)} signed your guestbook</b><small>${added ? "ADDED TO YOUR GUESTBOOK" : "ALREADY IN YOUR GUESTBOOK"}${other} · CLICK TO SEE IT</small>`, {
     onClick: () => open(winBy("My page editor")),
     ms: 9000
   });

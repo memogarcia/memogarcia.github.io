@@ -28,7 +28,7 @@ Think about your last production incident. The failure probably cascaded along e
 
 ## Game Theory in System Design
 
-Systems aren't just connected, they're competitive. Each component optimizes for its own objectives, creating tensions:
+Components in a system also compete. Each one optimizes for its own objectives, creating tensions:
 
 **Nash Equilibrium**: Your monitoring system generates alerts (good for reliability) while developers optimize for feature velocity (fewer checks). The equilibrium? Just enough monitoring to prevent major outages.
 
@@ -40,9 +40,9 @@ Systems aren't just connected, they're competitive. Each component optimizes for
 
 **Incident Response**: Map your system dependencies as a graph. Identify critical paths and single points of failure. Game theory helps predict where teams will cut corners under pressure.
 
-**Architecture Reviews**: Don't just check if components work. Analyze the incentive structures. Are you rewarding behaviors that strengthen or weaken the overall system?
+**Architecture Reviews**: Check the incentive structures alongside whether components work. Are you rewarding behaviors that strengthen or weaken the overall system?
 
-**Team Organization**: Conway's Law isn't just observation, it's graph theory in action. Your communication patterns become your system architecture. Design both intentionally.
+**Team Organization**: Conway's Law shows up directly in the graph. Your communication patterns become your system architecture, so design both intentionally.
 
 ## System Structure Visualization
 
@@ -88,7 +88,4 @@ Systems aren't just connected, they're competitive. Each component optimizes for
     └─────────────────────────────────────────────────────────┘
 ```
 
-The most resilient systems aren't the ones with perfect components. They're the ones where the graph structure and incentive alignment work together to handle failure gracefully.
-
-Remember: You're not just building software. You're designing emergent behaviors in complex adaptive systems. Plan accordingly.
-
+Resilient systems depend on graph structure and aligned incentives that handle failure gracefully even when individual components break.

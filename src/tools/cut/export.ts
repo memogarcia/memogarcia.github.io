@@ -126,7 +126,7 @@ export async function startExport(): Promise<void> {
   const fmt = pickExportMimeType();
   if (total <= 0) return;
   if (!fmt) {
-    showToast('MediaRecorder is not supported in this browser');
+    showToast('Video export is not supported in this browser');
     return;
   }
 
