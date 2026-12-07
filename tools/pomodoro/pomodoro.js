@@ -1072,7 +1072,7 @@
       try {
         ok = (Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()) === 'granted';
       } catch { /* treated as refused */ }
-      if (!ok) say('Notifications are blocked for this site in the browser.');
+      if (!ok) say('Notifications are blocked for this site.');
     }
     settings.notify = ok;
     renderPrefs();

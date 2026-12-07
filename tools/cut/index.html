@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Cut | Free Online Video Editor, No Account Required</title>
-  <meta name="description" content="Trim and split clips, add captions and music, and export your video for free in your browser. No account required. Your files stay on your device.">
+  <title>Cut · Video Editor</title>
+  <meta name="description" content="Trim and split clips, add captions and music, and export video.">
   <link rel="canonical" href="https://memo.mx/tools/cut/">
   <meta property="og:site_name" content="Memo Garcia">
-  <meta property="og:title" content="Cut | Free Online Video Editor, No Account Required">
-  <meta property="og:description" content="Trim and split clips, add captions and music, and export your video for free in your browser. No account required. Your files stay on your device.">
+  <meta property="og:title" content="Cut · Video Editor">
+  <meta property="og:description" content="Trim and split clips, add captions and music, and export video.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://memo.mx/tools/cut/">
   <meta property="og:locale" content="en_US">
@@ -16,8 +16,8 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Cut | Free Online Video Editor, No Account Required">
-  <meta name="twitter:description" content="Trim and split clips, add captions and music, and export your video for free in your browser. No account required. Your files stay on your device.">
+  <meta name="twitter:title" content="Cut · Video Editor">
+  <meta name="twitter:description" content="Trim and split clips, add captions and music, and export video.">
   <meta name="twitter:image" content="https://memo.mx/img/og-default.png">
   <script type="application/ld+json">
   {
@@ -33,7 +33,7 @@
         "browserRequirements": "Requires JavaScript, HTML5 Canvas, Web Audio, and MediaRecorder",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "description": "Trim and split clips, add captions and music, and export your video for free in your browser. No account required. Your files stay on your device.",
+        "description": "Trim and split clips, add captions and music, and export video.",
         "author": { "@type": "Person", "name": "Memo Garcia", "url": "https://memo.mx/about/" }
       },
       {
@@ -59,7 +59,6 @@
     <div class="drop-overlay-card">
       <div class="drop-overlay-icon">+</div>
       <p class="drop-overlay-title">Drop video, photos, audio, or .srt</p>
-      <p class="drop-overlay-sub">Processed locally in your browser. Nothing is uploaded.</p>
     </div>
   </div>
 
@@ -70,7 +69,7 @@
         <a class="back-link" href="/tools/">← Tools</a>
         <span class="sep" aria-hidden="true">/</span>
         <h1 class="brand">Cut</h1>
-        <span id="save-status" class="save-status" title="Saved on this device in your browser">Saved</span>
+        <span id="save-status" class="save-status" title="Project saves automatically">Saved</span>
       </div>
 
       <div class="topbar-center" role="group" aria-label="Canvas aspect ratio">
@@ -130,7 +129,7 @@
           </div>
 
           <div id="media-list" class="media-list" role="list">
-            <p class="empty-note">Imported files stay in your browser. Click any item to append it to the timeline.</p>
+            <p class="empty-note">No files yet. Click an imported item to add it to the timeline.</p>
           </div>
         </div>
 
@@ -138,8 +137,8 @@
         <div id="tab-captions" class="tab-pane" hidden>
           <div class="captions-pane">
             <div class="field-group">
-              <label class="field-label">Quick style presets</label>
-              <p class="field-hint mt-0">Click a style to drop a caption at the playhead.</p>
+              <label class="field-label">Caption styles</label>
+              <p class="field-hint mt-0">Click a style to add a caption at the playhead.</p>
               <div id="caption-cards" class="caption-cards"></div>
             </div>
 
@@ -168,8 +167,8 @@
           </div>
           <div id="stage-empty" class="stage-empty">
             <div class="stage-empty-inner">
-              <h2 class="stage-empty-title">Create your video</h2>
-              <p class="stage-empty-sub">Drop video, photos, or audio here. Files stay on your device.</p>
+              <h2 class="stage-empty-title">No clips yet</h2>
+              <p class="stage-empty-sub">Drop video, photos, audio, or .srt files here.</p>
               <div class="stage-empty-actions">
                 <button id="empty-import-btn" type="button" class="btn-primary">Import media</button>
               </div>
@@ -223,10 +222,10 @@
             <p class="insp-empty">Select a clip on the timeline to edit it.</p>
 
             <div class="tip-card">
-              <p class="tip-title">Quick tips</p>
+              <p class="tip-title">Tips</p>
               <ul class="tip-list">
                 <li><strong>Space</strong> plays or pauses</li>
-                <li><strong>S</strong> splits at the red needle</li>
+                <li><strong>S</strong> splits at the playhead</li>
                 <li><strong>Click ◇</strong> between clips for transitions</li>
                 <li><strong>Drag preview</strong> to reframe video or move captions</li>
                 <li><strong>Shift + Del</strong> ripple-deletes a clip</li>
@@ -273,7 +272,7 @@
                 <output id="v-zoom-out" class="field-val">100%</output>
               </div>
               <input id="v-zoom" type="range" min="50" max="250" step="1" value="100">
-              <p class="field-hint">Drag directly on the preview to reframe.</p>
+              <p class="field-hint">Drag the preview to reframe.</p>
             </div>
 
             <div class="field-group" id="v-motion-group" hidden>
@@ -360,7 +359,7 @@
                 <button type="button" class="pill-btn" data-pos="center">Center</button>
                 <button type="button" class="pill-btn" data-pos="bottom">Bottom</button>
               </div>
-              <p class="field-hint">Or drag the text directly on the preview.</p>
+              <p class="field-hint">Or drag text on the preview.</p>
               <button id="t-apply-all-btn" type="button" class="btn-secondary full-width mt-sm">Apply style to all text</button>
             </div>
           </div>
@@ -505,8 +504,6 @@
         <button type="button" class="icon-btn" data-close-modal="export-modal" aria-label="Close">×</button>
       </div>
       <div class="modal-body">
-        <p class="modal-sub">Rendered on your device. No upload, no watermark.</p>
-
         <div class="export-options" id="export-options">
           <div class="field-group">
             <label class="field-label">Resolution</label>
@@ -532,7 +529,7 @@
             <span id="export-status">Rendering…</span>
             <span id="export-pct" class="timecode">0%</span>
           </div>
-          <p class="field-hint">Keep this tab visible while exporting for steady frame timing.</p>
+          <p class="field-hint">Keep this tab visible while exporting.</p>
         </div>
 
         <div id="export-done-box" class="export-done" hidden>

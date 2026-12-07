@@ -6,7 +6,7 @@ import { TINTS, PIN_COLORS } from "../api/making-boards.js";
 import { person } from "../api/people.js";
 import { bubble } from "./making-util.js";
 
-export const NOTE = "Boards stay on this computer. Share sends the whole board inside the link.";
+export const NOTE = "Pin notes, photos, and links, then share a board with a link.";
 
 const KINDS = [
   ["sticky", "📝", "Note", "Write it right on the board"],
@@ -79,7 +79,7 @@ export const listHtml = (state, kept) => {
   const form = state.naming
     ? `<li class="bd-new"><form data-form="board" aria-label="New board"><input class="field" name="board" maxlength="40" placeholder="Name your board" aria-label="New board name" autocomplete="off"></form></li>`
     : "";
-  const warn = kept === "memory" ? `<b>This browser is not saving them</b>, so export before you leave.` : "";
+  const warn = kept === "memory" ? `<b>Not saving automatically</b>, so export before you leave.` : "";
   return `<h3>MY BOARDS <button type="button" class="bd-plus" data-act="newboard" aria-label="New board" title="New board">＋</button></h3><ul>${form}${own.map((b) => li(b, state)).join("")}</ul>${
     linked.length ? `<h3 style="margin-top:14px">FROM LINKS</h3><ul>${linked.map((b) => li(b, state)).join("")}</ul>` : ""
   }<div class="bd-foot"><p class="bd-note">${esc(NOTE)} ${warn}</p><div class="bd-io"><button type="button" class="btn" data-act="export" title="Save every board to a .json file">Export</button><button type="button" class="btn" data-act="import" title="Bring boards back from a .json file">Import</button></div></div>`;
@@ -101,7 +101,7 @@ function menuHtml(m, board) {
   if (m.step === "kinds")
     return `<div class="bd-menu" role="menu" aria-label="Add to board">${KINDS.map(([k, icon, name, sub]) => `<button type="button" role="menuitem" class="bd-kind" data-kind-add="${k}"><span>${icon}</span><b>${name}</b><small>${sub}</small></button>`).join("")}</div>`;
   if (m.step === "photo")
-    return `<div class="bd-menu wide">${head("Pin a photo")}<button type="button" class="btn go bd-file" data-act="photofile">Choose from this computer…</button><small class="bd-hint">It is shrunk and kept on this computer. Share links carry only a tiny copy.</small>${
+    return `<div class="bd-menu wide">${head("Pin a photo")}<button type="button" class="btn go bd-file" data-act="photofile">Choose from this computer…</button><small class="bd-hint">Photos are resized to fit, and shared links include a small copy.</small>${
       m.items.length ? `<div class="bd-photos">${m.items.map((p) => `<button type="button" class="bd-pick" data-photo="${esc(p.id)}" aria-label="${esc(p.caption || "Photo")}" style="background:${esc(p.art)}"></button>`).join("")}</div>` : ""
     }</div>`;
   if (m.step === "image")
@@ -122,7 +122,7 @@ function menuHtml(m, board) {
   }
   if (m.step === "share") {
     if (!m.url) return `<div class="bd-menu narrow">${head("Share", false)}<p class="bd-none">Packing the board into a link…</p></div>`;
-    return `<div class="bd-menu narrow bd-share">${head("Share this board", false)}<input class="field" readonly value="${esc(m.url)}" aria-label="Board link"><button type="button" class="btn go" data-act="copylink">Copy link</button><small class="bd-hint">The whole board is inside this link (${esc(m.size)}). Nothing goes to our server. Anyone with the link can open a copy, change it, and send you their link back to merge.</small>${m.notes.map((n) => `<small class="bd-warn">${esc(n)}</small>`).join("")}</div>`;
+    return `<div class="bd-menu narrow bd-share">${head("Share this board", false)}<input class="field" readonly value="${esc(m.url)}" aria-label="Board link"><button type="button" class="btn go" data-act="copylink">Copy link</button><small class="bd-hint">Anyone with this link can open a copy, edit it, and send their link back to merge.</small>${m.notes.map((n) => `<small class="bd-warn">${esc(n)}</small>`).join("")}</div>`;
   }
   return "";
 }
@@ -133,7 +133,7 @@ export function barHtml(board, { filter, menu }) {
   const chips = present.length > 1
     ? `<div class="bd-filters" role="group" aria-label="Show"><button type="button" class="ph-tab${filter === "all" ? " on" : ""}" data-filter="all" aria-pressed="${filter === "all"}">All ${board.pins.length}</button>${present.map(([k, label]) => `<button type="button" class="ph-tab${filter === k ? " on" : ""}" data-filter="${k}" aria-pressed="${filter === k}">${label} ${counts[k]}</button>`).join("")}</div>`
     : "";
-  const where = board.from ? `<span class="bd-badge">from link</span> shared by ${esc(board.from.by)}` : "On this computer";
+  const where = board.from ? `<span class="bd-badge">from link</span> shared by ${esc(board.from.by)}` : "Your board";
   const n = `${board.pins.length} ${board.pins.length === 1 ? "pin" : "pins"}`;
   const pop = (step) => (menu && (step === "share" ? menu.step === "share" : menu.step !== "share") ? menuHtml(menu, board) : "");
   return `<div class="bd-row1"><div class="bd-id"><span class="bd-emoji">${esc(board.emoji)}</span><div><h2 class="bd-name" tabindex="0" title="Double-click to rename">${esc(board.name)}</h2><p class="bd-sub">${where} · ${n} · <button type="button" class="ph-link" data-act="rename">Rename</button> · <button type="button" class="ph-link" data-act="delboard">Delete board</button></p></div></div>
@@ -161,7 +161,7 @@ export function promptHtml(pr) {
   const b = pr.board;
   const kinds = kindCount(b.pins);
   const what = Object.entries(kinds).map(([k, n]) => `${n} ${(FILTERS.find(([x]) => x === k)?.[1] ?? k).toLowerCase()}`).join(", ") || "no pins yet";
-  return `<div class="bd-import" role="alertdialog" aria-label="Open shared board"><span class="bd-emoji">${esc(b.emoji)}</span><b>Open shared board?</b><p><b>${esc(pr.by)}</b> sent you <b>${esc(b.name)}</b>: ${esc(what)}.</p><p class="bd-hint">It came inside the link. Opening saves a copy on this computer; you can change it and share your own link back.${
+  return `<div class="bd-import" role="alertdialog" aria-label="Open shared board"><span class="bd-emoji">${esc(b.emoji)}</span><b>Open shared board?</b><p><b>${esc(pr.by)}</b> sent you <b>${esc(b.name)}</b>: ${esc(what)}.</p><p class="bd-hint">Opening saves your own copy. You can edit it and share your link back.${
     pr.match ? ` You already have <b>${esc(pr.match.name)}</b>: merge keeps both sets of pins, and the newest change to each pin wins.` : ""
   }</p><div class="bd-io">${pr.match ? `<button type="button" class="btn go" data-act="imp-merge">Merge into my copy</button><button type="button" class="btn" data-act="imp-copy">Keep as a new copy</button>` : `<button type="button" class="btn go" data-act="imp-copy">Open a copy</button>`}<button type="button" class="btn" data-act="imp-cancel">Not now</button></div></div>`;
 }

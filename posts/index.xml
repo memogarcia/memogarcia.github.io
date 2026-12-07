@@ -306,8 +306,8 @@ Assumptions and Constraints Cost boundary: this series mocks &amp;ldquo;multi-re
       <pubDate>Sat, 20 Sep 2025 01:09:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/mooomooo/</guid>
-      <description>I&amp;rsquo;m currently building mooomooo, driven by my personal frustration with disconnected and manual work that I have to do in JIRA. My vision is to unify software lifecycle management, daily operations, and issue tracking into a single cohesive system that genuinely reflects the current state of an organization. By doing so, mooomooo aims to eliminate tedious manual synchronization and keep teams effortlessly aligned.
-Many developers and project managers have shared with me (and online!</description>
+      <description>I&amp;rsquo;m building mooomooo out of frustration with the disconnected, manual work I have to do in Jira. The goal is to put software lifecycle management, daily operations, and issue tracking in one system that reflects the actual state of an organization, without manual syncing between tools.
+Many developers and project managers have shared with me (and online!!) the same pain with Jira, GitHub Issues, Asana, Linear, Monday, and Sentry. They split development, operations, issue tracking, and project management into separate workflows.</description>
     </item>
     
     <item>
@@ -350,8 +350,8 @@ Why do I need to download shit load of data every time my CI runs?</description>
       <pubDate>Wed, 13 Aug 2025 00:00:00 +0100</pubDate>
       
       <guid>https://memo.mx/posts/keycloak-identity-management/</guid>
-      <description>Implementing authentication from scratch often starts simple but quickly escalates into weeks of navigating RFC specifications and protocol implementations. Keycloak addresses this complexity by providing a comprehensive identity management solution.
-What is Keycloak? Keycloak is an open-source identity and access management solution that handles authentication and authorization at enterprise scale.
+      <description>Implementing authentication from scratch starts simple and quickly turns into weeks of dealing with RFC specifications and protocol edge cases. Keycloak handles that layer so you do not have to build it yourself.
+What is Keycloak? Keycloak is an open-source identity and access management server for handling authentication and authorization across multiple applications.
 Core capabilities include:
 Single Sign-On (SSO) - Centralized authentication across multiple applications User federation - Integration with LDAP, Active Directory, and other identity stores Identity brokering - Authentication through external providers including Google, GitHub, and SAML systems Authorization policies - Fine-grained permission management Standard protocols - OAuth 2.</description>
     </item>
@@ -372,7 +372,7 @@ Veterans tend to make things simpler.</description>
       <pubDate>Tue, 12 Aug 2025 00:30:00 -0700</pubDate>
       
       <guid>https://memo.mx/posts/how-istio-handles-requests/</guid>
-      <description>Understanding how HTTP requests traverse an Istio service mesh is fundamental to effectively operating and troubleshooting microservices architectures. This technical analysis examines the complete request lifecycle, from external ingress through service-to-service communication, detailing the mechanisms that enable Istio&amp;rsquo;s traffic management, security, and observability capabilities.
+      <description>This post traces an HTTP request through an Istio service mesh, from external ingress to service-to-service calls, showing where traffic routing, mTLS, retries, and telemetry happen.
 The Service Mesh Problem Statement Microservices need reliable communication, security, and observability. Without a service mesh:
 Each service manually implements load balancing, retries, and circuit breakers Security and certificate management are inconsistent Service-to-service communication lacks visibility Debugging network issues is complex Code duplicates resilience patterns Istio provides standard networking, security, and observability across services without code changes.</description>
     </item>

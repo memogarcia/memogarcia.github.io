@@ -51,7 +51,7 @@ export async function showApps(win, currentId) {
     `<h2>📂 My apps</h2>
     <div class="mk-row"><button type="button" class="btn go" data-sheet="new-blank">＋ New blank app</button><button type="button" class="btn" data-sheet="new-poll">🍿 Start from the movie night poll</button></div>
     <ul class="mk-apps">${rows || "<li>No apps yet.</li>"}</ul>
-    <p class="mk-tip">Apps are saved in this browser. Share one to send it to a friend.</p>`
+    <p class="mk-tip">Share an app to send a copy to a friend.</p>`
   );
 }
 
@@ -136,7 +136,7 @@ export async function showShare(win, app) {
     <p>Send this link to a friend. When they open it they get their own copy of your app to play with and change.</p>
     <div class="mk-row"><input class="field" data-link readonly value="${esc(link)}" aria-label="Share link"><button type="button" class="btn go" data-sheet="copy-link">Copy</button></div>
     <div class="mk-row"><button type="button" class="btn" data-sheet="try">▶ Try it in its own window</button></div>
-    <p class="mk-tip">The whole app is inside the link. Nothing is uploaded. Votes and scores start fresh for each person.</p>`
+    <p class="mk-tip">Each person gets their own copy, so votes and scores start fresh.</p>`
   );
   $("[data-link]", win).select();
 }

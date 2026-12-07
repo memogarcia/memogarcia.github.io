@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Guided Breathing Timer · Box 4-4-4-4, 4-7-8 &amp; Coherent Pacer</title>
-  <meta name="description" content="Local-first breathing pacer drawn as a strip chart. A pen traces Box Breathing (4-4-4-4), 4-7-8, Coherent 5-5, and Physiological Sigh on scrolling paper, with the next phases printed ahead and Web Audio cues.">
+  <meta name="description" content="Breathing pacer drawn as a strip chart. A pen traces Box Breathing (4-4-4-4), 4-7-8, Coherent 5-5, and Physiological Sigh on scrolling paper, with audio cues.">
   <link rel="canonical" href="https://memo.mx/tools/breathing/">
   <meta property="og:site_name" content="Memo Garcia">
   <meta property="og:title" content="Guided Breathing Exercises">
@@ -33,7 +33,7 @@
         "browserRequirements": "Requires JavaScript",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "description": "Guided breathing pacer drawn as a strip chart for Box Breathing (4-4-4-4), 4-7-8, Coherent 5-5, and Physiological Sigh, with Web Audio phase cues.",
+        "description": "Guided breathing pacer drawn as a strip chart for Box Breathing (4-4-4-4), 4-7-8, Coherent 5-5, and Physiological Sigh, with audio phase cues.",
         "author": { "@type": "Person", "name": "Memo Garcia", "url": "https://memo.mx/about/" }
       },
       {
@@ -49,10 +49,10 @@
           },
           {
             "@type": "Question",
-            "name": "Does the breathing pacer track or upload my session history?",
+            "name": "Can I set a custom session length or mute the cues?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Audio cues are synthesized in your browser using Web Audio, and preferences and session logs are stored only in localStorage."
+              "text": "Yes. Choose 2, 5, or 10 minutes, enter any custom length from 1 to 60 minutes, or run an open session. Phase cues can be switched between tones, bowl, wood, or muted."
             }
           }
         ]
@@ -116,7 +116,7 @@
         <button type="button" role="radio" data-pattern="coherent" aria-checked="false" tabindex="-1" title="Coherent Breathing, 5-5 (3)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Coherent</button>
         <button type="button" role="radio" data-pattern="sigh" aria-checked="false" tabindex="-1" title="Physiological Sigh, 2+1-6 (4)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Sigh</button>
       </div>
-      <button id="length-btn" type="button" title="Session length. Click to change.">2 min</button>
+      <button id="length-btn" type="button" title="Session length">2 min</button>
       <button id="sound-btn" type="button" aria-pressed="true" title="Phase cues (M)">Sound on</button>
       <button id="prefs-btn" type="button" aria-expanded="false" aria-controls="prefs">Options</button>
       <button id="log-btn" type="button" aria-expanded="false" aria-controls="log">Log 0</button>
@@ -182,7 +182,6 @@
     <div id="log" class="panel" hidden>
       <p id="log-summary" class="log-summary">No sessions today.</p>
       <ul id="log-list" class="log-list" hidden></ul>
-      <p class="log-note">Kept in this browser only.</p>
       <button id="log-clear" class="plain" type="button" hidden>Clear today's log</button>
     </div>
 
@@ -191,17 +190,17 @@
 
   <section id="notes" class="notes" aria-label="Breathing patterns guide">
     <div class="notes-inner">
-      <h2>Supported breathing patterns</h2>
+      <h2>Breathing patterns</h2>
       <p>The pen's height is your lung volume. Breathe in while it climbs, hold while it runs flat, breathe out while it falls. The dotted line ahead of the pen is the rest of the pattern, so you can see how long the next hold lasts before you get there. Pick a timed session (2, 5, 10, or a custom 1 to 60 minutes) or leave it open.</p>
       <dl>
         <dt>Box Breathing (4-4-4-4)</dt>
-        <dd>Balanced 16-second cycles: 4s inhale, 4s hold, 4s exhale, 4s hold. Press 1 to select.</dd>
+        <dd>16-second cycles: 4s inhale, 4s hold, 4s exhale, 4s hold. Press 1 to select.</dd>
         <dt>4-7-8 Breathing</dt>
-        <dd>19-second calming cadence: 4s inhale, 7s hold, 8s exhale. Press 2 to select.</dd>
+        <dd>19-second cycles: 4s inhale, 7s hold, 8s exhale. Press 2 to select.</dd>
         <dt>Coherent Breathing (5-5)</dt>
-        <dd>Smooth 10-second rhythm (six breaths per minute) with equal 5s inhale and 5s exhale phases. Press 3 to select.</dd>
+        <dd>10-second rhythm (six breaths per minute): 5s inhale, 5s exhale. Press 3 to select.</dd>
         <dt>Physiological Sigh (2+1-6)</dt>
-        <dd>2s inhale plus 1s top-up inhale, followed by a 6s exhale to help settle stress. Press 4 to select.</dd>
+        <dd>9-second cycles: 2s inhale, 1s top-up inhale, 6s exhale. Press 4 to select.</dd>
       </dl>
 
       <h2>Keyboard</h2>

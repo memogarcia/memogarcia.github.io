@@ -57,7 +57,7 @@ export function totals() {
 export function renderList(win) {
   const list = win.querySelector(".wa-list");
   if (!pl.tracks.length) {
-    list.innerHTML = `<li class="wa-empty">Drop music here<br>or click <b>ADD</b> to pick files.<br><br>Files stay on this computer.</li>`;
+    list.innerHTML = `<li class="wa-empty">Drop music here<br>or click <b>ADD</b> to pick files.</li>`;
   } else {
     list.innerHTML = pl.tracks
       .map(

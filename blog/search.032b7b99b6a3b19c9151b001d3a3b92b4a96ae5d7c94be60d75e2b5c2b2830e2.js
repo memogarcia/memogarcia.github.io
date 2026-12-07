@@ -7,7 +7,7 @@ let loading;
 async function search() {
   const query = input.value.trim().toLocaleLowerCase();
   results.replaceChildren();
-  if (!query) { status.textContent = 'Enter a word or phrase.'; return; }
+  if (!query) { status.textContent = ''; return; }
   status.textContent = 'Searching…';
   try {
     loading ??= fetch(input.dataset.index).then(response => {

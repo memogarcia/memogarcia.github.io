@@ -727,7 +727,7 @@
 
   function renderDiagnostics(inStats, outStats, inputText) {
     if (!inputText) {
-      els.diagnosticSummary.textContent = 'Ready. Paste or type Japanese text to convert.';
+      els.diagnosticSummary.textContent = '';
       return;
     }
     const flags = [];
@@ -834,7 +834,7 @@
 
   els.pasteBtn.addEventListener('click', async () => {
     if (!navigator.clipboard || !navigator.clipboard.readText) {
-      els.diagnosticSummary.textContent = 'Clipboard read is unavailable here. Press Cmd/Ctrl+V inside the Draft.';
+      els.diagnosticSummary.textContent = 'Clipboard paste is unavailable. Press Cmd/Ctrl+V in the draft.';
       els.input.focus();
       return;
     }
@@ -844,7 +844,7 @@
       update('input');
       savePrefs();
     } catch {
-      els.diagnosticSummary.textContent = 'Clipboard read was blocked by your browser. Press Cmd/Ctrl+V inside the Draft.';
+      els.diagnosticSummary.textContent = 'Clipboard access was blocked. Press Cmd/Ctrl+V in the draft.';
       els.input.focus();
     }
   });

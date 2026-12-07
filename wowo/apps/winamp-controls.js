@@ -196,7 +196,7 @@ export function fileInfo() {
   if (!t) return toast("Nothing loaded. Click <b>ADD</b> or drop music on Winamp.");
   const len = t.duration ?? audio.duration();
   const bits = [len ? fmt(len) : "", t.kbps ? `${t.kbps} kbps` : "", `${t.khz ?? 44} kHz`, t.mono ? "mono" : "stereo"].filter(Boolean);
-  const where = t.file ? `${esc(t.file.name)} · ${(t.file.size / 1048576).toFixed(1)} MB` : "made in your browser";
+  const where = t.file ? `${esc(t.file.name)} · ${(t.file.size / 1048576).toFixed(1)} MB` : "built-in synth";
   toast(`<b>${esc(display(t))}</b><br>${bits.join(", ")}<br>${where}`);
 }
 
