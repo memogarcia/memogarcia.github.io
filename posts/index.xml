@@ -10,7 +10,19 @@
     </image>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-US</language>
-    <lastBuildDate>Sun, 06 Dec 2026 14:39:00 +0900</lastBuildDate><atom:link href="https://memo.mx/posts/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Tue, 08 Dec 2026 11:45:00 +0900</lastBuildDate><atom:link href="https://memo.mx/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>AI as god, data centers as churches</title>
+      <link>https://memo.mx/posts/ai-as-god-data-centers-as-churches/</link>
+      <pubDate>Tue, 08 Dec 2026 11:45:00 +0900</pubDate>
+      
+      <guid>https://memo.mx/posts/ai-as-god-data-centers-as-churches/</guid>
+      <description>History likes to repeat itself
+Every prompt you send to a frontier model leaves your machine, hits a warehouse of GPUs owned by one of a few companies, passes through their prompts and filters, and comes back as an answer.
+If AI is turning into a modern oracle, the frontier labs are the clergy, data centers are the churches, and governments are the kings.
+How the church centralized access to god Early Christianity ran as a loose network of house churches and hand-copied letters.</description>
+    </item>
+    
     <item>
       <title>Apple Intelligence vs. Gemma 4 on the same lab sheet</title>
       <link>https://memo.mx/posts/apple-intelligence-vs-gemma/</link>
