@@ -14,9 +14,9 @@ function read(rel) {
 {
   const sharedCss = read('static/tools/shared.css');
   const blogCss = read('assets/blog/style.css');
-  assert.match(blogCss, /max-width:\s*880px;/);
-  assert.match(sharedCss, /max-width:\s*880px;/, 'tools shared.css body max-width should match main site (880px)');
-  assert.match(sharedCss, /\.site-header\s*\{[\s\S]*?min-height:\s*112px;/, 'tools site-header height should match main site (112px)');
+  assert.match(blogCss, /^body\s*\{[^}]*max-width:\s*820px;/m);
+  assert.match(sharedCss, /^body\s*\{[^}]*max-width:\s*880px;/m, 'tools body should be capped at 880px');
+  assert.match(sharedCss, /\.site-header\s*\{[^}]*min-height:\s*112px;/, 'tools site-header minimum height should be 112px');
   assert.match(sharedCss, /@media\s*\(max-width:\s*600px\)/, 'tools shared.css mobile breakpoint should match 600px');
 
   const fastingCss = read('static/tools/fasting/fasting.css');
