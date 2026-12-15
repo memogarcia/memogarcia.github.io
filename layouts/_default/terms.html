@@ -1,6 +1,8 @@
 {{ define "main" }}
-<main id="main" class="article-main">
-  <header class="article-heading"><h1>{{ .Title }}</h1></header>
-  {{ partial "memo/post-list.html" .Pages }}
+<main id="main" class="section-page">
+  <header class="section-heading"><h1>{{ .Title }}</h1></header>
+  <section class="writing" aria-label="{{ .Title }}">
+    {{ partial "memo/year-list.html" (.Pages.GroupByDate "2006") }}
+  </section>
 </main>
 {{ end }}

@@ -1,30 +1,25 @@
 {{ define "main" }}
-<main id="main">
-  {{ if .IsHome }}
-  <section class="intro" aria-labelledby="welcome">
-    <h1 id="welcome" lang="ja">{{ site.Params.homeInfoParams.Title }}</h1>
-    <div class="intro-body">
-      <div class="intro-bio">{{ site.Params.homeInfoParams.Content | markdownify }}</div>
-      <div class="intro-links" aria-label="Projects">
-        <a class="intro-link" href="https://networksbyanalogy.com/">Networks by Analogy <span aria-hidden="true">↗</span></a>
-        <a class="intro-link" href="https://magneticenterprises.com/">Magnetic Enterprises <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
-  </section>
+{{ if .IsHome }}
+<main id="main" class="home">
+  <h1 class="greet" lang="ja">{{ site.Params.homeInfoParams.Title }}</h1>
+  <p class="projects">
+    <a href="https://networksbyanalogy.com/">Networks by Analogy <span aria-hidden="true">↗</span></a>
+    <a href="https://midflight.dev/">Midflight <span aria-hidden="true">↗</span></a>
+  </p>
   <section id="writing" class="writing" aria-label="Writing">
     {{ partial "memo/year-list.html" ((where site.RegularPages "Section" "posts").GroupByDate "2006") }}
   </section>
-  {{ else }}
-  <section class="section-page{{ if eq .Section "stories" }} section-page--stories{{ end }}">
-    <header class="section-heading">
-      <h1>{{ .Title }}</h1>
-      {{ with .Description }}<p class="section-subtitle">{{ . }}</p>{{ end }}
-    </header>
-    {{ with .Content }}<div class="prose">{{ partial "memo/content.html" . }}</div>{{ end }}
-    <section class="writing" aria-label="{{ .Title }}">
-      {{ partial "memo/post-list.html" .Pages.ByDate.Reverse }}
-    </section>
-  </section>
-  {{ end }}
 </main>
+{{ else }}
+<main id="main" class="section-page{{ if eq .Section "stories" }} section-page--stories{{ end }}">
+  <header class="section-heading">
+    <h1>{{ .Title }}</h1>
+    {{ with .Description }}<p class="section-subtitle">{{ . }}</p>{{ end }}
+  </header>
+  {{ with .Content }}<div class="prose">{{ partial "memo/content.html" . }}</div>{{ end }}
+  <section class="writing" aria-label="{{ .Title }}">
+    {{ partial "memo/year-list.html" (.Pages.GroupByDate "2006") }}
+  </section>
+</main>
+{{ end }}
 {{ end }}

@@ -1,15 +1,15 @@
-/* Keep this palette aligned with the light theme in style.css. */
+/* Keep this palette aligned with the day theme in style.css. */
 main {
-  --paper: #f5f0e6;
-  --ink: #1c1b18;
-  --muted: #665f54;
-  --line: #dfd7c7;
-  --accent: #2f4b34;
-  --code-surface: #ede6d8;
-  --code-key: #284b73;
-  --code-string: #335c38;
-  --code-comment: #6e675b;
-  --code-number: #8d4d2a;
-  --danger: #994130;
+  --paper: #f1f1ee;
+  --ink: #141926;
+  --muted: #5d626d;
+  --line: #d3d6d8;
+  --accent: #9a6400;
+  --code-surface: #e4e6e7;
+  --code-key: #141926;
+  --code-string: #6f5417;
+  --code-comment: #5d626d;
+  --code-number: #6f5417;
+  --danger: #b3421a;
   color-scheme: light;
 }

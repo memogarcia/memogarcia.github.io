@@ -1,7 +1,7 @@
 html {
-  --font-family-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-  --font-family-monospace: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --serif: "Newsreader", "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --font-family-sans: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+  --font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --serif: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
   font-synthesis: none;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;

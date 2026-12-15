@@ -8,19 +8,16 @@
   {{ $isLab = and $isPost (hasPrefix .BaseFileName "multi-region-") }}
 {{ end }}
 {{ $back := printf "%s#writing" site.Home.RelPermalink }}
-{{ $backLabel := "← All posts" }}
-{{ if $isLab }}{{ $back = "labs/" | relURL }}{{ $backLabel = "← All labs" }}{{ end }}
-{{ if $isStory }}{{ $back = "stories/" | relURL }}{{ $backLabel = "← Short stories" }}{{ end }}
+{{ $backLabel := "All posts" }}
+{{ if $isLab }}{{ $back = "labs/" | relURL }}{{ $backLabel = "All labs" }}{{ end }}
+{{ if $isStory }}{{ $back = "stories/" | relURL }}{{ $backLabel = "Short stories" }}{{ end }}
 <main id="main" class="article-main{{ if $isStory }} article-main--story{{ end }}{{ if $isLabIndex }} article-main--labs{{ end }}">
-  {{ if or $isPost $isStory }}
-  <div class="article-top">
-    <a class="back-link" href="{{ $back }}">{{ $backLabel }}</a>
-  </div>
-  {{ end }}
   <article>
     <header class="article-heading">
       {{ if or $isPost $isStory }}
-      <p class="eyebrow">{{ if $isStory }}<span>Short story</span><span class="eyebrow-sep" aria-hidden="true">·</span>{{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>{{ if gt .WordCount 150 }}<span class="eyebrow-sep" aria-hidden="true">·</span><span>{{ .ReadingTime }} min read</span>{{ end }}</p>
+      {{/* theme.js draws the day dial and the hour into .lit from data-at. */}}
+      {{ $stamp := .Date.Format "2006-01-02T15:04:05Z07:00" }}
+      <p class="when"><span><time datetime="{{ $stamp }}">{{ .Date.Format "Jan 2" }}</time></span><span>{{ .Date.Format "2006" }}</span><span class="lit" data-at="{{ $stamp }}" hidden></span>{{ if gt .WordCount 150 }}<span>{{ .ReadingTime }} min</span>{{ end }}</p>
       {{ end }}
       <h1>{{ .Title }}</h1>
     </header>
@@ -42,17 +39,18 @@
       {{ range $i, $lab := $labs }}
         {{ if eq $lab.RelPermalink $current }}
           {{ if gt $i 0 }}
-            {{ with index $labs (sub $i 1) }}<a class="prev-link" href="{{ .RelPermalink }}"><span class="nav-label">← Previous</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
+            {{ with index $labs (sub $i 1) }}<a class="prev-link" href="{{ .RelPermalink }}"><span class="nav-label">Previous</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
           {{ end }}
           {{ if lt (add $i 1) (len $labs) }}
-            {{ with index $labs (add $i 1) }}<a class="next-link" href="{{ .RelPermalink }}"><span class="nav-label">Next →</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
+            {{ with index $labs (add $i 1) }}<a class="next-link" href="{{ .RelPermalink }}"><span class="nav-label">Next</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
           {{ end }}
         {{ end }}
       {{ end }}
     {{ else }}
-      {{ with .NextInSection }}<a class="prev-link" href="{{ .RelPermalink }}"><span class="nav-label">← Newer</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
-      {{ with .PrevInSection }}<a class="next-link" href="{{ .RelPermalink }}"><span class="nav-label">Older →</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
+      {{ with .NextInSection }}<a class="prev-link" href="{{ .RelPermalink }}"><span class="nav-label">Newer</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
+      {{ with .PrevInSection }}<a class="next-link" href="{{ .RelPermalink }}"><span class="nav-label">Older</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
     {{ end }}
+    <a class="back-link" href="{{ $back }}">{{ $backLabel }}</a>
   </nav>
   {{ end }}
 </main>

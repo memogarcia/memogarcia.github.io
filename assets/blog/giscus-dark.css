@@ -1,15 +1,15 @@
-/* Keep this palette aligned with the dark theme in style.css. */
+/* Keep this palette aligned with the night theme in style.css. */
 main {
-  --paper: #171614;
-  --ink: #ede7db;
-  --muted: #9a9285;
-  --line: #2d2a25;
-  --accent: #b0c69c;
-  --code-surface: #1e1c19;
-  --code-key: #99bcde;
-  --code-string: #a9c797;
-  --code-comment: #8e8679;
-  --code-number: #d8a77e;
-  --danger: #c9735e;
+  --paper: #111730;
+  --ink: #dde2ee;
+  --muted: #98a0b5;
+  --line: #2a3050;
+  --accent: #e6d5a3;
+  --code-surface: #1a2140;
+  --code-key: #dde2ee;
+  --code-string: #e2d9c0;
+  --code-comment: #98a0b5;
+  --code-number: #e2d9c0;
+  --danger: #e98a5b;
   color-scheme: dark;
 }

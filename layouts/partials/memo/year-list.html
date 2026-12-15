@@ -1,14 +1,12 @@
+{{/* A ledger of posts by year. The month is written once; theme.js fills each .hour from the datetime. */}}
 {{ range . }}
-<div class="index-group">
-  <h2 class="index-rail">{{ .Key }}</h2>
-  <ol class="post-list post-list--compact">
-    {{ range .Pages }}
-    <li><a href="{{ .RelPermalink }}">
-      <span class="post-title">{{ .Title }}</span>
-      {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2" }}</time>{{ end }}
-      <span class="row-arrow" aria-hidden="true">→</span>
-    </a></li>
-    {{ end }}
-  </ol>
-</div>
+<h2 class="year">{{ .Key }}</h2>
+<ol class="post-list">
+  {{ $shown := "" }}
+  {{ range .Pages }}
+  {{ $month := .Date.Format "Jan" }}
+  <li><a href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}"><span class="mo{{ if eq $month $shown }} same{{ end }}">{{ $month }} </span><span class="d">{{ .Date.Format "2" }}</span></time><i class="hour" aria-hidden="true"></i><span class="post-title">{{ .Title }}</span></a></li>
+  {{ $shown = $month }}
+  {{ end }}
+</ol>
 {{ end }}

@@ -2,6 +2,9 @@
 <html lang="{{ site.Language.Lang }}">
 <head>{{ partial "memo/head.html" . }}</head>
 <body>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="orb" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
   {{ partial "memo/header.html" . }}
   {{ block "main" . }}{{ end }}
   {{ partial "memo/footer.html" . }}
