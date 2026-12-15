@@ -10,7 +10,18 @@
     </image>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-US</language>
-    <lastBuildDate>Tue, 08 Dec 2026 11:45:00 +0900</lastBuildDate><atom:link href="https://memo.mx/posts/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Tue, 15 Dec 2026 20:51:12 +0900</lastBuildDate><atom:link href="https://memo.mx/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Disk utilization is not the only thing to look for</title>
+      <link>https://memo.mx/posts/disk-utilization-for-developers/</link>
+      <pubDate>Tue, 15 Dec 2026 20:51:12 +0900</pubDate>
+      
+      <guid>https://memo.mx/posts/disk-utilization-for-developers/</guid>
+      <description>I run coding agents all day, and they fill my Mac&amp;rsquo;s storage faster than normal development ever did.
+My development work no longer lives in one folder. Projects, temp directories, swap, agent logs, virtual machines, Docker, package caches, and Xcode all eat space from different areas of the file system.
+I move a big chunk of that straight to the Trash. However temp folders, /tmp, the Claude app&amp;rsquo;s untrimmed VM disk (vm_bundles), Docker build cache, Xcode derived data, Playwright browsers, Cargo crates, and Homebrew pile up fast, especially on smaller SSDs.</description>
+    </item>
+    
     <item>
       <title>AI as god, data centers as churches</title>
       <link>https://memo.mx/posts/ai-as-god-data-centers-as-churches/</link>
