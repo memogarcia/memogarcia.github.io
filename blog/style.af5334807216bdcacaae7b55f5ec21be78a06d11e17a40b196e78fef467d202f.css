@@ -1,0 +1,553 @@
+/* One typeface, one ink, one sun. Time lives in the left margin, light in the right rail. */
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-4/roman.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-4/italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+/* Night is the default. theme.js mixes the colours in between; keep the sky ends in step with it. */
+:root {
+  --ink: #dde2ee;
+  --sun: #e6d5a3;
+  --paper: #0c1124;
+  --sky-top: #090d1c;
+  --sky-low: #151b3b;
+  --sun-o: 0;
+  --moon-o: 1;
+  --quiet: 0.62;
+  --gutter: 5rem;
+  --rail: 3.6rem;
+  --pad: clamp(20px, 5vw, 48px);
+  --ink-soft: var(--ink);
+  --muted: color-mix(in oklab, var(--ink) 62%, transparent);
+  --line: color-mix(in oklab, var(--ink) 14%, transparent);
+  --line-strong: color-mix(in oklab, var(--ink) 26%, transparent);
+  --code-surface: color-mix(in oklab, var(--ink) 7%, transparent);
+  --accent: var(--sun);
+  --seal: var(--sun);
+  --serif: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+  --serif-jp: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.62;
+  font-synthesis: none;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --ink: #141926;
+  --sun: #ee9e00;
+  --paper: #eef0f0;
+  --sky-top: #e8eef5;
+  --sky-low: #f4f1ea;
+  --sun-o: 1;
+  --moon-o: 0;
+  -webkit-font-smoothing: auto;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { min-height: 100%; }
+
+body {
+  width: 100%;
+  max-width: calc(38rem + var(--rail) + 2 * var(--pad));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 calc(var(--pad) + var(--rail)) 0 var(--pad);
+  display: flex;
+  flex-direction: column;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+main { flex: 1 0 auto; }
+
+/* The sky sits still behind the page while the text scrolls over it. */
+.sky, .grain, .orb { position: fixed; pointer-events: none; }
+.sky { inset: 0; z-index: -3; background: linear-gradient(in oklab, var(--sky-top), var(--sky-low)); }
+.grain {
+  inset: 0;
+  z-index: -1;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.orb, .theme-control .sun {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--orb, var(--sun));
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--orb, var(--sun)) 18%, transparent);
+}
+.orb { left: -7px; top: -7px; z-index: -2; visibility: hidden; will-change: transform; }
+
+/* A line of text mid-change. It switches smoothing while it is invisible. */
+.ln { -webkit-font-smoothing: auto; }
+.ln.lit-line { -webkit-font-smoothing: antialiased; }
+
+a { color: inherit; text-decoration: none; }
+
+a:focus-visible,
+pre:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+::selection { background: color-mix(in oklab, var(--sun) 38%, transparent); }
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  transform: translateY(-200%);
+  padding: 10px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  font-size: 0.7rem;
+  z-index: 20;
+}
+.skip:focus { transform: none; }
+
+/* Header. The sun sits in the right rail, outside the text measure. */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1.3rem;
+  padding: 1.9rem 0 0;
+  margin-right: calc(-1 * var(--rail));
+}
+
+.wordmark {
+  margin-right: auto;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; font-size: 0.84rem; }
+nav a { opacity: var(--quiet); transition: opacity 0.15s; }
+nav a:hover, nav a[aria-current="page"] { opacity: 1; }
+
+.theme-control {
+  position: relative;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: 0 0 0 calc(var(--rail) - 3.5rem);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.theme-control span { position: absolute; left: 50%; top: 50%; margin: -7px; transition: transform 0.2s; }
+.theme-control .sun { opacity: var(--sun-o); }
+.theme-control .moon {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 4.5px -2.5px 0 0 var(--sun);
+  rotate: -18deg;
+  opacity: var(--moon-o);
+}
+.theme-control:hover span { transform: scale(1.18); }
+
+/* Home. The greeting hangs under the sun, like a sign by the door. Text flows past it. */
+.home, .section-page, .archive-main { margin-top: 4.4rem; }
+
+.greet {
+  float: right;
+  margin: 0.15rem calc(0.3rem - var(--rail)) 0 1.2rem;
+  writing-mode: vertical-rl;
+  font-family: var(--serif-jp);
+  font-weight: 500;
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+
+.projects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.6rem;
+  margin: 0 0 0 var(--gutter);
+}
+
+.projects a,
+.prose a,
+.article-end .nav-title,
+.back-link {
+  text-decoration: underline 1.5px var(--sun);
+  text-underline-offset: 0.24em;
+}
+
+.home .writing { margin-top: 2.8rem; }
+.writing { scroll-margin-top: 1.5rem; }
+
+/* A ledger: the month is written once, the days line up, each post carries its hour as light. */
+.year {
+  margin: 2.4rem 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  opacity: var(--quiet);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.year:first-child { margin-top: 0; }
+
+.post-list { list-style: none; margin: 0; padding: 0; }
+
+.post-list a {
+  display: grid;
+  grid-template-columns: 3rem 2rem 1fr;
+  align-items: baseline;
+  padding: 0.3rem 0;
+}
+
+.post-list time {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 0.8rem;
+  opacity: var(--quiet);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+.post-list .same { opacity: 0; transition: opacity 0.15s; }
+.post-list a:hover .same,
+.post-list a:hover time { opacity: 1; }
+
+.post-title {
+  text-decoration: underline 1.5px transparent;
+  text-underline-offset: 0.24em;
+  transition: text-decoration-color 0.15s;
+}
+.post-list a:hover .post-title { text-decoration-color: var(--sun); }
+
+/* Where the sun stood when the post went out: a sun by day, a moon by night. */
+.hour {
+  justify-self: center;
+  align-self: start;
+  width: 7px;
+  height: 7px;
+  margin-top: calc(0.81rem - 3.5px);
+  border-radius: 50%;
+}
+.hour.sun, .hour.dusk { background: var(--mark); }
+.hour.moon { box-shadow: inset 2.4px -1.3px 0 0 currentColor; rotate: -18deg; opacity: 0.75; }
+
+/* Section, archive and plain pages share the post's two edges. */
+.section-heading,
+.article-heading {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  align-items: first baseline;
+  margin: 0 0 2.6rem;
+}
+.article-main { margin-top: 4.4rem; }
+
+.section-heading > *,
+.article-heading > * { grid-column: 2; }
+
+.section-heading h1,
+.article-heading h1 {
+  margin: 0;
+  font-weight: 300;
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.section-subtitle,
+.labs-intro {
+  margin: 1rem 0 0;
+  font-style: italic;
+  opacity: var(--quiet);
+}
+.labs-intro { margin: 0 0 2.4rem var(--gutter); }
+.section-page > .prose { margin-bottom: 2.4rem; }
+
+/* The post's date, then a dial of that day with the hour marked on it. */
+.article-heading .when {
+  grid-column: 1;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  opacity: var(--quiet);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.when > span { display: block; }
+.dial { display: block; width: 2.3rem; margin: 0.75rem 0 0.3rem -1px; }
+.dial svg { display: block; width: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1; }
+.dial .day, .dial .horizon { opacity: 0.75; }
+.dial .dark { opacity: 0.5; stroke-dasharray: 1 3; stroke-linecap: round; }
+.dial .body { stroke: none; fill: var(--mark, currentColor); }
+
+/* Prose */
+.prose,
+.lab-index,
+.search,
+.post-comments,
+.article-end {
+  margin-left: var(--gutter);
+}
+
+.prose {
+  overflow-wrap: break-word;
+  font-variant-numeric: oldstyle-nums;
+  hanging-punctuation: first allow-end last;
+}
+
+.prose p { margin: 0 0 1.15em; text-wrap: pretty; }
+.prose > :last-child { margin-bottom: 0; }
+
+.prose h2 {
+  margin: 2.5em 0 0.7em;
+  font-size: 1.32rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+.prose h3 { margin: 2.1em 0 0.6em; font-size: 1.08rem; font-weight: 600; line-height: 1.3; }
+.prose h4 { margin: 1.8em 0 0.5em; font-size: 1rem; font-weight: 600; font-style: italic; }
+
+.prose strong { font-weight: 600; }
+.prose ul, .prose ol { margin: 0 0 1.15em; padding: 0; }
+.prose li { margin: 0.3em 0; }
+.prose li::marker { color: var(--muted); font-variant-numeric: lining-nums; }
+.prose a { overflow-wrap: anywhere; }
+
+.prose blockquote {
+  margin: 0 0 1.9em;
+  padding-left: 1.1rem;
+  border-left: 1.5px solid var(--sun);
+  font-size: 1.16rem;
+  font-style: italic;
+}
+.prose blockquote p:last-child { margin-bottom: 0; }
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  font-feature-settings: "liga" 0;
+  font-variant-numeric: normal;
+}
+.prose :not(pre) > code {
+  padding: 0.1em 0.34em;
+  border-radius: 4px;
+  background: var(--code-surface);
+}
+
+.code-block {
+  margin: 1.8rem 0;
+  border-radius: 6px;
+  background: var(--code-surface);
+  overflow: hidden;
+}
+.code-block figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.15rem 0.5rem 0 1rem;
+  font: 0.62rem/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-align: left;
+  opacity: var(--quiet);
+}
+.copy-code {
+  min-height: 1.5rem;
+  padding: 0.15rem 0.5rem;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.copy-code:hover { background: var(--line); }
+.copy-code:focus-visible { outline-offset: -2px; }
+
+.prose pre {
+  max-width: 100%;
+  margin: 0;
+  overflow: auto;
+  padding: 0.5rem 1rem 1rem;
+  font: 0.7rem/1.68 var(--mono);
+  tab-size: 2;
+  overscroll-behavior-inline: contain;
+  font-feature-settings: "liga" 0;
+}
+.prose pre:focus-visible { outline-offset: -3px; }
+.prose pre code { font-size: inherit; }
+
+/* Syntax stays close to the ink, so code changes with the sky like any other line. */
+.chroma .s, .chroma .s1, .chroma .s2, .chroma .sb, .chroma .sc, .chroma .sd, .chroma .se, .chroma .sh, .chroma .si, .chroma .sr, .chroma .ss, .chroma .sx,
+.code-block .st, .code-block .ch,
+.chroma .m, .chroma .mi, .chroma .mf, .chroma .mh, .chroma .mo, .chroma .il,
+.code-block .dv, .code-block .fl, .code-block .cn { color: color-mix(in oklab, var(--ink) 45%, var(--sun)); }
+.chroma .k, .chroma .kc, .chroma .kd, .chroma .kn, .chroma .kp, .chroma .kr, .chroma .kt, .chroma .nt,
+.code-block .kw { font-weight: 600; }
+.chroma .c, .chroma .c1, .chroma .cm, .chroma .cp, .chroma .cs,
+.code-block .co { font-style: italic; opacity: var(--quiet); }
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2rem auto;
+  border-radius: 6px;
+}
+.prose img.in-text { display: inline; margin: 0; height: 1em; }
+.prose figure:not(.code-block) { margin: 2rem 0; }
+.prose figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  text-align: center;
+  opacity: var(--quiet);
+}
+
+.prose table {
+  width: 100%;
+  margin: 1.9rem 0;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.prose thead th { font-weight: 600; border-bottom: 1px solid var(--line-strong); }
+.prose th, .prose td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; }
+.prose th:first-child, .prose td:first-child { padding-left: 0; }
+.prose iframe { max-width: 100%; }
+
+.prose hr {
+  width: 2.3rem;
+  height: 1.5px;
+  margin: 2.6rem 0;
+  border: 0;
+  background: var(--sun);
+}
+
+/* Short stories read a little larger. */
+.article-main--story .prose { font-size: 1.05rem; line-height: 1.75; }
+
+/* Labs: the parts are a real sequence, so their numbers sit on the time axis. */
+.lab-index { margin-left: 0; }
+.lab-index ul, .lab-index ol { list-style: none; margin: 0; padding: 0; counter-reset: lab; }
+.lab-index li { counter-increment: lab; }
+.lab-index a {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  align-items: baseline;
+  padding: 0.3rem 0;
+}
+.lab-index a::before {
+  content: counter(lab);
+  font-size: 0.8rem;
+  opacity: var(--quiet);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.lab-index a:hover { text-decoration: underline 1.5px var(--sun); text-underline-offset: 0.24em; }
+
+/* Search */
+.search label { font-size: 0.8rem; opacity: var(--quiet); }
+.search-input {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.search-input:focus-visible { outline: 0; border-bottom-color: var(--sun); }
+#search-status { min-height: 1.5em; margin: 0 0 0.8rem; font-size: 0.8rem; opacity: var(--quiet); }
+#search-results { list-style: none; margin: 0; padding: 0; }
+#search-results a { display: block; padding: 0.3rem 0; }
+#search-results a:hover { text-decoration: underline 1.5px var(--sun); text-underline-offset: 0.24em; }
+
+/* End of a post */
+.article-end {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin-top: 4rem;
+  font-size: 0.9rem;
+}
+.article-end .next-link { grid-column: 2; text-align: right; }
+.article-end .back-link { grid-column: 1 / -1; justify-self: start; }
+.nav-label { display: block; font-size: 0.8rem; opacity: var(--quiet); }
+
+.post-comments { margin-top: 3.4rem; }
+.post-comments noscript { font-size: 0.8rem; opacity: var(--quiet); }
+
+/* Footer */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.25rem;
+  margin: 0 0 0 var(--gutter);
+  padding: 6rem 0 2.8rem;
+  font-size: 0.8rem;
+}
+.site-footer a { opacity: var(--quiet); transition: opacity 0.15s; }
+.site-footer a:hover { opacity: 1; }
+
+/* Mobile: no rail. The greeting hangs at the right and the first rows wrap beside it. */
+@media (max-width: 640px) {
+  :root { --rail: 0rem; font-size: 17.5px; }
+  .site-header { padding-top: 1.2rem; }
+  nav { order: 3; flex-basis: 100%; }
+  .theme-control { margin: 0 -0.58rem 0 -0.3rem; }
+
+  .home, .section-page, .archive-main, .article-main { margin-top: 2.8rem; }
+  .greet { font-size: 1.4rem; margin: 0.15rem -0.18rem 0 1rem; }
+  .post-list a { grid-template-columns: 3rem 1.7rem 1fr; }
+
+  .projects, .prose, .search, .post-comments, .article-end, .site-footer, .labs-intro { margin-left: 0; }
+  .section-heading, .article-heading { display: block; margin-bottom: 2rem; }
+  .article-heading .when { margin-bottom: 0.7rem; }
+  .when > span { display: inline; }
+  .when > span + span::before { content: ", "; }
+  .dial { display: inline-block; width: 1.25em; margin: 0 0.35em 0 0; vertical-align: -0.28em; }
+
+  .prose ul, .prose ol { padding-left: 1.25em; }
+  .prose table { display: block; max-width: 100%; overflow-x: auto; }
+  .lab-index a { grid-template-columns: 2.2rem minmax(0, 1fr); }
+
+  .article-end { grid-template-columns: 1fr; margin-top: 3rem; }
+  .article-end .next-link { grid-column: 1; text-align: left; }
+  .site-footer { padding-top: 4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
