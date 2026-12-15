@@ -33,6 +33,8 @@ Alongside free space, I track four other things:
 3. **Swap writes.** Running parallel agent sessions, Docker, and a browser full of tabs pushes macOS into constant swap. Swap takes temporary space and burns write endurance every hour (`sysctl vm.swapusage` and `vm_stat`).
 4. **VM disks and scratch folders that never shrink.** Docker's `Docker.raw`, the Claude app's `vm_bundles`, unavailable Xcode simulators, and agent scratch folders in `/tmp` hold their space until I clear them.
 
+![Disk app Writes tab showing SSD wear, swap writes, live write activity, and per-app write totals across Docker, Codex, Claude Code, and Antigravity.](/img/disk-writes.png)
+
 ## Disk
 
 Generic disk visualizers show a tree of folders without knowing what an agent, a Docker VM, or a rebuildable cache is. I built a local Mac app called Disk (in my `magnetic` repo, Swift, zero package dependencies) so I can watch all of this in one place.
