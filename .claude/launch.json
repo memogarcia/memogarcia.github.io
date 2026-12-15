@@ -2,6 +2,18 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "design-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4175",
+        "--directory",
+        "preview"
+      ],
+      "port": 4175
+    },
+    {
       "name": "static",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
