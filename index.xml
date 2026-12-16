@@ -962,8 +962,9 @@ The awkward part was deciding when to tell the caller we were done.</description
       
       <guid>https://memo.mx/about/</guid>
       <description>I&amp;rsquo;m Guillermo Ramirez Garcia. Most people call me Memo. I&amp;rsquo;m a software engineer, founder and author living in Japan.
-cv@memo.mx · LinkedIn · Download my CV (PDF)
-Why I wrote a book about networks On my first trip to deploy OpenStack for a customer in Portugal, the dashboard wouldn&amp;rsquo;t load. Two virtual machines on different hosts couldn&amp;rsquo;t talk to each other. I&amp;rsquo;d installed the whole thing at home several times.</description>
+cv@memo.mx · LinkedIn
+Why I wrote a book about networks On my first trip to deploy OpenStack for a customer in Portugal, the dashboard wouldn&amp;rsquo;t load. Two virtual machines on different hosts couldn&amp;rsquo;t talk to each other. I&amp;rsquo;d installed the whole thing at home several times.
+I spent hours running ping. I don&amp;rsquo;t know what I expected to happen on the next attempt.</description>
     </item>
     
     
