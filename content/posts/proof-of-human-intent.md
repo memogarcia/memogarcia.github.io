@@ -4,36 +4,7 @@ date: 2026-11-13T16:57:16+09:00
 draft: false
 ---
 
-> How do we know a human actually authorized a specific action an AI agent is trying to execute?
-
-As AI agents gain autonomy, they will prepare contracts, transfer money, buy goods, modify infrastructure, deploy software, and communicate on behalf of individuals and organizations.
-
-An agent holding an API key or OAuth token only proves it has permission to operate on someone's behalf. It does not prove that a person reviewed and approved a particular consequential decision.
-
-Proof of Human Intent is an idea for a cryptographic verification service that binds a specific action to explicit human authorization. It would support passkeys, biometric-backed device authentication, two-factor authentication, and hardware security keys such as YubiKey.
-
-When AI agents can act independently, verifiable human authorization becomes a core trust primitive.
-
-## How it works
-
-### 1. An agent prepares an action
-
-An AI agent gets ready to run an operation on behalf of a user. Common high-stakes examples include:
-
-- Transferring $10,000 to a bank account
-- Signing a commercial agreement
-- Deploying a software change to production
-- Granting another agent access to sensitive information
-- Purchasing a product above a specified spending limit
-- Deleting important files or databases
-
-### 2. The agent requests authorization
-
-The agent sends a structured authorization request to the Proof of Intent service containing the proposed action, the requesting agent, the target system, relevant parameters, a cryptographic digest of the exact action, and an expiration time.
-
-### 3. The human reviews and approves
-
-The user receives an authorization prompt through a trusted interface:
+An agent asks me to approve a transfer. This is what I'd want to see on my phone.
 
 > **Authorization required**
 >
@@ -49,13 +20,21 @@ The user receives an authorization prompt through a trusted interface:
 >
 > Approve using your passkey or YubiKey.
 
-The user authenticates with an approved method. Ideally, the authorization mechanism binds approval cryptographically to those exact transaction details rather than proving only that the user logged in.
+I tap Approve. The next request is for the same amount, to the same company, but the account ends in `4822`. What would stop the second request from going through?
 
-### 4. A signed authorization receipt is issued
+An approval prompt lets me make a decision. I'd also like the receiving system to be able to check exactly which transfer I approved.
+
+**Proof of Human Intent** is my proposal for a signed receipt tied to one action. The prompt, API and receipts here are examples.
+
+## How it would work
+
+The agent sends the proposed transfer, its own identity, the destination and an expiry time to an authorization service. The service shows me the details above. If I approve, it binds that approval to the exact parameters it showed me.
+
+### A signed receipt
 
 The platform produces a verifiable authorization receipt recording the approved action, its scope, its expiration, and the authentication method used.
 
-### 5. The receiving system verifies the receipt
+### Checking the receipt
 
 Before executing the operation, the target system checks six conditions:
 
@@ -116,45 +95,6 @@ Once approved, the service issues a signed receipt:
 }
 ```
 
-This receipt structure is illustrative, not a proposed final standard.
+Now change the last digit of the account and send the request with the same receipt. The receiving system should calculate a different digest and reject it. Send the original request twice and the second attempt should fail because the receipt has already been used.
 
-A passkey authentication event by itself does not prove the user understood or approved specific transaction details. An implementation has to bind the approved action to the authorization ceremony and keep reliable evidence of what the user actually saw.
-
-## Potential products
-
-### Authorization API for AI agents
-
-A developer API and SDK that lets agents pause for human approval before running sensitive actions:
-
-```python
-authorization = intent.request_approval(
-    user="user-456",
-    action={
-        "type": "production.deploy",
-        "repository": "payments-service",
-        "commit": "abc123"
-    }
-)
-
-if authorization.is_valid:
-    deploy()
-```
-
-This SDK snippet is illustrative. Production integrations need to verify authorization directly against the intended action and prevent replay.
-
-### Human authorization gateway
-
-An enforcement layer that intercepts sensitive API calls. An agent can read infrastructure status and prepare deployment changes autonomously, while production deployments fail unless accompanied by a valid authorization receipt.
-
-### Portable authorization receipts
-
-A shared receipt format verified across separate applications. A person can approve an agreement through one provider, and another provider can validate the evidence without needing direct access to the original approval application.
-
-### Delegated agent permissions
-
-Ongoing policy rules distinct from one-time approvals:
-
-- Purchase items up to $100 without extra prompts
-- Require explicit authorization above $100
-- Allow access to specific repositories while prohibiting production deployments
-- Permit routine operations for a fixed period
+There’s still a gap. How do I check that the details on the screen were the ones the service signed?

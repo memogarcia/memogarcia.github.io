@@ -4,18 +4,11 @@ date: 2025-01-22T00:03:30+01:00
 draft: false
 ---
 
-Have you ever asked an LLM, "Build me a CRUD API in FastAPI," and just hoped for the best? LLMs are great at taking broad requests and letting us talk to computers like they’re people. But that freeform style can bring surprises and make it tough to get the same result twice.
+Ask a coding agent to build a FastAPI endpoint that creates a user. It might return a `201`, write a row and pass every test it wrote for itself. What happens if I send the same request twice?
 
-Behavior-Driven Development, or BDD, offers a clear framework. It guides you to:
-1. Define exactly what you expect
-2. Set clear boundaries for the solution
-3. Keep everything documented in plain language
+This is the first scenario from my original example.
 
-## Creating a prompt plan using BDD
-
-A "prompt plan" is basically a roadmap for your LLM. Here's an example:
-
-```bash
+```gherkin
 Feature: CRUD API for managing users
 
 Background:
@@ -35,31 +28,17 @@ Scenario: Creating a new user
   And the user is stored in the database
 ```
 
-When you structure prompts like this, the LLM knows exactly what success looks like, making it easy to verify results.
+## The test I'd keep separate
 
-## How to use the prompt plan
+The first scenario says nothing about duplicates. Suppose the product allows only one account per email address. I'd check that from outside the endpoint.
 
-Pass your prompt directly to the LLM. Clear prompts mean clear results. You'll quickly know whether the output matches expectations.
+```gherkin
+Scenario: Two requests arrive for the same address
+  Given no account exists for user@example.com
+  When two clients submit that address at the same time
+  Then exactly one account exists for user@example.com
+```
 
-## LLM limitations
+I'd query the database after both requests finish. An HTTP response tells me what the handler said happened. The row count tells me what it stored.
 
-Besides the well-known hallucination issues with LLMs, there are some major limitations:
-
-1. Context size: Even newer models have limits to how much information they can handle at once.
-2. Context awareness: LLMs start fresh with every prompt, so restating context clearly is essential.
-
-## Tips for Better Results
-
-1. Don't let LLMs make assumptions unless you intentionally want them to.
-2. Clearly describe your expectations.
-3. Define the style or personality if it matters.
-
-### ChatGPT is not the only game in town
-
-You can also explore other models like Claude, DeepSeek, or even self-hosted solutions. Pick what suits your use case best.
-
-### Have a clear goal in mind
-
-Techniques like BDD or TDD help keep prompts clear and goal-focused. Define exactly what you want to achieve, then craft your prompts around those specific outcomes.
-
-Using a structured method like this makes results predictable, repeatable, and easier to validate.
+This is an example of a missing requirement. I haven't run a head-to-head test of coding agents on it. I wrote up [the race between checking and inserting an email address](/posts/querying-at-scale/) separately.

@@ -10,7 +10,6 @@ const SKIPPED_DIRS = /^(node_modules|public|resources|themes|content|static\/img
 
 // Files that were already over the limit when the check was added. Split one, then delete its line.
 const LEGACY = new Set([
-  'assets/blog/style.css',
   'scripts/tools.test.cjs',
   'static/tools/breathing/breathing.css',
   'static/tools/breathing/breathing.js',

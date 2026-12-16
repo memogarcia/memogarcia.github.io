@@ -7,7 +7,7 @@
   {{ $isLabIndex = eq .Path "labs/index.md" }}
   {{ $isLab = and $isPost (hasPrefix .BaseFileName "multi-region-") }}
 {{ end }}
-{{ $back := printf "%s#writing" site.Home.RelPermalink }}
+{{ $back := "archives/" | relURL }}
 {{ $backLabel := "All posts" }}
 {{ if $isLab }}{{ $back = "labs/" | relURL }}{{ $backLabel = "All labs" }}{{ end }}
 {{ if $isStory }}{{ $back = "stories/" | relURL }}{{ $backLabel = "Short stories" }}{{ end }}
@@ -19,7 +19,7 @@
       {{ $stamp := .Date.Format "2006-01-02T15:04:05Z07:00" }}
       <p class="when"><span><time datetime="{{ $stamp }}">{{ .Date.Format "Jan 2" }}</time></span><span>{{ .Date.Format "2006" }}</span><span class="lit" data-at="{{ $stamp }}" hidden></span>{{ if gt .WordCount 150 }}<span>{{ .ReadingTime }} min</span>{{ end }}</p>
       {{ end }}
-      <h1>{{ .Title }}</h1>
+      <h1>{{ partial "memo/title.html" .Title }}</h1>
     </header>
     {{ if $isLabIndex }}
       {{ with .Description }}<p class="labs-intro">{{ . }}</p>{{ end }}
@@ -28,30 +28,42 @@
       <div class="prose">{{ partial "memo/content.html" .Content }}</div>
     {{ end }}
   </article>
-  {{ if partial "memo/comments-enabled.html" . }}
-    {{ partial "memo/comments.html" . }}
-  {{ end }}
-  {{ if or $isPost $isStory }}
-  <nav class="article-end" aria-label="Post navigation">
-    {{ if $isLab }}
-      {{ $current := .RelPermalink }}
-      {{ $labs := sort (where site.RegularPages "File.BaseFileName" "like" "^multi-region-(learning|series-)") "File.BaseFileName" }}
-      {{ range $i, $lab := $labs }}
-        {{ if eq $lab.RelPermalink $current }}
-          {{ if gt $i 0 }}
-            {{ with index $labs (sub $i 1) }}<a class="prev-link" href="{{ .RelPermalink }}"><span class="nav-label">Previous</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
-          {{ end }}
-          {{ if lt (add $i 1) (len $labs) }}
-            {{ with index $labs (add $i 1) }}<a class="next-link" href="{{ .RelPermalink }}"><span class="nav-label">Next</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
+  {{ $discussion := partial "memo/comments-enabled.html" . }}
+  {{ if or $isPost $isStory $discussion }}
+  <footer class="article-end">
+    {{ if or $isPost $isStory }}
+      {{ $prev := .NextInSection }}
+      {{ $next := .PrevInSection }}
+      {{ if $isLab }}
+        {{/* Labs follow the order of the series, including part 7.1. */}}
+        {{ $prev = false }}
+        {{ $next = false }}
+        {{ $labs := sort (where site.RegularPages "File.BaseFileName" "like" "^multi-region-(learning|series-)") "File.BaseFileName" }}
+        {{ range $i, $lab := $labs }}
+          {{ if eq $lab.RelPermalink $.RelPermalink }}
+            {{ if gt $i 0 }}{{ $prev = index $labs (sub $i 1) }}{{ end }}
+            {{ if lt (add $i 1) (len $labs) }}{{ $next = index $labs (add $i 1) }}{{ end }}
           {{ end }}
         {{ end }}
       {{ end }}
-    {{ else }}
-      {{ with .NextInSection }}<a class="prev-link" href="{{ .RelPermalink }}"><span class="nav-label">Newer</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
-      {{ with .PrevInSection }}<a class="next-link" href="{{ .RelPermalink }}"><span class="nav-label">Older</span><span class="nav-title">{{ .Title }}</span></a>{{ end }}
+      <nav class="neighbors" aria-label="Post navigation">
+        {{ with $prev }}
+        <a class="prev-link" href="{{ .RelPermalink }}">
+          <span class="nav-label">{{ if $isLab }}Previous{{ else }}Newer{{ end }}</span>
+          <span class="nav-title">{{ partial "memo/title.html" .Title }}</span>
+        </a>
+        {{ end }}
+        {{ with $next }}
+        <a class="next-link" href="{{ .RelPermalink }}">
+          <span class="nav-label">{{ if $isLab }}Next{{ else }}Older{{ end }}</span>
+          <span class="nav-title">{{ partial "memo/title.html" .Title }}</span>
+        </a>
+        {{ end }}
+      </nav>
+      <a class="back-link" href="{{ $back }}">{{ $backLabel }}</a>
     {{ end }}
-    <a class="back-link" href="{{ $back }}">{{ $backLabel }}</a>
-  </nav>
+    {{ if $discussion }}{{ partial "memo/comments.html" . }}{{ end }}
+  </footer>
   {{ end }}
 </main>
 {{ end }}

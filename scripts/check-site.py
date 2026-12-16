@@ -17,6 +17,9 @@ class Page(HTMLParser):
         super().__init__()
         self.h1 = self.headers = self.pre = self.blocks = 0
         self.assets = []
+        self.nav_links = []
+        self.links = []
+        self.main_nav = self.prose = self.in_discussion = self.summary = self.collapsed = False
         self.comments = []
         self.backlink = None
         self.canonical = None
@@ -29,7 +32,20 @@ class Page(HTMLParser):
         self.headers += 'site-header' in classes
         self.pre += tag == 'pre'
         self.blocks += 'code-block' in classes
+        if tag == 'nav' and attrs.get('aria-label') == 'Main navigation':
+            self.main_nav = True
+        if tag == 'a' and 'href' in attrs:
+            self.links.append(urlparse(attrs['href']))
+        if self.main_nav and tag == 'a':
+            self.nav_links.append(urlparse(attrs['href']).path)
+        if 'prose' in classes:
+            self.prose = True
+        if tag == 'details' and attrs.get('id') == 'discussion':
+            self.in_discussion = 'open' not in attrs
+        if self.in_discussion and tag == 'summary':
+            self.summary = True
         if 'giscus' in classes:
+            self.collapsed = self.in_discussion and self.summary
             self.comments.append(attrs)
         if tag == 'meta' and attrs.get('name') == 'giscus:backlink':
             self.backlink = attrs.get('content')
@@ -39,6 +55,21 @@ class Page(HTMLParser):
             self.assets.append(attrs['href'])
         if tag == 'link' and attrs.get('rel') == 'canonical':
             self.canonical = attrs['href']
+
+    def handle_endtag(self, tag):
+        if tag == 'nav':
+            self.main_nav = False
+        if tag == 'details':
+            self.in_discussion = False
+
+    def check_layout(self, path):
+        assert self.nav_links.count('/posts/') == 1, f'Missing or duplicate writing link: {path}'
+        assert self.nav_links.count('/search/') == 1, f'Missing or duplicate search link: {path}'
+        assert '/archives/' not in self.nav_links, f'Duplicate writing index in navigation: {path}'
+        if self.prose:
+            assert any('/blog/prose.' in asset for asset in self.assets), f'Missing article styles: {path}'
+        if self.comments:
+            assert self.collapsed, f'Expected a closed discussion with a summary: {path}'
 
 
 assert (root / 'index.html').is_file(), 'Build artifact missing: index.html'
@@ -83,6 +114,7 @@ for path in root.rglob('*.html'):
     page = Page(path.read_text())
     if not page.headers:  # Hugo alias redirects have no site layout.
         continue
+    page.check_layout(path)
     assert page.h1 == 1, f'Expected one page title: {path}'
     assert page.canonical, f'Missing canonical URL: {path}'
     if path in comment_pages and path.relative_to(root).parts[0] == 'posts':
@@ -112,8 +144,42 @@ for path in root.rglob('*.html'):
         assert (root / unquote(url.path).lstrip('/')).is_file(), f'Missing asset: {asset}'
     checked += 1
 
-for route in ('labs', 'about', 'archives', 'search'):
+for route in ('posts', 'stories', 'labs', 'about', 'archives', 'search', 'tools'):
     assert (root / route / 'index.html').is_file(), f'Missing page: {route}'
+
+
+def check_indexes():
+    # Curated links are hand picked. Flag stale links and accidental links to drafts.
+    routes = ('', 'posts', 'about', 'labs', 'archives', 'tools')
+    pages = {route: Page((root / route / 'index.html').read_text()) for route in routes}
+    paths = {}
+    for route, page in pages.items():
+        paths[route] = [url.path for url in page.links if not url.scheme and url.path.startswith('/')]
+        for url in paths[route]:
+            target = root / unquote(url).lstrip('/')
+            if url.endswith('/'):
+                target /= 'index.html'
+            assert target.is_file(), f'Broken link on /{route}: {url}'
+
+    featured = {link.hostname for link in pages[''].links}
+    assert {'networksbyanalogy.com', 'midflight.dev', 'mooomooo.app'} <= featured
+    assert '/archives/' in paths[''] and '/archives/' in paths['posts']
+    assert '/cv.pdf' in paths['about'] and '/license.txt' in paths['about']
+    assert (root / 'cv.pdf').read_bytes().startswith(b'%PDF-')
+    assert '/saas-release-checklist.md' in {
+        url.path for url in Page((root / 'posts/saas-template/index.html').read_text()).links
+    }
+    assert (root / 'saas-release-checklist.md').is_file()
+    for route in ('', 'posts', 'archives'):
+        posts = [url for url in paths[route] if url.startswith('/posts/') and url != '/posts/']
+        if route == 'archives':
+            assert len(set(posts)) == published['posts'], 'Archive incomplete'
+        else:
+            assert 0 < len(posts) < published['posts'], f'Expected selected writing on /{route}'
+            assert len(posts) == len(set(posts)), f'Duplicate post on /{route}'
+
+
+check_indexes()
 assert 'class=lab-index' in (root / 'labs/index.html').read_text() or 'class="lab-index"' in (root / 'labs/index.html').read_text(), 'Labs layout missing'
 focus = Page((root / 'posts/focus/index.html').read_text())
 assert any('/blog/posts/focus.' in asset for asset in focus.assets), 'Focus stylesheet missing'

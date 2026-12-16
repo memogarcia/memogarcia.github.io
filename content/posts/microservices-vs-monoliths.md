@@ -21,3 +21,5 @@ In short:
 1. Start with a microservice to experiment, gain domain knowledge, and pivot if you need to.
 2. Move towards a monolith where you can focus on performance.
 3. Decouple into microservices what makes sense for your product/service.
+
+**December 2026.** I start my [SaaS projects](/posts/saas-template/) with a monolith now. I was conflating two kinds of freedom here. I want to throw away a bad idea cheaply. I rarely need to deploy one part of a new app on a separate schedule. When the same person owns both parts, a module I can throw away usually does the job.

@@ -1,5 +1,5 @@
 ---
-title: "Tony Stark was right, we need Ultron"
+title: "How much authority would I give an agent during an incident?"
 date: 2026-11-19T14:04:00+09:00
 draft: true
 ---

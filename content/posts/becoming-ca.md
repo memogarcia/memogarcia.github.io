@@ -4,6 +4,8 @@ date: 2018-02-05T19:03:30+01:00
 draft: false
 ---
 
+> **Archive · 2018.** These commands record a lab exercise from 2018. I haven’t revalidated the configuration for a current deployment.
+
 A Certificate Authority or CA is an entity that signs digital certificates.
 These digital certificates are used to validate the connection while using secure mechanisms.
 

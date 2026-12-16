@@ -1,16 +1,16 @@
 ---
-title: "Verified software for the agentic era"
+title: "How should an AI agent choose an invoice parser?"
 date: 2026-11-13T16:48:20+09:00
 draft: false
 ---
 
-Is this library my agent is using safe? Does it leak information? Is it compromised?
+Suppose I ask an agent to pick a library for Japanese invoices. I need it to read the total, keep the invoice on my machine and flag amounts it can't read.
 
-When AI makes writing code cheap, the number of libraries, MCP servers, skills and agent tools grows fast. Agents increasingly discover and run code written by other developers or other agents, and auditing every component from scratch does not scale.
+Three libraries say they support Japanese. One scores 48 out of 50. Which two invoices did it get wrong?
 
-When software becomes abundant, independent evidence of software quality becomes the scarce resource.
+This is a design for a service I'd like to query before installing a dependency. The libraries and results below are hypothetical.
 
-## How verification works
+## What the service would check
 
 The idea is an independent service that evaluates libraries, MCP servers, skills and agent tools, then publishes machine-readable, cryptographically signed evidence about their security and functionality.
 
@@ -53,9 +53,13 @@ The response carries the verified artifact identity, test results and evidence l
 
 ## Choosing between three libraries
 
-Say an AI coding agent needs to parse Japanese invoices. Instead of writing a new parser, it discovers three existing libraries.
+| Candidate | What the report shows | What I'd do |
+| --- | --- | --- |
+| A | Reads 48 of 50 totals. Returns the subtotal twice. | Pass. Both wrong answers look plausible. |
+| B | Reads all 50. Uploads the image to an external API. | Pass. The invoice has to stay local. |
+| C | Reads 46 totals offline. Leaves four blank and flags them. | Try those four invoices in the review screen. |
 
-It queries the verification API to compare their capabilities, test coverage, security findings, and compatibility, then picks an implementation that fits its requirements. The point is reducing the uncertainty and repeated verification work involved in trusting external code.
+I'd start with C. If it quietly wrote a zero into the total field when the reviewer skipped a page, I'd keep looking.
 
 ## An open protocol
 
@@ -66,30 +70,4 @@ Verification works better as an open protocol than as a centralized app store:
 - **Registry operators** index capabilities alongside verification evidence.
 - **Agents** query those registries and enforce their own security policies.
 
-Cryptographic signatures and transparency logs provide auditability without requiring a blockchain. If payments are involved, methods like Bitcoin, Ethereum, or stablecoins can sit outside the verification protocol itself.
-
-Most of the surrounding standards and tooling already exist:
-
-| Technology | Relevance |
-|---|---|
-| MCP Registry | Discovery and metadata for MCP servers |
-| ERC-8004 | Decentralized agent identity, reputation, and validation |
-| ERC-8257 | Proposed tool registry with metadata and attestations |
-| Sigstore | Cryptographic software signing and transparency |
-| in-toto | Software supply-chain attestations |
-| Snyk / Socket | Software dependency and security analysis |
-
-Building verification infrastructure that existing registries and marketplaces consume beats starting another package registry.
-
-## Verifier incentives and open risks
-
-Keeping the protocol open lets different verifiers compete on test coverage, historical accuracy, and reputation. Reusing deterministic tests lowers the cost of repeated runs, and connecting directly to coding agents and distribution channels puts verification evidence where tool choices happen.
-
-Even with that structure, the model has real failure modes:
-
-- **A signature does not prove accuracy.** Signing a report proves who issued it. It says nothing about whether the assessment was competent or honest, and malicious actors could run dishonest verifiers.
-- **Verification goes stale.** Software and its dependencies change, and yesterday's passing check stops holding as new vulnerabilities appear.
-- **Testing arbitrary code is expensive.** Isolating untrusted tools safely while exercising real behavior is technically hard and costly to run.
-- **Incumbents already scan dependencies.** Existing security vendors like Snyk or Socket could expand into autonomous-agent verification on top of infrastructure they already operate.
-- **Agents may regenerate instead of reuse.** When writing small utilities is cheap enough, agents might write fresh code rather than take on external dependencies.
-- **Weak adoption incentives.** Maintainers will not bother with third-party verification unless it visibly helps distribution or adoption.
+I want the report to link to the sample invoices, expected totals and actual output for this version. A signature can tell me who signed the score. I still need to read the two failures.

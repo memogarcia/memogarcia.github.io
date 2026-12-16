@@ -6,15 +6,11 @@ draft: false
 
 > Why does my build work on my machine but not on yours?
 
-If you've asked this more than once, the answer is almost always: your build system is lying to you. It's pulling in implicit state from the environment, from cached artifacts, from the order things happened to run last Tuesday. Make and most build tools are fine until they aren't, and you only find out they aren't during an incident.
-
-Bazel's pitch is simple. Builds should be deterministic. Same inputs, same outputs, every time, on every machine.
+A file on my laptop can be enough to make a build work. If I forget to tell the build system about it, the next engineer gets to find out which file.
 
 ## How it thinks
 
-Bazel models builds as a directed acyclic graph. Every target declares its inputs and outputs explicitly. If nothing changed, nothing rebuilds. If one file changed, only the targets that depend on it rebuild. This sounds obvious. Most build tools claim to do this. Bazel actually enforces it by sandboxing each action so it can't read files it didn't declare as inputs.
-
-That sandboxing is the key insight. It is a correctness guarantee.
+Bazel models a build as a directed acyclic graph. A target declares its inputs and outputs. Change an input and Bazel can work out which actions need another run. Sandboxing helps catch files an action reads without declaring them.
 
 ## BUILD files
 
@@ -31,7 +27,7 @@ cc_binary(
 )
 ```
 
-No glob patterns that silently pick up new files. No implicit dependencies. If it's not in the `BUILD` file, it doesn't exist to Bazel.
+If the server starts importing a third library, I want that change to show up in `deps`.
 
 This is annoying at first. You have to declare everything. But it means anyone can read a `BUILD` file and know exactly what a target depends on without running anything.
 
@@ -47,9 +43,9 @@ This is where Bazel starts paying for itself on larger codebases.
 
 **Remote caching.** Bazel hashes every action (inputs + command + environment). If someone on your team already built that exact action, Bazel downloads the result instead of rebuilding. CI builds a target, your laptop reuses the artifact. First builds are slow. Subsequent builds across the team are fast.
 
-**Remote execution.** Send build actions to a cluster of workers instead of running them locally. Your laptop sends the action graph to a build farm. The farm executes actions in parallel, returns results. A 30-minute local build drops to 3 minutes.
+**Remote execution.** Send build actions to a cluster of workers instead of running them locally. Your laptop sends the action graph to a build farm. The farm executes actions in parallel, returns results. For example, taking a build from 30 minutes to 3 would save 27 minutes per run. Those numbers are illustrative. To measure the gain on a real project, time the same target with cold and warm caches separately.
 
-Both rely on the hermeticity guarantee. If builds weren't deterministic, you couldn't trust a cached result or a remotely-executed action.
+Both depend on declaring the inputs correctly. If builds weren't deterministic, you couldn't trust a cached result or a remotely-executed action.
 
 ## Where it's painful
 

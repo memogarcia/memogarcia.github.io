@@ -4,7 +4,7 @@ date: 2026-03-12T19:50:00+09:00
 draft: false
 ---
 
-A 3-person team can run an incident in a Slack thread. A 300-person organization cannot.
+Imagine a team of three debugging a service in one Slack thread. Now give the same alert to someone in a company of 300. Who owns the service?
 
 At small scale, the person who gets paged probably wrote the code. They know what changed, who to ask, and how to roll back. In a larger organization, the on-call engineer often does not know which team owns the failing service. You spend more time finding the right owner than reading logs, and the same experienced engineers get pulled into outages they had nothing to do with.
 
@@ -12,7 +12,7 @@ Once an org grows past a handful of teams, keeping systems reliable depends on c
 
 ## Incident coordination
 
-Around 50 engineers, informal incident response stops holding up. Giving people explicit roles prevents everyone from stepping on each other:
+When several teams join a call, I like to agree on three jobs early.
 
 - **Incident Commander (IC):** Owns coordination and keeps the response moving. Does not touch terminals or debug.
 - **Technical Lead:** Knows the affected system and leads the investigation.
@@ -56,16 +56,16 @@ In a small team, everyone feels when things have gotten flaky and agrees to slow
 
 Set the SLO before choosing the architecture. "99.9% of login requests complete in under 300ms over a 30-day window" gives engineers concrete constraints to design around. "The system should be reliable" leaves every team guessing.
 
-Target availability dictates how much complexity you have to run:
+For a time-based availability target, here's how much downtime fits into 30 days. A request-based latency target like the login example above has a different budget. Count slow requests for that one.
 
-| SLO | Monthly downtime budget | What it demands |
-|---|---|---|
-| 99% | ~7 hours | Monitoring and manual response |
-| 99.9% | ~43 minutes | Automated alerts and fast rollbacks |
-| 99.99% | ~4 minutes | Multi-region setup and automated failover |
-| 99.999% | ~26 seconds | Active-active across regions with no single points of failure |
+| Availability target | Downtime in 30 days |
+|---|---:|
+| 99% | 7 h 12 min |
+| 99.9% | 43 min 12 s |
+| 99.99% | About 4 min 19 s |
+| 99.999% | About 26 s |
 
-A 99.9% SLO leaves a 0.1% error budget to spend on releases and experiments. When that budget hits zero, feature releases pause and engineering shifts to reliability work.
+One possible policy is to pause feature releases when the team exhausts its budget and work on reliability until it recovers.
 
 That policy only holds if leadership and product agree to it before an outage burns the budget. Trying to negotiate a release freeze mid-crisis fails.
 
@@ -76,4 +76,6 @@ Four common ways teams break SLOs in practice:
 - Defining targets nobody measures.
 - Leaving an exhausted error budget unenforced.
 
-Monitoring and paging tools are easy to buy. At scale, recovery speed comes down to clear ownership and giving on-call engineers authority to act without waiting for permission.
+## Try the handoff
+
+Open the [Cloudflare drill in Midflight](https://midflight.dev/?incident=cloudflare-bot-file). Web requests are failing across regions. Before you try a fix, tell a teammate which service you suspect, what evidence you'd show its owner and who you want on the call. Then swap roles and see if they can pick up the investigation.

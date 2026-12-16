@@ -1,5 +1,5 @@
 ---
-title: "Building Autonoma"
+title: "Building Autonoma, an iPhone town run by AI"
 date: 2026-11-13T13:00:00+09:00
 draft: false
 ---

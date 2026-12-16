@@ -10,4 +10,4 @@ We missed a dog vaccine deadline once. Almost missed a residence tax payment. Du
 
 I built an iOS app called Nomi. You take a photo of the document and it gives you a summary in English, a list of what to do, and the dates. It runs locally on your phone, no account, no cloud. You can plug in your own API key if you want better results but the default is offline.
 
-It's in TestFlight. I wish I had it two years ago.
+The first thing I'd check is the date on the paper. A letter can have both an issue date and a deadline. If the app shows one date, which one did it pick?

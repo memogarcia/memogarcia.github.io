@@ -4,11 +4,9 @@ date: 2026-09-26T00:50:00+09:00
 draft: true
 ---
 
-> In order to make it faster, we need to understand why it is slow.
+I got the GPU time per frame down from 16.5 ms to 14.4 ms. My iPhone got hotter.
 
-Autonoma is a small game I'm building. You create an avatar, and it lives in a shared town on its own. It gathers wood and talks to its neighbors while you are away. The town is a tiny diorama drawn with RealityKit: houses, trees, a river, a few residents walking around.
-
-After a while on my iPhone 16 the phone was warm, and iOS reported its thermal state as *serious*.
+These measurements are from the September 2026 RealityKit prototype of [Autonoma](/posts/autonoma/), before we rewrote it in Metal. On my iPhone 16, iOS reported a thermal state of *serious*.
 
 A diorama. Nothing in it moves faster than a person walking.
 
@@ -23,7 +21,7 @@ xcrun xctrace record --template 'Game Performance Overview' \
 
 The GPU was the bottleneck. 36 frames per second, 16.5 ms of GPU time per frame. Once the phone got hot, 22.6 ms per frame.
 
-One number ended up mattering more than frame time: how busy the GPU is. GPU time per frame times frames per second. 16.5 ms at 36 fps means the GPU worked 596 ms of every second. That is what heats the phone.
+One number ended up mattering more than frame time: how busy the GPU is. GPU time per frame times frames per second. 16.5 ms at 36 fps works out to about 594 ms of GPU work every second. That is what heats the phone.
 
 ## Real-time shadows
 
@@ -129,6 +127,6 @@ Those were recorded with the profiler attached, and the profiler costs a busy ma
 
 Two notes if you measure on a device. Record more than once: the first capture after installing a new build sometimes reported zero GPU time. And compare GPU busy, not frame time.
 
-## What's left
+## Where I left it
 
-A chunk with a village in it takes up to 60 ms to build on the main thread. That's a dropped frame when you pan into it. Next I'll move that geometry work off the main thread.
+A chunk with a village in it still took up to 60 ms to build on the main thread. Pan into it and you'd see a dropped frame. We replaced the renderer in October.

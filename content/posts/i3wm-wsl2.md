@@ -4,6 +4,8 @@ date: 2020-09-23T14:53:23+01:00
 draft: false
 ---
 
+> **Archive · 2020.** These notes describe i3 on Windows 10 with Ubuntu 20.04. I haven’t retested this setup on newer releases.
+
 ## WSL configuration
 
 1. Install i3

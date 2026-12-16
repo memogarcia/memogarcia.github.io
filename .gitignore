@@ -11,6 +11,8 @@ preview/
 
 # Build output of src/tools (npm run build); CI builds it before Hugo
 static/tools/cut/
+static/blog/style.css
+static/blog/theme.js
 
 /AGENTS.md
 /TONE_OF_VOICE.md

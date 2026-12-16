@@ -1,17 +1,15 @@
 ---
-title: "Domain Knowledge Transfer"
+title: "Where the room analogy stops working"
 date: 2024-02-17T05:55:23+09:00
 draft: false
 ---
 
-> Look outside your building.
+A room can have two doors. Which one did you put the number on?
 
-Domain knowledge transfer means taking a solution from one field and applying it to another. 
+That's how I explain a server with two network interfaces. Think of the server as a room, each interface as a door and the IP address as a number you can put on the door.
 
-Software engineering can be insular. We think our problems are unique. They rarely are. Other disciplines have already solved variations of our exact issues.
+Now move your laptop from home to a coffee shop. Same laptop, same Wi-Fi interface, usually a different address. The room moved to a different building.
 
-Read about biology, economics, or urban planning. A city's traffic grid solves the same routing problems as a service mesh. An immune system handles threat detection better than most security platforms.
+The picture starts to get silly when one interface has several addresses. That's a good place to stop drawing doors and look at the actual interface.
 
-A practical example is Nassim Taleb's concept of antifragility. He observed biological systems that get stronger when stressed. We can apply this directly to microservices. Instead of building a system that merely survives failures, we can build one that requires random failures to maintain its health. Chaos engineering is applied biology.
-
-If you only read software engineering books, you will only write standard software.
+I use the building in [the first chapter of my networking book](/posts/understanding-computer-networks-by-analogy/).

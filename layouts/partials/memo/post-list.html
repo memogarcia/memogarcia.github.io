@@ -1,0 +1,18 @@
+{{/* Keep full dates in each link, including dates hidden until focus. */}}
+<ol class="post-list">
+  {{ $lastMonth := "" }}
+  {{ $lastDate := "" }}
+  {{ range . }}
+  {{ $month := .Date.Format "Jan" }}
+  {{ $date := .Date.Format "2006-01-02" }}
+  <li{{ if ne $month $lastMonth }} class="month-start"{{ end }}>
+    <a href="{{ .RelPermalink }}">
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}"><span{{ if eq $month $lastMonth }} class="same"{{ end }}>{{ $month }} </span><span{{ if eq $date $lastDate }} class="same"{{ end }}>{{ .Date.Format "2" }}</span></time>
+      <i class="hour" aria-hidden="true"></i>
+      <span class="post-title">{{ partial "memo/title.html" .Title }}</span>
+    </a>
+  </li>
+  {{ $lastMonth = $month }}
+  {{ $lastDate = $date }}
+  {{ end }}
+</ol>

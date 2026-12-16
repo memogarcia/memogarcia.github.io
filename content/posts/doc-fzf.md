@@ -4,11 +4,9 @@ date: 2019-06-14T15:03:30+01:00
 draft: false
 ---
 
-Fuzzy Search documentation from the CLI.
+I built `doc-fzf` to learn how to use `fzf`. Type the name of a module, narrow down the matches and open the documentation from the terminal.
 
-See it in action here [https://terminalizer.com/view/2c3935cf1418](https://terminalizer.com/view/2c3935cf1418)
-
-**Disclaimer** This tool was built to learn `FZF` capabilities. Feel free to use it or extend it.
+> **Archive · 2019.** The [PyPI release](https://pypi.org/project/doc-fzf/) is from 2019. I haven’t retested the original package on a current Python installation.
 
 ## Usage
 
@@ -17,13 +15,7 @@ doc-fzf ansible
 doc-fzf ansible -q yum
 ```
 
-## Installation
-
-```bash
-pip3 install doc-fzf
-```
-
-Verify your installation:
+The original command accepted the following arguments.
 
 ```bash
 doc-fzf -h
@@ -42,13 +34,13 @@ optional arguments:
 
 ## Extending Doc-FZF
 
-`doc-fzf` is a modular application. It can load modules at runtime that scrap websites in any way you like.
+`doc-fzf` is a modular application. I designed each module to collect links for one documentation source.
 
-Any module should always contain:
+In this example the module has three parts.
 
-* class name must always be `Screapper(FZFDoc)`
+* A class called `Scrapper(FZFDoc)`
 * `self.documentation_url` attribute
-* `def get_documentation(self):` function that must always return a tuple ("url", "description")
+* `def get_documentation(self):` which yields one `(url, description)` pair per entry
 
 ```python
 from doc_fzf.pyfzf import FZFDoc
@@ -61,24 +53,14 @@ class Scrapper(FZFDoc):
         FZFDoc.__init__(self, self.documentation_url)
 
     def get_documentation(self):
-        """ Return a tuple of (url, description)
-        """
+        """Yield one (url, description) tuple per link."""
+        # Supply a reader for your own documentation source.
         docs = get_online_documentation()
         for doc in docs:
             yield (doc.url, doc.description)
 ```
 
-Here is the [ansible documentation example](https://gitlab.com/memogarcia/doc-fzf/blob/master/doc_fzf/modules/ansible.py)
-
-## Road Map
-
-* [x] Module definition
-* [x] FZFDoc base class
-* [x] File system cache layer
-* [ ] Load dynamic modules
-
 ## References
 
-* [Doc-FZF: Modular CLI Documentation Fuzzy Finder](https://https://memogarcia.mx/posts/doc-fzf)
 * [fzf, A command-line fuzzy finder](https://github.com/junegunn/fzf)
 * [iterfzf, Pythonic interface to fzf, a CLI fuzzy finder](https://github.com/dahlia/iterfzf)

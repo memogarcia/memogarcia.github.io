@@ -1,24 +1,32 @@
 ---
-title: "Disk utilization is not the only thing to look for"
+title: "How much does a coding agent write to my SSD?"
 date: 2026-12-15T20:51:12+09:00
 draft: false
 ---
 
-I run coding agents all day, and they fill my Mac's storage faster than normal development ever did.
+In the five days shown below, my Mac wrote 2 TB to its SSD. Disk attributed 81 GB to coding agents and the tools they started. Codex accounted for 38 GB, Claude Code for 25 GB and Antigravity for 9.5 GB.
+
+The number I'd pay most attention to is at the bottom of the screenshot. **1.5 TB** of writes couldn't be tied to an app. That includes processes that quit before I opened Disk. So 4% is the share I could attribute to agents in that window. Their actual share could be higher.
+
+![Disk app Writes tab showing SSD wear, swap writes, live write activity, and per-app write totals across Docker, Codex, Claude Code, and Antigravity.](/img/disk-writes.png)
+
+Swap alone accounted for 397 GB. I can't tell from this screen how much of that came from running several agents at once.
+
+## How much space is left?
 
 My development work no longer lives in one folder. Projects, temp directories, swap, agent logs, virtual machines, Docker, package caches, and Xcode all eat space from different areas of the file system.
 
 ![Disk app Space overview showing development disk usage broken down across Projects, Temp and swap, Agents, Docker, Caches, and Xcode.](/img/disk-space-overview.png)
 
-I move a big chunk of that straight to the Trash. However temp folders, `/tmp`, the Claude app's untrimmed VM disk (`vm_bundles`), Docker build cache, Xcode derived data, Playwright browsers, Cargo crates, and Homebrew pile up fast, especially on smaller SSDs. I clear them often, which made me wonder if I'm also burning through my SSD's write lifespan faster than I should.
+Temp folders, `/tmp`, the Claude app's untrimmed VM disk (`vm_bundles`), Docker build cache, Xcode derived data, Playwright browsers, Cargo crates, and Homebrew pile up fast, especially on smaller SSDs. I clear them often, which made me wonder if I'm also burning through my SSD's write lifespan faster than I should.
 
 ![Disk app Safe to clear view listing reversible items including the user temp folder, /tmp, Claude app vm_bundles, Docker build cache, Xcode derived data, Playwright browsers, Cargo, and Homebrew.](/img/disk-safe-to-clear.png)
 
-## What I watch besides free space
+Emptying the Trash gives me space back. It tells me very little about how many times an app rewrote the same file.
 
-I notice a full disk when a build fails, my Mac slows down, or macOS sends a notification. I don't notice terabytes of SSD writes until the drive wears down, and on Apple Silicon I can't swap the drive without replacing the logic board.
+## Numbers from other people's Macs
 
-It also exposes a side effect of vibe-coded apps like Codex, Claude, and Antigravity: they ship fast and bring nasty storage bugs with them. Coding agents rewrite small files thousands of times, and Finder and `du` miss all of it because the files stay small:
+A 400 KB file can account for gigabytes of writes if an app keeps replacing it. These figures come from issue reports. I didn't measure them on my Mac.
 
 - Antigravity rewrote a 25 MB background task log every second and generated 287 GB of writes in 3.5 hours ([antigravity-cli #1641](https://github.com/google-antigravity/antigravity-cli/issues/1641)).
 - Codex wrote 24.9 GB in seven days to two JSON cache files totaling under 400 KB ([codex #32496](https://github.com/openai/codex/issues/32496)).
@@ -26,18 +34,18 @@ It also exposes a side effect of vibe-coded apps like Codex, Claude, and Antigra
 
 ![Disk app Issues tab showing newly found SSD write and disk bloat bugs across Antigravity, Codex, and Claude Code, with source links and Keep or Dismiss actions.](/img/disk-agent-issues.png)
 
-Alongside free space, I track four other things:
+## What I measure on my Mac
+
+These are the four readings I use alongside free space.
 
 1. **Per-app write volume (including child processes).** When an agent spawns builds, test suites, or subagents, I count those writes toward the agent. I check Activity Monitor's Disk tab and watch for agent apps that keep writing while idle.
 2. **NVMe SMART wear.** I check percentage of rated life used, total bytes written, spare blocks, and daily write pace (`smartctl -a disk0` with `smartmontools`).
-3. **Swap writes.** Running parallel agent sessions, Docker, and a browser full of tabs pushes macOS into constant swap. Swap takes temporary space and burns write endurance every hour (`sysctl vm.swapusage` and `vm_stat`).
+3. **Swap.** I look at swap use and page-outs alongside the write totals (`sysctl vm.swapusage` and `vm_stat`).
 4. **VM disks and scratch folders that never shrink.** Docker's `Docker.raw`, the Claude app's `vm_bundles`, unavailable Xcode simulators, and agent scratch folders in `/tmp` hold their space until I clear them.
-
-![Disk app Writes tab showing SSD wear, swap writes, live write activity, and per-app write totals across Docker, Codex, Claude Code, and Antigravity.](/img/disk-writes.png)
 
 ## Disk
 
-Generic disk visualizers show a tree of folders without knowing what an agent, a Docker VM, or a rebuildable cache is. I built a local Mac app called Disk (in my `magnetic` repo, Swift, zero package dependencies) so I can watch all of this in one place.
+Generic disk visualizers show a tree of folders without knowing what an agent, a Docker VM, or a rebuildable cache is. I built Disk in Swift to watch all of this in one place. It’s a local tool I run from my own repo.
 
 I split it into three pages:
 

@@ -14,7 +14,15 @@ function read(rel) {
 {
   const sharedCss = read('static/tools/shared.css');
   const blogCss = read('assets/blog/style.css');
-  assert.match(blogCss, /^body\s*\{[^}]*max-width:\s*820px;/m);
+  assert.match(blogCss, /^body\s*\{[^}]*max-width:\s*calc\(38rem \+ var\(--rail\) \+ 2 \* var\(--pad\)\);/m);
+  const directory = read('static/tools/index.html');
+  assert.match(directory, /href="\/blog\/style.css"/);
+  assert.match(directory, /src="\/blog\/theme.js"/);
+  assert.match(directory, /href="\/search\/"/);
+  assert.doesNotMatch(directory, /href="\/archives\/"/);
+  for (const tool of ['pomodoro', 'breathing', 'meditation', 'fasting', 'zenkaku-hankaku', 'typewriter', 'cut']) {
+    assert.ok(directory.includes(`href="/tools/${tool}/"`), tool);
+  }
   assert.match(sharedCss, /^body\s*\{[^}]*max-width:\s*880px;/m, 'tools body should be capped at 880px');
   assert.match(sharedCss, /\.site-header\s*\{[^}]*min-height:\s*112px;/, 'tools site-header minimum height should be 112px');
   assert.match(sharedCss, /@media\s*\(max-width:\s*600px\)/, 'tools shared.css mobile breakpoint should match 600px');
@@ -30,8 +38,9 @@ function read(rel) {
 
   const fastingHtml = read('static/tools/fasting/index.html');
   assert.doesNotMatch(fastingHtml, /shared\.css/, 'fasting has its own stylesheet');
-  // Every hour from 0 to 72 is in the page for readers without the glass.
-  assert.equal((fastingHtml.match(/class="hour-item"/g) || []).length, 73);
+  const timer = read('static/tools/fasting/fasting.js');
+  assert.doesNotMatch(fastingHtml + timer, /insulin|autophagy|ketosis|glycogen|metabolic/i);
+  assert.match(fastingHtml, /Reading the glass/);
 }
 
 // 2. Unit helper checks from tool modules
@@ -61,8 +70,9 @@ function read(rel) {
   assert.equal(fasting.waterLevel(8 * 3_600_000, 16 * 3_600_000), 0.5);
   assert.equal(fasting.waterLevel(20 * 3_600_000, 16 * 3_600_000), 0);
   assert.ok(fasting.hourToY(0, 16) < fasting.hourToY(16, 16), 'hour 0 is the top of the glass');
-  assert.equal(fasting.phaseAt(12).id, 'ketosis');
-  assert.equal(fasting.phaseAt(11).id, 'glycogen');
+  assert.equal(fasting.quarterAt(11, 16), 2);
+  assert.equal(fasting.quarterAt(12, 16), 3);
+  assert.equal(fasting.quarterAt(24, 16), 4);
   // A three day glass labels every 12 hours on a tick every 3.
   assert.deepEqual(fasting.markPlan(72), { tick: 3, label: 12 });
 
@@ -440,6 +450,8 @@ function mountTool({ htmlPath, jsPath, storageMap = new Map(), nowMs = 1_760_000
   app.el('custom-apply').click();
   assert.equal(app.el('custom-row').hidden, true, 'Set should close the custom goal row');
   assert.equal(app.el('goal-btn').textContent, 'Goal 19h 30m');
+  assert.equal(app.el('card-hour').textContent, '19h 30m');
+  assert.equal(app.el('card-when').textContent, 'at the goal');
 
   app.el('earlier-1h').click();
   assert.equal(app.el('start-now').hidden, false);
@@ -457,6 +469,7 @@ function mountTool({ htmlPath, jsPath, storageMap = new Map(), nowMs = 1_760_000
   assert.equal(reloaded.document.body.dataset.state, 'running');
   assert.equal(reloaded.el('goal-btn').textContent, 'Goal 19h 30m');
   assert.equal(reloaded.el('card-hour').textContent, 'Hour 2');
+  assert.equal(reloaded.el('card-text').textContent, '17h 30m before the goal.');
   assert.equal(reloaded.el('time').textContent, '01:01:00');
   reloaded.el('time').click();
   assert.equal(reloaded.el('time').textContent, '18:29:00', 'remaining of a 19h 30m goal');

@@ -30,7 +30,11 @@ async function search() {
   } catch {
     loading = undefined;
     if (query !== input.value.trim().toLocaleLowerCase()) return;
-    status.textContent = 'Search could not load. Try again or browse the archive.';
+    const archive = document.createElement('a');
+    archive.href = '/archives/';
+    archive.textContent = 'Browse the archive';
+    status.textContent = 'Search could not load. ';
+    status.append(archive);
   }
 }
 input.addEventListener('input', search);

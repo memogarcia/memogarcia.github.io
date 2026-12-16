@@ -10,8 +10,6 @@ Each cycle is called "Turning"
 
 **NOTE** This is an [unfalsifiable theory](https://en.wikipedia.org/wiki/Falsifiability), so take it with a grain of salt.
 
-![generations](/img/generations.svg)
-
 ## High
 
 The first turning is a high, which occurs after a crisis. During the high, institutions are strong and individualism is weak. Society is confident about where it wants to go collectively, though those outside the majoritarian center often feel stifled by conformity

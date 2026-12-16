@@ -1,10 +1,10 @@
 ---
-title: "Labs"
+title: "Multi-region Kubernetes labs"
 draft: false
-description: "Multi-region Kubernetes labs covering GitOps with Argo CD, Istio, AWS IAM, CI/CD, chaos testing, and load testing."
+description: "Run two local Kubernetes clusters as separate regions. Deploy a service to both, break a rollout and find out which version answered each request."
 ---
 
-- [Multi-Region Cloud Training Overview](/posts/multi-region-learning/)
+- [Start here · What you’ll build](/posts/multi-region-learning/)
 - [Part 1: Baseline Repo and Environments](/posts/multi-region-series-part-1-baseline/)
 - [Part 2: GitOps with Argo CD](/posts/multi-region-series-part-2-argocd/)
 - [Part 3: Istio Multi-Region Mesh](/posts/multi-region-series-part-3-istio/)

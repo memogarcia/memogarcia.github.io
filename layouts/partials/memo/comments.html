@@ -8,8 +8,9 @@
 {{ $lightTheme := slice $fonts $light $base | resources.Concat "blog/giscus-light-theme.css" | minify | fingerprint }}
 {{ $darkTheme := slice $fonts $dark $base | resources.Concat "blog/giscus-dark-theme.css" | minify | fingerprint }}
 {{ $deviceTheme := slice $fonts $light $deviceDark $base | resources.Concat "blog/giscus-device-theme.css" | minify | fingerprint }}
-<section class="post-comments" aria-label="Comments and reactions">
-  <div class="giscus"
+<details class="post-comments" id="discussion">
+  <summary id="giscus-comments">Discussion</summary>
+  <div class="giscus" inert
        data-repo="{{ .repo }}"
        data-repo-id="{{ .repo_id }}"
        data-category="{{ .category }}"
@@ -24,8 +25,8 @@
        data-theme-dark="{{ $darkTheme.RelPermalink }}"
        data-theme-device="{{ $deviceTheme.RelPermalink }}"
        data-loading="lazy"></div>
-  <noscript><p><a href="https://github.com/{{ .repo }}/discussions">Read or join the discussion on GitHub.</a></p></noscript>
-</section>
+  <p class="discussion-fallback"><a href="https://github.com/{{ .repo }}/discussions">Read or join the discussion on GitHub</a></p>
+</details>
 {{ $comments := resources.Get "blog/comments.js" | fingerprint }}
 <script src="{{ $comments.RelPermalink }}" defer></script>
 {{ end }}

@@ -1,5 +1,5 @@
 ---
-title: "I built the app of my dreams"
+title: "Better Me, the app I built for doctor’s visits"
 date: 2026-09-24T16:30:00+09:00
 draft: false
 aliases:
@@ -23,3 +23,5 @@ I also wanted my health data to stay on my phone. The records are encrypted on m
 {{< figure class="app-screen" src="/img/better-me-sharing-controls.png" link="/img/better-me-sharing-controls.png" alt="Better Me Show or hide screen with switches for readings, symptoms, medicines, test results, papers, health summary, and questions." width="360" caption="Choosing what appears in the report." >}}
 
 I didn't build Better Me to interpret my results or label them good or bad. I just wanted my records in order for the next appointment.
+
+**December 2026.** I've since retired Better Me. I kept working on the part I needed at the clinic, a single page to show my doctor. That became Brief. I [tested three models on the same lab sheets](/posts/apple-intelligence-vs-gemma/) to see how often they picked the right column.

@@ -4,15 +4,9 @@ date: 2026-09-18T12:38:00+09:00
 draft: false
 ---
 
-> Make people's lives easier, not your interface more impressive.
+[Open the command palette](/demos/ui-with-ai/). Press the down arrow twice, then Escape. Try to work out what should happen to keyboard focus from the picture alone.
 
-Code is the worst place to start UI/UX work.
-
-When you ask a model for a component in one prompt, it has to invent the user's goal, information architecture, visual hierarchy, and failure states at the same time. You get four hundred lines of polished markup where the user still has no idea where to click.
-
-UI/UX takes repeated refinement. Each pass constrains the next one. The more I understand the problem and the people using the product, the more intention I can put into the interface.
-
-The order that works for me is: Outcome, Image, ASCII, Contracts, Component, Verification.
+That's why I split my design work with an AI agent into several passes. I start with what I want to do, get an image, redraw it in ASCII and write down how the controls should behave. Only then do I ask for a component.
 
 ## 1. Outcome
 
@@ -63,7 +57,7 @@ When evaluating a generated concept, I check three things from [Refactoring UI](
 
 > **The stopping rule:** Keep simplifying until the next removal would make the task harder to understand, complete, or trust. Never hide units, dates, sharing recipients, or destructive consequences just to make a layout look calm.
 
-An image gives you contrast and visual density. It cannot define behavior: how the dialog handles wrapped text, narrow viewports, or the Escape key.
+Take the keyboard hints at the bottom of the palette. I could save a line by dropping them. Someone who already uses the arrow keys and Escape might never notice. Someone opening the palette for the first time would have to guess.
 
 ## 3. ASCII
 

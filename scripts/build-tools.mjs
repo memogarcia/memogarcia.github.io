@@ -2,12 +2,21 @@
 // modules in MODULES (such as the live wowo client), served by Hugo as-is.
 // Run: node scripts/build-tools.mjs [--watch]
 import { build, context } from 'esbuild';
-import { mkdirSync, readFileSync, watch, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, watch, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WATCH = process.argv.includes('--watch');
+
+// The Tools directory is also served directly from static/ without a site build.
+const shell = ['style.css', 'theme.js'];
+const blog = path.join(ROOT, 'assets/blog');
+const out = path.join(ROOT, 'static/blog');
+mkdirSync(out, { recursive: true });
+const copyShell = file => copyFileSync(path.join(blog, file), path.join(out, file));
+shell.forEach(copyShell);
+if (WATCH) watch(blog, (_, file) => { if (shell.includes(file)) copyShell(file); });
 
 // Each tool: TS entry, CSS entry, and an HTML shell assembled from partials.
 const TOOLS = [

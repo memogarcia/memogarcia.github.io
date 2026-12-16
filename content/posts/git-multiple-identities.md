@@ -1,16 +1,16 @@
 ---
-title: "Setup multiple git identities and pgp keys"
+title: "Separate Git identities and GPG keys for work and personal projects"
 date: 2022-03-04T02:03:30+01:00
 draft: false
 ---
 
-Be very carrefull in your setup : **any misconfiguration make all the git config to fail silently !**
+I keep personal repositories in `~/src/personal/` and work repositories in `~/src/work/`. I want Git to pick the right author when I change folders.
 
-## Setup multiple git ssh identities for git
+## SSH keys for each host
 
 * Generate your SSH keys as per your git provider documentation.
-* Add each public SSH keys to your git providers acounts.
-* In your `~/.ssh/config`, set each ssh key for each repository as in this exemple:
+* Add each public key to its provider's account.
+* In your `~/.ssh/config`, set the key for each host.
 
 ``` bash
 Host github.com
@@ -25,13 +25,13 @@ Host gitlab.com
   IdentitiesOnly=yes
 ```
 
-## Setup dynamic git user email & name depending on folder
+## Git identity by folder
 
-**Require git 2.13+ for conditional include support.**
+Conditional includes require Git 2.13 or later.
 
 The idea here is to use a different git user name and email depending on the folder you are in.
 
-* In your `~/.gitconfig`, **remove** the `[user]` block and add the following (adapt this exemple to your needs) :
+* In your `~/.gitconfig`, **remove** the `[user]` block and add the following (adapt these paths to your folders) :
 
 ``` bash
 [includeIf "gitdir:~/src/personal/"]
@@ -39,7 +39,7 @@ The idea here is to use a different git user name and email depending on the fol
 [includeIf "gitdir:~/src/work/"]
   path = .gitconfig-work
 ```
-* In your `~/.gitconfig-personal`, add your personnal user informations:
+* In your `~/.gitconfig-personal`, add your personal identity:
 
 ``` bash
 [user]
@@ -47,7 +47,7 @@ The idea here is to use a different git user name and email depending on the fol
   name = personal_username
 ```
 
-* In your `~/.gitconfig-work`, add your professional user informations:
+* In your `~/.gitconfig-work`, add your work identity:
 
 ``` bash
 [user]
@@ -75,24 +75,20 @@ You should have GPG installed and configured like the [GPG suite](https://gpgtoo
 * Make sure to register the right GPG binary in your `~/.gitconfig`:
 
 ```bash
-[program]
-  pgp = /path/to/your/gpg2/bin
+[gpg]
+  program = /path/to/gpg
 ```
 
 ## Test your setup
 
-* Now each repository will use the custom user info setup depending on the top-level folder.
-* Check your settings are taken into account, for instance in `~/src/git/personal/` :
+Run the checks inside two existing repositories. Replace `demo` and `service` with their actual folder names.
 
-``` bash
-cd ~/src/git/personal/
-git config --get user.email
-git config --get user.name
-git config --get user.signingkey
+```sh
+git -C "$HOME/src/personal/demo" config --show-origin --get user.email
+git -C "$HOME/src/work/service" config --show-origin --get user.email
 ```
-* Do the same for each folder you have setup.
-* You can also display and check the global git config: `git config --list --global`
-  * Or just the local config for the repository folder you are in: `git config --list`
+
+The first line should point to `.gitconfig-personal` and the second to `.gitconfig-work`. Repeat with `user.name` and, if you sign commits, `user.signingkey`.
 
 ## Exporting Public GPG key
 

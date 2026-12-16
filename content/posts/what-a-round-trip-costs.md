@@ -4,11 +4,11 @@ date: 2026-09-26T00:47:00+09:00
 draft: true
 ---
 
-> Should a small game server use SQLite or Postgres?
+Moving one character in my game took 17 database queries.
 
-I started with SQLite. This week I moved to Postgres and measured what it cost.
+This is about the Bun server behind the September 2026 prototype of [Autonoma](/posts/autonoma/). We retired that version in October. These numbers came from running 300 bots in the server process on my Mac, with Postgres 18 in Docker Desktop.
 
-The server is the world behind Autonoma, a small town where avatars gather wood, craft lamps, and talk to each other. It runs on Bun. Until this week it kept the town in SQLite through `bun:sqlite`, in WAL mode with `synchronous = NORMAL`. Every change ran inside one `BEGIN IMMEDIATE` transaction. The whole server was synchronous. Not a single `await` touched the database.
+At first the server kept the town in SQLite through `bun:sqlite`, in WAL mode with `synchronous = NORMAL`. Every change ran inside one `BEGIN IMMEDIATE` transaction. The whole server was synchronous. Not a single `await` touched the database.
 
 Every other web app I run uses Postgres. The platform backs it up to S3 every few minutes and rehearses restores. A SQLite file would need its own volume, its own backups, and its own restore story. So the town moved to Postgres.
 
@@ -80,6 +80,6 @@ In SQLite a query is a function call into the same process. In Postgres it is a 
 
 ## Is it a problem?
 
-Not yet. The lock handled between 150 and 280 operations per second on this laptop, and it took 300 busy bots to fill it. The town has a handful of players.
+The lock handled between 150 and 280 operations per second on this laptop. It took 300 busy bots to fill it. The town had a handful of players.
 
-If it becomes a problem, I know where to start. Send fewer statements per write, for example both counter updates in one `UPDATE` and all of a commit's events in one `INSERT`. Put the database next to the server, where a round trip should take tens of microseconds instead of most of a millisecond.
+If I'd kept this version, I'd have tried sending both counter updates in one `UPDATE` and all the events from a commit in one `INSERT`. Then I'd have measured it again with the server and database on the same side of Docker's port forwarding.

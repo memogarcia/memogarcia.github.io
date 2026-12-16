@@ -100,7 +100,7 @@ main { flex: 1 0 auto; }
 }
 .orb { left: -7px; top: -7px; z-index: -2; visibility: hidden; will-change: transform; }
 
-/* A line of text mid-change. It switches smoothing while it is invisible. */
+/* Follow the direction of the sky transition. */
 .ln { -webkit-font-smoothing: auto; }
 .ln.lit-line { -webkit-font-smoothing: antialiased; }
 
@@ -109,6 +109,7 @@ a { color: inherit; text-decoration: none; }
 a:focus-visible,
 pre:focus-visible,
 button:focus-visible,
+summary:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--sun);
   outline-offset: 4px;
@@ -148,9 +149,9 @@ input:focus-visible {
   white-space: nowrap;
 }
 
-nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; font-size: 0.84rem; }
-nav a { opacity: var(--quiet); transition: opacity 0.15s; }
-nav a:hover, nav a[aria-current="page"] { opacity: 1; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; font-size: 0.84rem; }
+.site-header nav a { opacity: var(--quiet); transition: opacity 0.15s; }
+.site-header nav a:is(:hover, :focus-visible, [aria-current="page"]) { opacity: 1; }
 
 .theme-control {
   position: relative;
@@ -175,57 +176,68 @@ nav a:hover, nav a[aria-current="page"] { opacity: 1; }
 }
 .theme-control:hover span { transform: scale(1.18); }
 
-/* Home. The greeting hangs under the sun, like a sign by the door. Text flows past it. */
-.home, .section-page, .archive-main { margin-top: 4.4rem; }
+/* The greeting shares the theme control's axis, outside the desktop reading column. */
+.home, .section-page, .archive-main, .article-main { margin-top: 4.4rem; }
 
 .greet {
   float: right;
-  margin: 0.15rem calc(0.3rem - var(--rail)) 0 1.2rem;
+  margin: 0.15rem calc(0.4rem - var(--rail)) 0 1.2rem;
   writing-mode: vertical-rl;
   font-family: var(--serif-jp);
   font-weight: 500;
-  font-size: 1.6rem;
+  font-size: 1.38rem;
   line-height: 1;
   letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
 }
 
-.projects {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1.6rem;
-  margin: 0 0 0 var(--gutter);
+/* Give the introduction and titles the same left edge as the archive titles. */
+.intro, .home h2, .picks, .home .browse { margin-left: var(--gutter); }
+.intro h1 {
+  margin: 0 0 0.55em;
+  font-size: 2.24rem;
+  font-weight: 390;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
 }
-
-.projects a,
-.prose a,
-.article-end .nav-title,
-.back-link {
-  text-decoration: underline 1.5px var(--sun);
-  text-underline-offset: 0.24em;
+.intro p { margin: 0 0 0.85rem; text-wrap: pretty; }
+.home h2 {
+  margin-block: 2.15rem 0.55rem;
+  font-weight: 570;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
 }
-
-.home .writing { margin-top: 2.8rem; }
+.intro h2 { margin-left: 0; }
+.intro ul, .picks { list-style: none; padding: 0; margin-block: 0; }
+.intro li, .picks a { display: block; padding: 0.32rem 0; line-height: 1.45; text-wrap: pretty; }
+.intro li a { margin-right: 0.36em; font-weight: 560; white-space: nowrap; }
+.intro p a, .browse { font-size: 0.87rem; }
+.intro a, .browse a, .picks a {
+  text-decoration: underline 1px color-mix(in oklab, var(--ink) 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+:is(.intro, .browse, .picks) a:is(:hover, :focus-visible) { text-decoration-color: var(--sun); }
+.browse { margin-block: 0.8rem 0; }
 .writing { scroll-margin-top: 1.5rem; }
-
-/* A ledger: the month is written once, the days line up, each post carries its hour as light. */
 .year {
-  margin: 2.4rem 0 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 400;
-  opacity: var(--quiet);
+  margin: 2.4rem 0 0.64rem;
+  font-size: 0.87rem;
+  font-weight: 500;
+  opacity: 0.82;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .year:first-child { margin-top: 0; }
 
 .post-list { list-style: none; margin: 0; padding: 0; }
-
+.post-list li + .month-start { margin-top: 0.65rem; }
 .post-list a {
   display: grid;
-  grid-template-columns: 3rem 2rem 1fr;
+  grid-template-columns: 3rem 2rem minmax(0, 1fr);
   align-items: baseline;
-  padding: 0.3rem 0;
+  padding: 0.46rem 0;
+  line-height: 1.35;
 }
-
 .post-list time {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -235,64 +247,59 @@ nav a:hover, nav a[aria-current="page"] { opacity: 1; }
   white-space: nowrap;
   transition: opacity 0.15s;
 }
-.post-list .same { opacity: 0; transition: opacity 0.15s; }
-.post-list a:hover .same,
-.post-list a:hover time { opacity: 1; }
 
-.post-title {
-  text-decoration: underline 1.5px transparent;
-  text-underline-offset: 0.24em;
-  transition: text-decoration-color 0.15s;
+.post-title, .nav-title, .lab-index a, .search-results a {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-.post-list a:hover .post-title { text-decoration-color: var(--sun); }
+.post-list .same, .hour { opacity: 0; transition: opacity 0.15s; }
+.post-list a:is(:hover, :focus-visible, :active) :is(.same, time, .hour) { opacity: 1; }
+.post-list a:is(:hover, :focus-visible, :active) .post-title,
+.lab-index a:is(:hover, :focus-visible),
+.search-results a:is(:hover, :focus-visible),
+.article-end :is(a, summary):is(:hover, :focus-visible) {
+  text-decoration: underline 1px var(--sun);
+  text-underline-offset: 0.22em;
+}
 
-/* Where the sun stood when the post went out: a sun by day, a moon by night. */
+/* Align the time mark with the first line, even on a wrapped title. */
 .hour {
   justify-self: center;
   align-self: start;
   width: 7px;
   height: 7px;
-  margin-top: calc(0.81rem - 3.5px);
+  margin-top: calc(0.675rem - 3.5px);
   border-radius: 50%;
 }
 .hour.sun, .hour.dusk { background: var(--mark); }
-.hour.moon { box-shadow: inset 2.4px -1.3px 0 0 currentColor; rotate: -18deg; opacity: 0.75; }
+.hour.moon { box-shadow: inset 2.4px -1.3px 0 0 currentColor; rotate: -18deg; }
 
-/* Section, archive and plain pages share the post's two edges. */
-.section-heading,
-.article-heading {
-  display: grid;
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
-  align-items: first baseline;
-  margin: 0 0 2.6rem;
-}
-.article-main { margin-top: 4.4rem; }
-
-.section-heading > *,
-.article-heading > * { grid-column: 2; }
-
-.section-heading h1,
-.article-heading h1 {
+/* The date sits in the margin without setting the distance from title to text. */
+.section-heading, .article-heading { margin: 0 0 1.7rem var(--gutter); }
+.article-heading { position: relative; }
+.section-heading h1, .article-heading h1 {
   margin: 0;
-  font-weight: 300;
-  font-size: clamp(2.1rem, 7vw, 3rem);
-  line-height: 1.08;
-  letter-spacing: -0.022em;
+  font-weight: 370;
+  font-size: 2.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.026em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
-.section-subtitle,
-.labs-intro {
+.section-subtitle, .labs-intro {
   margin: 1rem 0 0;
   font-style: italic;
   opacity: var(--quiet);
+  text-wrap: pretty;
 }
-.labs-intro { margin: 0 0 2.4rem var(--gutter); }
-.section-page > .prose { margin-bottom: 2.4rem; }
+.prose, .labs-intro, .lab-index, .search, .article-end { margin-left: var(--gutter); }
+.labs-intro, .section-page > .prose { margin-bottom: 2.4rem; }
 
-/* The post's date, then a dial of that day with the hour marked on it. */
-.article-heading .when {
-  grid-column: 1;
+.when {
+  position: absolute;
+  top: 1.35rem;
+  left: calc(-1 * var(--gutter));
   margin: 0;
   font-size: 0.8rem;
   line-height: 1.5;
@@ -300,179 +307,15 @@ nav a:hover, nav a[aria-current="page"] { opacity: 1; }
   font-variant-numeric: lining-nums tabular-nums;
 }
 .when > span { display: block; }
-.dial { display: block; width: 2.3rem; margin: 0.75rem 0 0.3rem -1px; }
+.dial { display: block; width: 2rem; margin: 0.65rem 0 0.2rem -1px; }
 .dial svg { display: block; width: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1; }
 .dial .day, .dial .horizon { opacity: 0.75; }
 .dial .dark { opacity: 0.5; stroke-dasharray: 1 3; stroke-linecap: round; }
 .dial .body { stroke: none; fill: var(--mark, currentColor); }
 
-/* Prose */
-.prose,
-.lab-index,
-.search,
-.post-comments,
-.article-end {
-  margin-left: var(--gutter);
-}
-
-.prose {
-  overflow-wrap: break-word;
-  font-variant-numeric: oldstyle-nums;
-  hanging-punctuation: first allow-end last;
-}
-
-.prose p { margin: 0 0 1.15em; text-wrap: pretty; }
-.prose > :last-child { margin-bottom: 0; }
-
-.prose h2 {
-  margin: 2.5em 0 0.7em;
-  font-size: 1.32rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.012em;
-}
-.prose h3 { margin: 2.1em 0 0.6em; font-size: 1.08rem; font-weight: 600; line-height: 1.3; }
-.prose h4 { margin: 1.8em 0 0.5em; font-size: 1rem; font-weight: 600; font-style: italic; }
-
-.prose strong { font-weight: 600; }
-.prose ul, .prose ol { margin: 0 0 1.15em; padding: 0; }
-.prose li { margin: 0.3em 0; }
-.prose li::marker { color: var(--muted); font-variant-numeric: lining-nums; }
-.prose a { overflow-wrap: anywhere; }
-
-.prose blockquote {
-  margin: 0 0 1.9em;
-  padding-left: 1.1rem;
-  border-left: 1.5px solid var(--sun);
-  font-size: 1.16rem;
-  font-style: italic;
-}
-.prose blockquote p:last-child { margin-bottom: 0; }
-
-.prose code {
-  font-family: var(--mono);
-  font-size: 0.8em;
-  font-feature-settings: "liga" 0;
-  font-variant-numeric: normal;
-}
-.prose :not(pre) > code {
-  padding: 0.1em 0.34em;
-  border-radius: 4px;
-  background: var(--code-surface);
-}
-
-.code-block {
-  margin: 1.8rem 0;
-  border-radius: 6px;
-  background: var(--code-surface);
-  overflow: hidden;
-}
-.code-block figcaption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 2rem;
-  margin: 0;
-  padding: 0.15rem 0.5rem 0 1rem;
-  font: 0.62rem/1 var(--mono);
-  letter-spacing: 0.04em;
-  text-align: left;
-  opacity: var(--quiet);
-}
-.copy-code {
-  min-height: 1.5rem;
-  padding: 0.15rem 0.5rem;
-  border: 0;
-  border-radius: 3px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.copy-code:hover { background: var(--line); }
-.copy-code:focus-visible { outline-offset: -2px; }
-
-.prose pre {
-  max-width: 100%;
-  margin: 0;
-  overflow: auto;
-  padding: 0.5rem 1rem 1rem;
-  font: 0.7rem/1.68 var(--mono);
-  tab-size: 2;
-  overscroll-behavior-inline: contain;
-  font-feature-settings: "liga" 0;
-}
-.prose pre:focus-visible { outline-offset: -3px; }
-.prose pre code { font-size: inherit; }
-
-/* Syntax stays close to the ink, so code changes with the sky like any other line. */
-.chroma .s, .chroma .s1, .chroma .s2, .chroma .sb, .chroma .sc, .chroma .sd, .chroma .se, .chroma .sh, .chroma .si, .chroma .sr, .chroma .ss, .chroma .sx,
-.code-block .st, .code-block .ch,
-.chroma .m, .chroma .mi, .chroma .mf, .chroma .mh, .chroma .mo, .chroma .il,
-.code-block .dv, .code-block .fl, .code-block .cn { color: color-mix(in oklab, var(--ink) 45%, var(--sun)); }
-.chroma .k, .chroma .kc, .chroma .kd, .chroma .kn, .chroma .kp, .chroma .kr, .chroma .kt, .chroma .nt,
-.code-block .kw { font-weight: 600; }
-.chroma .c, .chroma .c1, .chroma .cm, .chroma .cp, .chroma .cs,
-.code-block .co { font-style: italic; opacity: var(--quiet); }
-
-.prose img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 2rem auto;
-  border-radius: 6px;
-}
-.prose img.in-text { display: inline; margin: 0; height: 1em; }
-.prose figure:not(.code-block) { margin: 2rem 0; }
-.prose figcaption {
-  margin-top: 0.6rem;
-  font-size: 0.74rem;
-  line-height: 1.55;
-  text-align: center;
-  opacity: var(--quiet);
-}
-
-.prose table {
-  width: 100%;
-  margin: 1.9rem 0;
-  border-collapse: collapse;
-  font-size: 0.8rem;
-  line-height: 1.55;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.prose thead th { font-weight: 600; border-bottom: 1px solid var(--line-strong); }
-.prose th, .prose td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; }
-.prose th:first-child, .prose td:first-child { padding-left: 0; }
-.prose iframe { max-width: 100%; }
-
-.prose hr {
-  width: 2.3rem;
-  height: 1.5px;
-  margin: 2.6rem 0;
-  border: 0;
-  background: var(--sun);
-}
-
-/* Short stories read a little larger. */
-.article-main--story .prose { font-size: 1.05rem; line-height: 1.75; }
-
-/* Labs: the parts are a real sequence, so their numbers sit on the time axis. */
-.lab-index { margin-left: 0; }
-.lab-index ul, .lab-index ol { list-style: none; margin: 0; padding: 0; counter-reset: lab; }
-.lab-index li { counter-increment: lab; }
-.lab-index a {
-  display: grid;
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
-  align-items: baseline;
-  padding: 0.3rem 0;
-}
-.lab-index a::before {
-  content: counter(lab);
-  font-size: 0.8rem;
-  opacity: var(--quiet);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.lab-index a:hover { text-decoration: underline 1.5px var(--sun); text-underline-offset: 0.24em; }
+/* Labs already have part numbers, including the intermediate Part 7.1. */
+.lab-index ul { list-style: none; margin: 0; padding: 0; }
+.lab-index a { display: block; padding: 0.46rem 0; line-height: 1.35; }
 
 /* Search */
 .search label { font-size: 0.8rem; opacity: var(--quiet); }
@@ -490,62 +333,82 @@ nav a:hover, nav a[aria-current="page"] { opacity: 1; }
 }
 .search-input:focus-visible { outline: 0; border-bottom-color: var(--sun); }
 #search-status { min-height: 1.5em; margin: 0 0 0.8rem; font-size: 0.8rem; opacity: var(--quiet); }
+#search-status a, .search noscript a { text-decoration: underline; text-underline-offset: 0.2em; }
 #search-results { list-style: none; margin: 0; padding: 0; }
 #search-results a { display: block; padding: 0.3rem 0; }
-#search-results a:hover { text-decoration: underline 1.5px var(--sun); text-underline-offset: 0.24em; }
 
-/* End of a post */
+/* Keep the next read and the way back visible even when discussion is closed. */
 .article-end {
+  display: flow-root;
+  margin-top: 2.6rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.3rem;
+  font-size: 0.84rem;
+}
+.neighbors {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 2rem;
-  margin-top: 4rem;
+  gap: 1.6rem 2rem;
+  margin-bottom: 1.6rem;
   font-size: 0.9rem;
 }
-.article-end .next-link { grid-column: 2; text-align: right; }
-.article-end .back-link { grid-column: 1 / -1; justify-self: start; }
-.nav-label { display: block; font-size: 0.8rem; opacity: var(--quiet); }
+.neighbors .next-link { grid-column: 2; text-align: right; }
+.nav-label { display: block; margin-bottom: 0.22rem; font-size: 0.8rem; opacity: 0.7; }
+.nav-title { display: block; line-height: 1.4; text-wrap: pretty; }
+.back-link { float: left; }
+.post-comments summary {
+  width: fit-content;
+  margin-left: auto;
+  list-style: none;
+  cursor: pointer;
+  opacity: 0.78;
+}
+.post-comments summary::-webkit-details-marker { display: none; }
+.post-comments[open] summary { opacity: 1; text-decoration: underline; text-underline-offset: 0.22em; }
+.post-comments .giscus { clear: both; margin-top: 1.6rem; }
+/* Keep the lazy frame in view while the GitHub link is the only usable control. */
+.post-comments .giscus[inert] { min-height: 0; height: 1px; overflow: hidden; opacity: 0; }
+.discussion-fallback { margin: 0; }
+.discussion-fallback a { text-decoration: underline; text-underline-offset: 0.22em; }
 
-.post-comments { margin-top: 3.4rem; }
-.post-comments noscript { font-size: 0.8rem; opacity: var(--quiet); }
-
-/* Footer */
 .site-footer {
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 1.25rem;
-  margin: 0 0 0 var(--gutter);
-  padding: 6rem 0 2.8rem;
-  font-size: 0.8rem;
+  margin-left: var(--gutter);
+  padding: 3rem 0 2.8rem;
+  font-size: 0.78rem;
 }
 .site-footer a { opacity: var(--quiet); transition: opacity 0.15s; }
-.site-footer a:hover { opacity: 1; }
+.site-footer a:is(:hover, :focus-visible) { opacity: 1; }
 
-/* Mobile: no rail. The greeting hangs at the right and the first rows wrap beside it. */
 @media (max-width: 640px) {
-  :root { --rail: 0rem; font-size: 17.5px; }
+  :root { --rail: 0rem; --gutter: 0rem; font-size: 17.5px; }
   .site-header { padding-top: 1.2rem; }
-  nav { order: 3; flex-basis: 100%; }
+  .site-header nav { order: 3; flex-basis: 100%; column-gap: clamp(10px, 4.25vw, 21px); }
+  .site-header nav a, .back-link, .post-comments summary { padding-block: 0.5rem; margin-block: -0.5rem; }
+  .wordmark { font-size: 1.04rem; }
   .theme-control { margin: 0 -0.58rem 0 -0.3rem; }
-
   .home, .section-page, .archive-main, .article-main { margin-top: 2.8rem; }
-  .greet { font-size: 1.4rem; margin: 0.15rem -0.18rem 0 1rem; }
-  .post-list a { grid-template-columns: 3rem 1.7rem 1fr; }
-
-  .projects, .prose, .search, .post-comments, .article-end, .site-footer, .labs-intro { margin-left: 0; }
-  .section-heading, .article-heading { display: block; margin-bottom: 2rem; }
-  .article-heading .when { margin-bottom: 0.7rem; }
+  .intro h1 { font-size: 1.97rem; }
+  .intro li a { display: block; }
+  .greet { font-size: 1.08rem; margin: 0 -0.03rem 0 0.8rem; }
+  .post-list a { grid-template-columns: 2.85rem 1.05rem minmax(0, 1fr); line-height: 1.32; padding: 0.55rem 0; }
+  .post-list time { font-size: 0.78rem; }
+  .hour { width: 5px; height: 5px; margin-top: 0.52rem; }
+  .article-heading h1, .section-heading h1 { font-size: 1.97rem; line-height: 1.14; }
+  .when { position: static; margin-bottom: 0.7rem; }
   .when > span { display: inline; }
   .when > span + span::before { content: ", "; }
-  .dial { display: inline-block; width: 1.25em; margin: 0 0.35em 0 0; vertical-align: -0.28em; }
-
-  .prose ul, .prose ol { padding-left: 1.25em; }
-  .prose table { display: block; max-width: 100%; overflow-x: auto; }
-  .lab-index a { grid-template-columns: 2.2rem minmax(0, 1fr); }
-
-  .article-end { grid-template-columns: 1fr; margin-top: 3rem; }
-  .article-end .next-link { grid-column: 1; text-align: left; }
-  .site-footer { padding-top: 4rem; }
+  .dial { display: inline-block; width: 1.22em; margin: 0 0.3em 0 0; vertical-align: -0.28em; }
+  .neighbors { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; margin-bottom: 1.15rem; }
+  .neighbors .next-link { grid-column: 1; text-align: left; }
+  .nav-title { text-wrap: balance; }
+  .site-footer { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 1.45rem; }
+  .site-footer a { width: fit-content; padding-block: 0.45rem; }
+}
+@media (max-width: 355px) {
+  .site-header nav { column-gap: 10px; font-size: 0.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

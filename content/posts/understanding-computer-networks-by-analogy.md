@@ -6,6 +6,8 @@ draft: false
 
 > Think of a network as a building full of rooms, doors, and room numbers. A packet starts to make sense when you can picture where it is trying to go.
 
+Read the [current edition and try the exercises](https://networksbyanalogy.com/).
+
 License: CC BY-NC-ND 4.0
 
 ---

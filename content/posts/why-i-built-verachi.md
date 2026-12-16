@@ -1,5 +1,5 @@
 ---
-title: "Why I built verachi.io"
+title: "Why I built Verachi"
 date: 2026-06-27T11:19:23+09:00
 draft: false
 ---
@@ -10,4 +10,4 @@ We had one binary to release. My manager thought all features were going out. Hi
 
 It was a shitty situation. Smart people were everywhere, and the decision had no canonical place to live.
 
-That's why I built verachi.io.
+That's why I built [Verachi](https://verachi.io/).

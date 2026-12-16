@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{{- $title := site.Title -}}
+{{- $title := printf "%s · Software engineer, founder and author in Japan" site.Title -}}
 {{- if not .IsHome -}}
   {{- if gt (len .Title) 55 -}}
     {{- $title = .Title -}}
@@ -13,9 +13,11 @@
 {{- if eq .Layout "search" -}}
   {{- $description = "Search all essays, notes, short stories, and lab guides on memo.mx." -}}
 {{- else if eq .Layout "archives" -}}
-  {{- $description = "Complete chronological archive of posts and short stories on memo.mx." -}}
+  {{- $description = "All of Memo Garcia’s posts, including short notes and Kubernetes labs, by year." -}}
 {{- else if eq .Kind "404" -}}
   {{- $description = "Page not found on memo.mx. Browse recent posts, short stories, labs, or search the site." -}}
+{{- else if eq .RelPermalink "/about/" -}}
+  {{- $description = "Guillermo Ramirez Garcia (Memo) leads a DevOps team at Woven by Toyota, founded Magnetic and wrote Understanding Computer Networks by Analogy." -}}
 {{- else if .IsPage -}}
   {{- $sum := .Summary | replaceRE `(?is)<figure[^>]*class="[^"]*code-block[^"]*"[^>]*>.*?</figure>` " " | replaceRE `(?is)<figcaption[^>]*>.*?</figcaption>` " " | replaceRE `(?is)<pre[^>]*>.*?</pre>` " " | replaceRE `(?is)<(iframe|script|style)[^>]*>.*?</(iframe|script|style)>` " " | plainify | htmlUnescape | replaceRE `\s+` " " | replaceRE `^\s+|\s+$` "" -}}
   {{- if not $sum -}}
@@ -26,6 +28,8 @@
   {{- else -}}
     {{- $description = printf "%s, by %s on %s." .Title site.Params.author site.Title -}}
   {{- end -}}
+{{- else if and .IsSection (eq .Section "posts") -}}
+  {{- $description = "Selected writing by Memo Garcia on reviewing AI agents’ work, running software in production and learning to debug distributed systems." -}}
 {{- else if eq .Kind "section" -}}
   {{- $sec := .Content | plainify | htmlUnescape | replaceRE `\s+` " " | replaceRE `^\s+|\s+$` "" -}}
   {{- if $sec -}}
@@ -46,15 +50,20 @@
 {{ end }}
 <link rel="icon" href="{{ "favicon.ico" | relURL }}">
 <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="{{ "fonts/source-serif-4/roman.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap">
+{{ if .IsHome }}
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&display=swap">
+{{ end }}
 {{ with .OutputFormats.Get "RSS" }}<link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ site.Title }}">{{ end }}
 {{ $theme := resources.Get "blog/theme.js" | fingerprint }}
 <script src="{{ $theme.RelPermalink }}"></script>
 {{ $style := resources.Get "blog/style.css" | fingerprint }}
 <link rel="stylesheet" href="{{ $style.RelPermalink }}">
+{{ if not .IsHome }}
+  {{ $prose := resources.Get "blog/prose.css" | fingerprint }}
+  <link rel="stylesheet" href="{{ $prose.RelPermalink }}">
+{{ end }}
 {{ if eq .Section "posts" }}
 {{ with .File }}
   {{ with resources.Get (printf "blog/posts/%s.css" .BaseFileName) }}
@@ -95,7 +104,7 @@
 {{- else if fileExists (printf "content/%s" $ogTrimmed) -}}
   {{- $ogDiskPath = printf "content/%s" $ogTrimmed -}}
 {{- end -}}
-{{- $ogTitle := site.Title -}}
+{{- $ogTitle := $title -}}
 {{- if not .IsHome }}{{ $ogTitle = .Title }}{{ end -}}
 {{- $ogType := "website" -}}
 {{- if and .IsPage (or (eq .Section "posts") (eq .Section "stories")) }}{{ $ogType = "article" }}{{ end }}
@@ -126,7 +135,7 @@
 {{- $authorName := site.Params.author | default site.Title -}}
 {{- $personID := printf "%s#person" site.BaseURL -}}
 {{- $websiteID := printf "%s#website" site.BaseURL -}}
-{{- $person := dict "@type" "Person" "@id" $personID "name" $authorName "url" ("about/" | absURL) -}}
+{{- $person := dict "@type" "Person" "@id" $personID "name" $authorName "alternateName" site.Params.schema.alternateName "jobTitle" "DevOps Team Lead" "url" ("about/" | absURL) -}}
 {{- with site.Params.schema.sameAs -}}
   {{- $person = merge $person (dict "sameAs" .) -}}
 {{- end -}}

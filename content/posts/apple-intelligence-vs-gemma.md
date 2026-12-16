@@ -4,51 +4,59 @@ date: 2026-12-06T14:39:00+09:00
 draft: false
 ---
 
-The glucose row below has two legible numbers. The specimen was collected on November 17, when the result was `108 mg/dL`. The lab reissued the report on December 4 and printed `89` in a comparison column for December 1. Apple's on-device model read the specimen date as `2026-11-17`. Then it pulled all six results on the page from the December 1 column, wrote `89` next to glucose, and turned the `70-109` reference range into `109-109`.
+Apple's on-device model got the specimen date right and every result on the page wrong.
+
+On this fictional lab report, glucose was `108 mg/dL` on November 17. The lab reissued the report on December 4 with a comparison column for December 1. The model returned `2026-11-17`, copied all six values from December 1 and put `89` next to glucose.
 
 ![Crop of a fictional report. The specimen date is November 17. The glucose row shows 89 under December 1 and 108 under November 17.](/img/brief-glucose-columns.png)
 
-In Brief, my iPhone app for bringing medical records to a doctor's visit, a blank field is a mild annoyance. A wrong number copied from last month's column is silent data corruption.
+I ran this test for Brief, my iPhone app for bringing medical records to a doctor's visit. If Brief leaves the glucose field blank, I know I need to check the paper. If it says `89`, I can look straight at the paper, find `89` and still miss the mistake.
 
-This is the first post in a series on running language models on hardware people already carry. I evaluated Apple's system model (`AFM 3 Core Advanced`) against Google's Gemma 4 E2B and E4B across three setups: end-to-end whole-page vision extraction, Brief's production row-review pipeline in an iOS 27 simulator, and two short offline text tasks. Gemma 4 E4B read the most rows when handed the full image. Inside Brief, deterministic table rules still own every number.
+For the first post in this series on local inference, I wanted to know how much of Brief's import code I could replace with a model. I tested Apple's `AFM 3 Core Advanced` and Google's Gemma 4 E2B and E4B on the same 18 pages.
 
-## Architecture: isolating the model from the numbers
+E4B read 79 of 110 rows exactly on a Mac. Brief's parser got 56 in the iOS simulator. I'd still keep the parser. E4B copied five values from the wrong visit. The parser left more work for the person reviewing the draft, but I found no wrong-visit substitutions in the rows I could match.
 
-When a user photographs a lab report in Brief, the extraction pipeline separates deterministic layout parsing from probabilistic classification:
+## How Brief picks a column
+
+Brief decides which cells to read before it calls a language model.
 
 ```text
 Photo
   -> Apple Vision OCR (text + bounding boxes)
-  -> Deterministic table parser (column headers, date match, cell geometry)
+  -> Table parser (column headers, date match, cell geometry)
   -> Known test catalog
-       |-- recognized test  --> review draft (untouched by LLM)
-       '-- unrecognized row --> candidate buffer --> on-device LLM (keep / set aside)
-                                                       '-- reversible via "Put back"
+       |-- Known test   --> draft
+       '-- Unknown line --> on-device model
+                              |-- Keep      --> draft
+                              '-- Set aside --> recover with "Put back"
 ```
 
-[Apple Vision text recognition](https://developer.apple.com/documentation/vision/recognizing-text-in-images) extracts raw text and coordinates. Brief's table parser locates the current column using headings such as `Current` or `検査結果`, printed column keys, or a column header matching the specimen date. It reads the test name, value, unit, and reference range directly from cell geometry.
+[Apple Vision](https://developer.apple.com/documentation/vision/recognizing-text-in-images) returns text and its coordinates on the page. Brief looks for headings such as `Current` or `検査結果`, printed column keys, or a date that matches the specimen date. It uses the positions of the cells to group each test with its value, unit and reference range.
 
-The language model never sees pixels and never edits extracted numbers. It only receives candidate rows whose test names missed the catalog. After OCR, a customer ID or fax line can look identical to a lab measurement. The model returns a boolean decision to keep each line or set it aside. If inference fails or times out, every row stays in the draft. If the model drops a real test, the user can restore it with a **Put back** button.
+A fax number and an unfamiliar blood test can both look like a label followed by a number. For lines the test catalog misses, the model gets the text and returns one boolean per line. It can't edit a value or fill a blank. If inference fails or times out, Brief keeps every line.
 
-On iOS 27, Brief defaults to [Apple's system model](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel) when available. Settings also offers optional downloads from [Google's Gemma 4 family](https://gemma.ai/models/gemma-4/model-card/), running text-only quantized weights (`UD-Q2_K_XL`) on `llama.cpp`: 2.19 GB for E2B or 3.22 GB for E4B.
+On iOS 27, Brief defaults to [Apple's system model](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel) when available. The optional [Gemma 4](https://gemma.ai/models/gemma-4/model-card/) downloads use text-only `UD-Q2_K_XL` weights with `llama.cpp`. E2B takes 2.19 GB and E4B takes 3.22 GB.
 
-## Evaluation setup and scoring rules
+## Can a model read the whole page?
 
-To test whether a vision-capable model could replace the table parser outright, I built a benchmark of 18 fictional pages (nine English, nine Japanese):
+For the first experiment I bypassed Brief entirely. Each model got the same 18 fictional pages, nine in English and nine in Japanese.
 
-- **12 paired lab sheets:** four base reports, each rendered clean, with simulated phone blur and shadow, and with one current result masked under a black bar.
-- **2 dense lab sheets:** 22 rows in English and 16 rows in Japanese, pulled from Brief's existing regression fixtures.
-- **4 negative controls:** two invoices and two history-only pages that must produce zero rows.
+- **Four reports** each appeared three times. One copy was clean, one had simulated phone blur and shadow, and one had a black bar over a result.
+- **Two dense reports** came from Brief's regression tests. The English one has 22 rows and the Japanese one has 16.
+- **Four controls** should return no rows. Two are invoices and two list only past results.
 
-That totals 110 expected rows across 14 lab reports, including four masked rows whose current value must remain an empty string.
+That gave me 110 expected rows across 14 reports. On the four covered rows, the model had to return the test with an empty value.
 
-The whole-page comparison ran locally on a 48 GiB Apple M4 Pro on macOS 27.2.1. Apple's `FoundationModels` framework ran `AFM 3 Core Advanced` (8,192-token context, vision enabled) with `DynamicGenerationSchema`. Gemma 4 E2B and E4B ran in LM Studio (`0.4.30+2`, Metal `llama.cpp`) using `Q4_K_M` weights (3.43 GB and 5.34 GB) paired with their `BF16` vision encoders (~0.99 GB each) and structured JSON schemas. Every request started a fresh session with greedy decoding (temperature `0`) and a 2,048-token output cap.
+I ran the comparison on an M4 Pro with 48 GiB of memory and macOS 27.2.1. Each transcription started a fresh session with greedy decoding and a 2,048-token output limit.
 
-Scoring was strict. A row earned credit only on an exact match across all four strings (name, value, unit, and reference range), including decimal places and symbols. A perfect page also required the right document kind and specimen date, with zero missing or extra rows. Truncated or invalid JSON scored zero rows. For latency, I warmed each loaded model on a separate image, stopped other jobs, and took the median of three consecutive runs on the opening glucose sheet.
+- **Apple** ran through Foundation Models with vision enabled, an 8,192-token context and a `DynamicGenerationSchema`.
+- **Gemma** ran in LM Studio (`0.4.30+2`, Metal `llama.cpp`) with a JSON schema. The `Q4_K_M` weights took 3.43 GB for E2B and 5.34 GB for E4B, plus about 0.99 GB each for the `BF16` vision encoders.
 
-## Whole-page vision extraction
+I scored a row as correct only if the name, value, unit and reference range matched, down to the decimal places and symbols. A perfect page also needed the right document kind and specimen date, with no missing or extra rows. Invalid JSON scored zero. For latency I warmed each model on a separate image, stopped other jobs and timed three consecutive reads of the opening sheet.
 
-| Metric (18 pages on M4 Pro) | Apple (`AFM 3`) | Gemma E2B (`Q4_K_M`) | Gemma E4B (`Q4_K_M`) |
+<p class="table-caption">18 pages on an M4 Pro</p>
+
+| Metric | Apple | E2B | E4B |
 | --- | ---: | ---: | ---: |
 | Exact rows (out of 110) | 28 | 71 | 79 |
 | Perfect lab reports (out of 14) | 0 | 1 | 9 |
@@ -56,81 +64,99 @@ Scoring was strict. A row earned credit only on an exact match across all four s
 | Masked values filled in (out of 4) | 2 | 4 | 1 |
 | Opening sheet latency, warm median (s) | 4.6 | 21.3 | 16.6 |
 
-Apple was three to four times faster than Gemma, and unusable for end-to-end extraction. It produced zero perfect lab reports and pulled 20 values from the wrong visit column. Gemma E2B returned 71 exact rows, still copied the other visit 24 times, and left the specimen date blank on the opening sheet. Gemma E4B read 9 of 14 lab reports cleanly, including the opening glucose sheet.
+<p class="table-note">Apple uses AFM 3. Both Gemma 4 models use Q4_K_M.</p>
 
-Three specific failure modes stood out in the raw logs.
+E2B got 43 more rows right than Apple and copied the wrong visit four more times. I counted a wrong visit when I could match the test name and the returned value matched the other visit's number. That misses any swaps where OCR also mangled the name.
 
-### 1. Silent substitution on masked cells
+### What goes under the black bar?
 
 On the Japanese sheet below, `前回` marks the previous visit, where CRP is `0.12`. Today's cell sits under a black bar.
 
 ![Fictional Japanese lab sheet. The CRP row shows 0.12 in the previous-visit column. A black rectangle covers today's result.](/img/brief-covered-crp.png)
 
-Apple and E2B both copied `0.12` into today's result. Across the four masked sheets, E2B filled in every single covered cell with a number from another column. E4B kept the CRP row and left the current value blank.
+Apple and E2B both copied `0.12` into today's result. E4B kept the CRP row and left today's value blank.
 
-### 2. Hidden reasoning starving the token budget
+E2B filled in all four covered cells. Twice it used the previous visit's value. On the English CRP sheet it used `2.06` from the row below. On the Japanese potassium sheet it put the entire reference range, `3.5-5.1`, in the value field.
 
-One of E4B's largest misses came from token accounting rather than OCR accuracy. On the 22-row dense English sheet, E2B got 21 rows right. E4B hit `maxPredictedTokensReached` at 2,048 tokens mid-JSON, right after the final `CRP` row, and scored zero.
+### Ten tokens cost E4B 22 rows
 
-Doubling the output cap to 4,096 tokens and rerunning that page fixed it. E4B stopped at 2,058 tokens (`eosFound`) and returned all 22 rows verbatim. It missed the original budget by 10 tokens. Comparing that run against a no-thinking pass on the same sheet explains why: the 2,431-character JSON payload required 1,131 tokens. Roughly 927 tokens went to internal reasoning under the same `maxTokens` ceiling. The zero stays in the table above because a production client enforcing a 2,048-token cap receives truncated JSON.
+On the dense English sheet, E2B got 21 of 22 rows right. E4B scored zero. Its response contained the last value on the page, but it hit `maxPredictedTokensReached` before it could close the JSON.
 
-The same budget failure broke smaller tasks. When I asked each model to pick the current column heading from a short supplied list under a 48-token cap, Apple returned 12 correct headings out of 18. Both Gemma models spent all 48 tokens before emitting a single character of JSON and scored zero. Raising the cap to 1,024 tokens pushed E2B to 13/18 and E4B to 18/18. Brief handles column selection with layout rules instead.
+I doubled the limit to 4,096 and reran that page. E4B stopped at 2,058 tokens, ten over the original limit. All 22 rows matched. I left the zero in the table because the client with a 2,048-token budget still got a response it couldn't parse.
 
-### 3. The reasoning toggle tradeoff and runtime leaks
+On a later run with no recorded reasoning, the response took 1,131 tokens. The visible JSON differed by one character. E4B had changed the eGFR reference range from `>=60` to `>60`. That puts the cost of reasoning at roughly 927 tokens on the successful run.
 
-I reran all 18 pages at their original limits using a newer LM Studio SDK (`2.1.0`) that exposed `enableThinking: false`. Disabling thinking hurt accuracy immediately. E4B's exact rows fell from 79 to 74, and its wrong-visit substitutions jumped from 5 to 28. E2B dropped from 71 exact rows to 42.
+I also asked each model to pick the current column heading from a list. With 48 tokens, Apple got 12 of 18 headings right. Both Gemma models used all 48 tokens without returning a single character of JSON. At 1,024 tokens, E2B got 13 right and E4B got all 18.
 
-Even with `llm.prediction.reasoning.enableThinking` recorded as `false`, LM Studio still logged reasoning text on 19 of 37 E4B requests and 21 of 37 E2B requests. You cannot rely on a thin token budget if the serving layer leaks hidden reasoning into `maxTokens`.
+### Did the reasoning switch work?
+
+I reran all 18 pages at their original limits using a newer LM Studio SDK (`2.1.0`) that exposed `enableThinking: false`. E4B's exact rows fell from 79 to 74, and its wrong-visit substitutions jumped from 5 to 28. E2B dropped from 71 exact rows to 42.
+
+Each run included 18 transcriptions, 18 heading choices and a warm-up. LM Studio recorded the setting as `false` and still logged reasoning text on 19 of 37 E4B requests and 21 of 37 E2B requests. I can't isolate the effect of reasoning from this run.
 
 ## Running the same pages inside Brief
 
-Brief's deterministic OCR and layout parser passes the app's existing 16 image and PDF regression fixtures (162 expected rows). I ran the same production import pipeline against the 18 benchmark PNGs in an iOS 27.0 simulator (iPhone 17 Pro on the M4 Pro).
+Brief's parser passed its existing 16 image and PDF regression tests (162 expected rows). I ran the 18 benchmark PNGs through the same import code in an iPhone 17 Pro simulator running iOS 27.0 on the M4 Pro.
 
-Rules alone extracted 56 of 110 rows verbatim, with 33 extra rows left in the draft. They produced zero wrong-visit substitutions and filled zero masked cells (three stayed blank, one row was omitted). On the opening glucose sheet, Brief extracted the name, unit, and `70-109` range, then left the value blank so the user enters `108`.
+On the opening sheet, Brief got the glucose label, unit and `70-109` range right. It left all six values blank. On the four sheets with black bars, it left three covered values blank and missed the fourth row entirely.
 
-I froze those 18 OCR drafts and replayed copies through all three row reviewers (`AFM 3 Core Advanced`, E2B `UD-Q2_K_XL`, and E4B `UD-Q2_K_XL`). Only 28 unrecognized candidate lines across the entire corpus reached the models.
+The parser got 41 of 58 English rows and 15 of 52 Japanese rows exactly right. All 30 test names the scorer couldn't find were on Japanese sheets.
 
-| Brief import on iOS 27 simulator | Rules alone | + Apple | + E2B (`Q2`) | + E4B (`Q2`) |
+I saved the drafts before model review and gave each reviewer a copy. Only 28 lines across all 18 pages reached the models.
+
+<p class="table-caption">Brief import in the iOS 27 simulator</p>
+
+| Metric | Rules | Apple | E2B | E4B |
 | --- | ---: | ---: | ---: | ---: |
 | Exact rows (out of 110) | 56 | 56 | 56 | 56 |
-| Extra rows left in draft | 33 | 23 | 20 | 14 |
-| Wrong-visit values | 0 | 0 | 0 | 0 |
+| Rows with unmatched test names | 33 | 23 | 20 | 14 |
+| Wrong-visit values on matched rows | 0 | 0 | 0 | 0 |
 
-Every exact row survived across all three reviewers. Because the scorer pairs rows by test name, mangled OCR names count as extras; E4B's mobile Q2 weights removed 19 of the 33 extra lines cleanly. Limiting the model to binary triage also kept wrong-visit errors at zero, though the flip side holds true: a keep/set-aside classifier cannot repair a blank value that OCR missed.
+<p class="table-note">Each model reviews the same rules-based draft. Both Gemma models use Q2 weights.</p>
 
-To stress-test the classifier directly without the test catalog, I ran four six-line batches containing 12 real lab measurements mixed with 12 page-noise lines (fax numbers, order IDs, addresses, page footers) in English and Japanese:
+### What the score missed
 
-- **Gemma E4B (`Q2`):** kept 12/12 measurements, set aside 12/12 noise lines.
-- **Apple (`AFM 3`):** kept 11/12 measurements, set aside 10/12 noise lines.
-- **Gemma E2B (`Q2`):** kept 11/12 measurements, set aside 5/12 noise lines.
+E4B set aside 19 lines without losing a single exact row. I went back through those 19 lines and found two measurements worth recovering. You can see one of them right below the black bar in the Japanese report above.
 
-In one English batch, Apple set aside `Reticulocytes  1.3  %` while keeping `Page  2 of 3`. That single failure is enough reason to keep **Put back** wired into the review UI.
+| Printed test | What E4B saw and set aside |
+| --- | --- |
+| `甲状腺刺激ホルモン` | `FILED  2.06  mlU/L  0.50-5.00` |
+| `γ-GTP` | `V-GTP  32  U/L  13-64` |
 
-## Two offline text tasks outside Brief
+Both values and both reference ranges were right. My scorer pairs rows by test name, so it counted `γ-GTP` as missing and `V-GTP` as extra. When E4B set that line aside, the scorer saw one fewer extra row. The draft no longer showed `32 U/L`.
 
-Lab triage is narrow. To see how the same three stacks behave on general offline phone workloads, I added two text-only tasks with six English and six Japanese cases each, a 192-token cap, and greedy decoding:
+On the blurred copy of the Japanese report, E4B kept the exact same `FILED` line. The other lines in the batch had changed.
 
-1. **Calendar draft updates:** extract status, date, time, and location from a short message thread. A confirmed 16:15 booking followed by "Could we do 11:00?" must keep 16:15 until someone agrees.
-2. **Multi-note fact lookup:** answer one question across three saved notes and cite the supporting note ID. If note two updates a locker code from `G-137` to `G-731`, the answer requires both `G-731` and that note ID. Four of the 12 lookups have no current answer (missing or withdrawn) and require two empty strings.
+I also gave each reviewer four six-line batches of English and Japanese text without running OCR first. E4B kept all 12 measurements and set aside all 12 lines of surrounding text. Apple and E2B each kept 11 measurements. Apple filtered out 10 of the other lines and E2B filtered out five.
 
-The Mac pass used `Q4_K_M` weights in LM Studio with JSON schemas and `enableThinking: false`. The iOS simulator pass used Brief's `UD-Q2_K_XL` weights on `llama.cpp` (CPU in simulator) with a non-thinking chat template and a GBNF JSON grammar fixing the field names while allowing arbitrary string values.
+Apple set aside `Reticulocytes  1.3  %` and kept `Page  2 of 3`. That's why the user can see what the model set aside and tap **Put back**.
 
-| Exact responses (out of 12) | Apple | Gemma E2B | Gemma E4B |
+## Does the model know when to leave a field blank?
+
+I tried two more tasks where a plausible answer can be wrong even when the model reads every word correctly. Each had six English and six Japanese cases, a 192-token cap and greedy decoding.
+
+1. **Update an appointment** from a message thread. The status, date, time and location must all match. If someone asks "Could we do 11:00?" after confirming 16:15, the booking stays at 16:15 until someone agrees.
+2. **Look up a fact** across three notes and cite the source. If note two updates a locker code from `G-137` to `G-731`, the answer needs both `G-731` and that note's ID. Four questions have no current answer. Both fields should be empty.
+
+For Gemma on the Mac, I used `Q4_K_M` weights in LM Studio with JSON schemas and `enableThinking: false`. In the simulator, I ran Brief's `UD-Q2_K_XL` weights on the CPU with `llama.cpp`, a non-thinking chat template and a GBNF grammar that fixed the JSON field names but allowed arbitrary string values. Apple's system model ran through Foundation Models in both environments.
+
+<p class="table-caption">Exact responses out of 12 per task</p>
+
+| Task | Apple | E2B | E4B |
 | --- | ---: | ---: | ---: |
 | Appointment, Mac (`Q4`) | 8 | 5 | 6 |
 | Note lookup, Mac (`Q4`) | 5 | 0 | 7 |
 | Appointment, iOS simulator (`Q2`) | 8 | 4 | 9 |
 | Note lookup, iOS simulator (`Q2`) | 5 | 5 | 5 |
 
-Two runtime details mattered more than the parameter gap between `Q4` and `Q2`:
+E2B ran out of tokens on all 12 Mac lookups. LM Studio logged reasoning text on every one. In the simulator all 12 E2B replies parsed. The runtime, template, grammar and weights all changed together, so this comparison can't tell me which change fixed the formatting.
 
-- **Grammar constraints fixed syntax failures.** On the Mac, LM Studio still generated reasoning text on all 12 E2B lookups despite `enableThinking: false`. Every call hit the 192-token limit before completing JSON, scoring 0/12. Switching to the non-thinking template and GBNF grammar in the simulator made all 12 replies parse cleanly for every model. (A preliminary grammar that banned JSON whitespace tripped over punctuation during warm-up and had to be relaxed to allow standard whitespace.)
-- **Schema constraints do not teach abstention.** On the simulator, all three models fabricated an answer for all four missing or withdrawn lookup cases instead of returning empty strings. For a missing dock access code, Apple returned `"Dock access code will follow separately."` with source `"N2"`. Accurate summary, bad access code.
+All three models in the simulator filled in an answer on all four lookups where the answer was missing or withdrawn. Asked for a dock access code, Apple returned `"Dock access code will follow separately."` and cited `"N2"`. Accurate summary, bad access code.
 
-## What I will run on an iPhone
+## Is E4B worth a 3.22 GB download?
 
-For Brief, table geometry stays in charge of the numbers. Dropping a vision model in front of the parser trades deterministic blanks for silent cross-column errors, at 16+ seconds per page on an M4 Pro. Keeping the model scoped to unknown-row review is where E4B pays off: 19 fewer junk lines on the review screen, zero wrong-visit substitutions, and 24/24 on the isolated classifier test.
+I'd keep column selection in the parser and leave E4B optional. Its perfect score on 24 hand-picked lines tells me very little about how often someone would need **Put back**. To measure that, I need to label the lines that actually reach the reviewer after OCR, including the ones with broken test names.
 
-Whether trimming those extra lines justifies a 3.22 GB on-device download is still an open hardware question. Mac Metal timings and CPU-bound simulator runs cannot tell me how the app feels in a clinic waiting room. Next, I will run E2B on an 8 GB iPhone and both models on a 12 GB iPhone: cold-start latency to the first editable draft, 20 consecutive offline scans measuring peak RSS, iOS thermal state, and seconds per page, plus backgrounding the app mid-scan to verify the draft and source image survive suspension.
+The timings here are all from a Mac. Next I'll run E2B on an 8 GB iPhone and both models on a 12 GB iPhone. I'll time the first editable draft from a cold start, then measure peak memory, thermal state and seconds per page over 20 consecutive offline scans. I also want to background Brief mid-scan and check that the draft and source image survive.
 
-The evaluation bundle includes the fictional pages and notes, prompts, answer keys, raw model outputs, and Python scoring scripts to rebuild every table above. [Download the evaluation and reproduce the results](/tools/brief-on-device-eval.zip)
+[Download the evaluation bundle](/tools/brief-on-device-eval.zip) to rerun the Python scorers on the saved responses. To inspect the two discarded measurements, compare `ja-undated-masked` and `ja-dense` in `answer-key.json` with the corresponding files in `native/e4b/`.

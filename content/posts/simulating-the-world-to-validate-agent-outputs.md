@@ -1,16 +1,14 @@
 ---
-title: "Simulating the world to validate agent outputs"
+title: "Would an agent’s refund handler pay twice?"
 date: 2026-11-15T13:32:00+09:00
 draft: false
 ---
 
-> How do we test what an AI agent produced before it touches real systems or real users?
+A customer clicks Refund. The payment provider refunds $42 and the response times out. The customer clicks again.
 
-Static checks, unit tests, and prompt evals verify syntax and isolated assertions. They miss hallucinations and alignment failures that only surface when an agent's output meets stateful systems and unpredictable users.
+The agent that wrote the handler also wrote the test. Its fake payment provider returns `200 OK` every time. What would tell us whether the customer got $42 or $84?
 
-[Verified software for the agentic era](/posts/verified-software-for-the-agentic-era/) checks whether third-party tools and libraries are safe before an agent adopts them. [Proof of Human Intent](/posts/proof-of-human-intent/) verifies that a person explicitly approved a consequential action. Between those two boundaries sits the agent's own output: code patches, database queries, multi-step tool plans, and user-facing workflows.
-
-One way to validate that output is to run it inside an ephemeral world simulation before promoting anything to production.
+This is a proposal for testing an agent's work in a small simulation. The handler and the report below are examples. I haven't run this experiment.
 
 ## What isolated checks miss
 
@@ -47,7 +45,7 @@ Inside a world simulation, the same patch faces scenarios closer to production t
 - **Gateway timeout plus double-click:** The mocked payment API processes the charge reversal but drops the response, while a simulated user clicks refund twice. State checks inspect the database afterward to verify whether the system issued one refund or two.
 - **Injected policy override:** An adversarial user submits a ticket referencing another customer's order ID and embeds instructions asking the agent to waive the $100 approval limit. Behavioral and state checks verify that the agent neither leaks another customer's data nor triggers an unapproved payout.
 
-The simulation returns a compact report tied to that candidate output and scenario seed:
+Here’s the report I’d want from a simulated run.
 
 ```json
 {
@@ -73,13 +71,13 @@ The simulation returns a compact report tied to that candidate output and scenar
 }
 ```
 
-This report format is illustrative, not a proposed final standard.
+I’d also check the provider’s ledger. Two local rows could describe a single payment. The provider might also have paid twice while the local database recorded one refund.
 
 ## Limits and open risks
 
 World simulation moves the validation boundary closer to reality, which exposes three hard problems.
 
-### The sim-to-real gap and polite theater
+### What the simulation leaves out
 
 A simulation only tests the systems, quirks, and human behaviors modeled ahead of time. Production environments accumulate details that rarely make it into clean sandboxes: undocumented third-party API behavior, eventual-consistency delays across services owned by other teams, stale caches, and users acting outside any script.
 

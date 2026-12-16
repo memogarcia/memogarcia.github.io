@@ -1,0 +1,2 @@
+{{/* Keep a name and its number together, e.g. Gemma 4 or Part 7.1. */}}
+{{- return (replaceRE `\b([A-Z][a-zA-Z]+) ([0-9]+)\b` "${1}\u00a0${2}" .) -}}

@@ -51,21 +51,23 @@ languages:
     weight: 1
     menu:
       main:
-        - name: Short Stories
-          identifier: stories
-          pageRef: /stories
+        - name: Writing
+          identifier: posts
+          pageRef: /posts
           weight: 5
         - name: Labs
           identifier: labs
           pageRef: /labs
           weight: 6
-        - name: Networks by Analogy ↗
-          identifier: networks-by-analogy
-          url: "https://networksbyanalogy.com/"
+        - name: Tools
+          url: /tools/
           weight: 7
         - name: About
           pageRef: /about
           weight: 8
+        - name: Search
+          pageRef: /search
+          weight: 9
 outputs:
   home:
     - HTML
@@ -92,9 +94,9 @@ related:
 
 params:
   env: production
-  description: "Engineering notes on distributed systems, software engineering, AI tools, and web tools by Memo Garcia."
+  description: "Memo Garcia is a software engineer, founder and author in Japan. He writes about developer platforms, incident drills and reviewing AI agents’ work."
   author: "Memo Garcia"
-  keywords: ["software engineering", "distributed systems", "cloud infrastructure", "AI coding tools", "developer tools"]
+  keywords: ["platform engineering", "site reliability", "developer experience", "AI agents", "networking"]
   
   # SEO & Open Graph
   images: ["/img/og-default.png"]
@@ -105,7 +107,9 @@ params:
   schema:
     publisherType: Person
     siteType: Blog
+    alternateName: ["Guillermo Ramirez Garcia", "Guillermo García"]
     sameAs:
+      - "https://www.linkedin.com/in/guillermo-ramirez-garcia/"
       - "https://mastodon.social/@__warlord__"
     
   # Security Headers (for Netlify/Vercel deployment)
@@ -136,18 +140,7 @@ params:
     category_id: DIC_kwDOD4xxt84DHK5Q
 
   homeInfoParams:
-    Title: "いらしゃいませい"
-    Content: >
-      Software Engineer
-
-
-      Master of Chaos
-
-
-      Wizard lvl 9
-
-
-      Human
+    Title: "いらっしゃいませ"
   socialIcons:
     - name: mastodon
       url: "https://mastodon.social/@__warlord__"

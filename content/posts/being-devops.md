@@ -4,20 +4,19 @@ date: 2023-08-01T06:53:23
 draft: false
 ---
 
-First of, congratulations!
+Congratulations!
 
-Few words before moving on:
+A few words before moving on.
 
 1. There is no such thing as `DevOps Engineer`, DevOps is a philosophy, a way of working.
 2. Your DevOps role will depend on your organization structure and maturity. Some organizations use DevOps, SRE and Platform engineering interchangeably, don’t worry. Focus on the goal.
-3. You will work in a team, empathy is mandatory.
+3. You'll work in a team. Empathy is mandatory.
 
-</br>
 A lot of people ask, do I really need to know ___ALL OF THAT___ to work as a DevOps Engineer?
 
-Short answer is: **no**, most probably someone in your team or organization already knows how to do stuff, leverage them!! ask questions!!
+My short answer is **no**. Someone on your team probably knows how that piece works. Ask them to walk you through it.
 
-Long answer is: **yes**, this role tends to be more complex than it should and I think a big part is communication and how people organize within a team. See [Conway's law](https://en.wikipedia.org/wiki/Conway%27s_law) for example.
+The longer answer is that you'll need to learn how the people on the team work together. See [Conway's law](https://en.wikipedia.org/wiki/Conway%27s_law) for example.
 
 Of course, the wide range of tools and stacks makes it complex but nothing like a good ol’ [draw.io](http://draw.io) to help you visualize what’s happening.
 
@@ -27,7 +26,7 @@ Help your team in identifying problems, scoping them and making them disappear. 
 
 ## Know your tooling
 
-Once you start working as DevOps "engineer", specially if you come from a sysadmin or development background, you will start noticing a lot of patterns in the tooling and stacks, identify them as quickly as possible and create mental maps of why they are useful.
+Once you start working in DevOps, especially if you come from a sysadmin or development background, you will start noticing a lot of patterns in the tooling and stacks, identify them as quickly as possible and create mental maps of why they are useful.
 
 Then learn how to separate the “why” and the “what” and start mastering the “why” of the tooling.
 

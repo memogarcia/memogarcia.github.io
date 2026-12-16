@@ -4,7 +4,7 @@ date: 2022-07-01T00:00:00+01:00
 draft: false
 ---
 
-## “Why is this important”?
+## “Why is this important?”
 Good senior engineers always ask “why” this feature, or function or even project is necessary.
 
 Understanding “why” allows them to make decisions on “what” to do, “how” to do it and even how to take shortcuts to get there.
@@ -20,13 +20,13 @@ This I find to be really useful because sometimes decisions happen in a 1-to-1 t
 
 They also aim to be as precise, verbose and clear as possible.
 
-## Done must mean done.
+## Done must mean done
 Not 80% done, not 95% done, done must mean 100% done. If not, be honest and clear to your team and management about the state of the work.
 
 ## No
 They prevent management from making bad decisions by saying **No** to “bad” decisions.
 
-## Continuous improvement 
-They balance moving a project forward with the maintenance required for fix technical debt.
+## Continuous improvement
+They balance moving a project forward with the maintenance required to fix technical debt.
 
-They create a flow of work where new features are mixed with fixing technical debt to avoid creation “tickets” for improvements, thus avoiding management from not prioritizing this kind of work.
+They fix things while they're working on a feature. A separate ticket for the same improvement might sit in the backlog for years.

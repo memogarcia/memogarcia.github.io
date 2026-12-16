@@ -1,22 +1,37 @@
 ---
-title: "How Istio Handles Requests"
+title: "How Istio handles an order request"
 date: 2025-08-12T00:30:00-07:00
 draft: false
 ---
 
-This post traces an HTTP request through an Istio service mesh, from external ingress to service-to-service calls, showing where traffic routing, mTLS, retries, and telemetry happen.
+A customer sends `POST /orders` to `api.mystore.com`. Which version takes the order? What happens when it calls inventory?
 
-## The Service Mesh Problem Statement
+```text
+Client
+  |
+  v
+Ingress gateway (Envoy applies the /orders route)
+  |
+  +-- 90% --> order-service ----+
+  +-- 10% --> order-service-v2 -+
+                               |
+                  +------------+
+                  |
+                  v
+       outbound Envoy on the orders pod
+                  |
+                  v
+       inbound Envoy on the inventory pod
+                  |
+                  v
+           inventory-service
+```
 
-Microservices need reliable communication, security, and observability. Without a service mesh:
+The gateway reads routing rules supplied by Istiod. A `VirtualService` describes those rules. The packet never travels to a `VirtualService` or to Istiod.
 
-- Each service manually implements load balancing, retries, and circuit breakers
-- Security and certificate management are inconsistent
-- Service-to-service communication lacks visibility
-- Debugging network issues is complex
-- Code duplicates resilience patterns
+This example uses sidecars. Follow one request down the 90% branch. The gateway picks an endpoint for `order-service`. The app accepts the order and makes a second request to `inventory-service`. That second call has its own routing policy and its own chance to time out.
 
-Istio provides standard networking, security, and observability across services without code changes.
+Try the [weighted routing lab](/posts/multi-region-series-part-7-cd/) with the echo service, where each response shows its version. There are smaller exercises in [Istio by Example](https://istiobyexample.midflight.dev/).
 
 ## Istio Architecture Overview
 
@@ -69,11 +84,7 @@ spec:
     - api.mystore.com
 ```
 
-The Istio Gateway is the mesh entry point and handles three jobs:
-
-1. **TLS Termination**: Handles SSL/TLS encryption and certificate validation
-2. **Host Header Validation**: Verifies requests match configured host patterns
-3. **Initial Routing**: Applies routing rules defined in associated VirtualService resources
+This gateway listens for HTTP on port 80. The host must match `api.mystore.com`. If the request gets that far, Envoy can look for the matching route. This example has no TLS listener at the edge.
 
 ### Phase 2: Traffic Routing (VirtualService)
 
@@ -87,6 +98,8 @@ metadata:
 spec:
   hosts:
   - api.mystore.com
+  gateways:
+  - ecommerce-gateway
   http:
   - match:
     - uri:
@@ -409,62 +422,3 @@ Common Istio failure scenarios include:
 - Certificate rotation failures disrupting mTLS communication
 - Envoy proxy failures impacting service availability
 - Configuration conflicts creating traffic routing issues
-
-## Network Path Diagram
-
-```
-┌─────────────┐     ┌─────────────────┐     ┌──────────────────┐
-│   Client    │────▶│  Istio Gateway  │────▶│  VirtualService  │
-│ (External)  │     │   (Envoy)       │     │   (Routing)      │
-└─────────────┘     └─────────────────┘     └──────────────────┘
-                                                      │
-                    ┌─────────────────────────────────┘
-                    ▼
-┌──────────────────────────────────────────────────────────────┐
-│                    Service Pod A                             │
-│  ┌─────────────┐              ┌─────────────────────────────┐│
-│  │   Envoy     │◀────────────▶│      Application            ││
-│  │   Sidecar   │              │      Container              ││
-│  │             │              │                             ││
-│  │ • mTLS      │              │                             ││
-│  │ • Load Bal  │              │                             ││
-│  │ • Retries   │              │                             ││
-│  │ • Metrics   │              │                             ││
-│  └─────────────┘              └─────────────────────────────┘│
-└──────────────────────────────────────────────────────────────┘
-                    │
-                    ▼ (Service-to-Service)
-┌──────────────────────────────────────────────────────────────┐
-│                    Service Pod B                             │
-│  ┌─────────────┐              ┌─────────────────────────────┐│
-│  │   Envoy     │◀────────────▶│      Application            ││
-│  │   Sidecar   │              │      Container              ││
-│  │             │              │                             ││
-│  │ • mTLS      │              │                             ││
-│  │ • Circuit   │              │                             ││
-│  │ • Outlier   │              │                             ││
-│  │ • Telemetry │              │                             ││
-│  └─────────────┘              └─────────────────────────────┘│
-└──────────────────────────────────────────────────────────────┘
-                    ▲
-                    │
-            ┌───────────────┐
-            │    Istiod     │
-            │ (Control      │
-            │  Plane)       │
-            │               │
-            │ • Config      │
-            │ • Certs       │
-            │ • Discovery   │
-            └───────────────┘
-```
-
-**Request Flow:**
-1. External client sends request to Gateway
-2. Gateway terminates TLS and routes to VirtualService
-3. VirtualService applies routing rules (canary, A/B testing)
-4. Request reaches Service A's Envoy sidecar
-5. Envoy applies traffic policies (load balancing, retries)
-6. Service A processes request, may call Service B
-7. Service-to-service calls use mTLS automatically
-8. Istiod manages configuration and certificates throughout

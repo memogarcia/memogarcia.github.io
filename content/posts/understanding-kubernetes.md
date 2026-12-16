@@ -4,6 +4,8 @@ date: 2022-06-30T00:00:00+01:00
 draft: false
 ---
 
+> **Archive · 2022.** This is how I explained the components at the time. For a hands-on introduction, start with [the two-cluster Kubernetes labs](/labs/).
+
 Kubernetes is becoming a monster and as it grows it becomes more and more challenging for newcomers to understand it.
 
 My goal is to demystify its components.
@@ -138,4 +140,3 @@ Kubernetes control plane is composed of the following components:
 	* LoadBalancer
 		* This is cloud-specific on how it works
 		* Point your client to your load balancer `ip:port` instead of the `node_ip:port`
-

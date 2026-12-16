@@ -2,6 +2,7 @@
 <main id="main" class="archive-main">
   <header class="section-heading">
     <h1>{{ .Title }}</h1>
+    <p class="browse"><a href="{{ "posts/" | relURL }}">Selected writing</a> · <a href="{{ "stories/" | relURL }}">Short stories</a> · <a href="{{ "search/" | relURL }}">Search</a></p>
   </header>
   <section class="writing" aria-label="Archives">
     {{ partial "memo/year-list.html" ((where site.RegularPages "Section" "posts").GroupByDate "2006") }}
