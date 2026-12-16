@@ -8,15 +8,7 @@ I'm Guillermo Ramirez Garcia. Most people call me Memo. I'm a software engineer,
 
 [cv@memo.mx](mailto:cv@memo.mx) · [LinkedIn](https://www.linkedin.com/in/guillermo-ramirez-garcia/)
 
-## Why I wrote a book about networks
-
-On my first trip to deploy OpenStack for a customer in Portugal, the dashboard wouldn't load. Two virtual machines on different hosts couldn't talk to each other. I'd installed the whole thing at home several times.
-
-I spent hours running `ping`. I don't know what I expected to happen on the next attempt.
-
-What stuck with me was how my manager picked the next question. I knew how to send a packet. I couldn't picture how the reply was supposed to get back.
-
-I wrote [Understanding Computer Networks by Analogy](https://networksbyanalogy.com/) for the guy sitting in that room. You'll see Guillermo García on the cover.
+I wrote [Understanding Computer Networks by Analogy](https://networksbyanalogy.com/) to explain networking the way I wish someone had explained it to me at university.
 
 ## What I work on
 
