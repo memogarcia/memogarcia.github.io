@@ -1,25 +1,23 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>Posts on Memo Garcia</title>
+    <title>Writing on Memo Garcia</title>
     <link>https://memo.mx/posts/</link>
-    <description>Recent content in Posts on Memo Garcia</description>
+    <description>Recent content in Writing on Memo Garcia</description>
     <image>
       <url>https://memo.mx/img/og-default.png</url>
       <link>https://memo.mx/img/og-default.png</link>
     </image>
     <generator>Hugo -- gohugo.io</generator>
-    <language>en-US</language>
-    <lastBuildDate>Tue, 15 Dec 2026 20:51:12 +0900</lastBuildDate><atom:link href="https://memo.mx/posts/index.xml" rel="self" type="application/rss+xml" />
+    <language>en-US</language><atom:link href="https://memo.mx/posts/index.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Disk utilization is not the only thing to look for</title>
+      <title>How much does a coding agent write to my SSD?</title>
       <link>https://memo.mx/posts/disk-utilization-for-developers/</link>
       <pubDate>Tue, 15 Dec 2026 20:51:12 +0900</pubDate>
       
       <guid>https://memo.mx/posts/disk-utilization-for-developers/</guid>
-      <description>I run coding agents all day, and they fill my Mac&amp;rsquo;s storage faster than normal development ever did.
-My development work no longer lives in one folder. Projects, temp directories, swap, agent logs, virtual machines, Docker, package caches, and Xcode all eat space from different areas of the file system.
-I move a big chunk of that straight to the Trash. However temp folders, /tmp, the Claude app&amp;rsquo;s untrimmed VM disk (vm_bundles), Docker build cache, Xcode derived data, Playwright browsers, Cargo crates, and Homebrew pile up fast, especially on smaller SSDs.</description>
+      <description>In the five days shown below, my Mac wrote 2 TB to its SSD. Disk attributed 81 GB to coding agents and the tools they started. Codex accounted for 38 GB, Claude Code for 25 GB and Antigravity for 9.5 GB.
+The number I&amp;rsquo;d pay most attention to is at the bottom of the screenshot. 1.5 TB of writes couldn&amp;rsquo;t be tied to an app. That includes processes that quit before I opened Disk.</description>
     </item>
     
     <item>
@@ -28,10 +26,9 @@ I move a big chunk of that straight to the Trash. However temp folders, /tmp, th
       <pubDate>Tue, 08 Dec 2026 11:45:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/ai-as-god-data-centers-as-churches/</guid>
-      <description>History likes to repeat itself
-Every prompt you send to a frontier model leaves your machine, hits a warehouse of GPUs owned by one of a few companies, passes through their prompts and filters, and comes back as an answer.
-If AI is turning into a modern oracle, the frontier labs are the clergy, data centers are the churches, and governments are the kings.
-How the church centralized access to god Early Christianity ran as a loose network of house churches and hand-copied letters.</description>
+      <description>I can save an entire conversation with a hosted model and still lose the ability to ask it one more question. All the lab has to do is retire that version.
+If AI is god and data centers are churches, I don&amp;rsquo;t mind dropping a coin in the collection box. What bothers me is having to go back to the same church every time I have a question.
+The bit of the Reformation I find interesting is what you could do after the sermon.</description>
     </item>
     
     <item>
@@ -40,7 +37,9 @@ How the church centralized access to god Early Christianity ran as a loose netwo
       <pubDate>Sun, 06 Dec 2026 14:39:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/apple-intelligence-vs-gemma/</guid>
-      <description>The glucose row below has two legible numbers. The specimen was collected on November 17, when the result was 108 mg/dL. The lab reissued the report on December 4 and printed 89 in a comparison column for December 1. Apple&amp;rsquo;s on-device model read the specimen date as 2026-11-17. Then it pulled all six results on the page from the December 1 column, wrote 89 next to glucose, and turned the 70-109 reference range into 109-109.</description>
+      <description>Apple&amp;rsquo;s on-device model got the specimen date right and every result on the page wrong.
+On this fictional lab report, glucose was 108 mg/dL on November 17. The lab reissued the report on December 4 with a comparison column for December 1. The model returned 2026-11-17, copied all six values from December 1 and put 89 next to glucose.
+I ran this test for Brief, my iPhone app for bringing medical records to a doctor&amp;rsquo;s visit.</description>
     </item>
     
     <item>
@@ -49,20 +48,20 @@ How the church centralized access to god Early Christianity ran as a loose netwo
       <pubDate>Fri, 04 Dec 2026 15:03:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/istio-by-example/</guid>
-      <description>I am grateful to Megan O&amp;rsquo;Keefe for building the original istiobyexample.dev . It gave me a straightforward way to learn Istio through small, concrete examples, even after updates stopped around Istio 1.5.
+      <description>I am grateful to Megan O&amp;rsquo;Keefe for building the original istiobyexample.dev. It gave me a straightforward way to learn Istio through small, concrete examples, even after updates stopped around Istio 1.5.
 I want to bring the spirit of that page back.
-You can find the new site at istiobyexample.midflight.dev .</description>
+You can find the new site at istiobyexample.midflight.dev.</description>
     </item>
     
     <item>
-      <title>Simulating the world to validate agent outputs</title>
+      <title>Would an agent’s refund handler pay twice?</title>
       <link>https://memo.mx/posts/simulating-the-world-to-validate-agent-outputs/</link>
       <pubDate>Sun, 15 Nov 2026 13:32:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/simulating-the-world-to-validate-agent-outputs/</guid>
-      <description>How do we test what an AI agent produced before it touches real systems or real users?
-Static checks, unit tests, and prompt evals verify syntax and isolated assertions. They miss hallucinations and alignment failures that only surface when an agent&amp;rsquo;s output meets stateful systems and unpredictable users.
-Verified software for the agentic era checks whether third-party tools and libraries are safe before an agent adopts them. Proof of Human Intent verifies that a person explicitly approved a consequential action.</description>
+      <description>A customer clicks Refund. The payment provider refunds $42 and the response times out. The customer clicks again.
+The agent that wrote the handler also wrote the test. Its fake payment provider returns 200 OK every time. What would tell us whether the customer got $42 or $84?
+This is a proposal for testing an agent&amp;rsquo;s work in a small simulation. The handler and the report below are examples. I haven&amp;rsquo;t run this experiment.</description>
     </item>
     
     <item>
@@ -71,36 +70,43 @@ Verified software for the agentic era checks whether third-party tools and libra
       <pubDate>Fri, 13 Nov 2026 16:57:16 +0900</pubDate>
       
       <guid>https://memo.mx/posts/proof-of-human-intent/</guid>
-      <description>How do we know a human actually authorized a specific action an AI agent is trying to execute?
-As AI agents gain autonomy, they will prepare contracts, transfer money, buy goods, modify infrastructure, deploy software, and communicate on behalf of individuals and organizations.
-An agent holding an API key or OAuth token only proves it has permission to operate on someone&amp;rsquo;s behalf. It does not prove that a person reviewed and approved a particular consequential decision.</description>
+      <description>An agent asks me to approve a transfer. This is what I&amp;rsquo;d want to see on my phone.
+Authorization required
+Agent: Finance Assistant
+Action: Transfer $10,000
+Recipient: Example Corporation
+Destination account: Ending 4821
+Expires in: 5 minutes
+Approve using your passkey or YubiKey.
+I tap Approve. The next request is for the same amount, to the same company, but the account ends in 4822. What would stop the second request from going through?</description>
     </item>
     
     <item>
-      <title>We really need a data vault to grant on-demand access to our data</title>
+      <title>What happens to my address when access expires?</title>
       <link>https://memo.mx/posts/datavault/</link>
       <pubDate>Fri, 13 Nov 2026 16:51:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/datavault/</guid>
-      <description>(or get paid to access your data)
-Every time I buy something online or sign up for a service, I hand over personal information: my home address, phone number, email, or payment details. Once I hit submit, that data sits in someone else&amp;rsquo;s database indefinitely.
-Recent hacks keep showing what that opens us up to. Any company keeping a copy of my records is a target for malicious access. When a database gets breached, or someone inside pulls records they shouldn&amp;rsquo;t, information I shared years ago gets stolen.</description>
+      <description>If a shop copies my address on Monday and its access expires on Tuesday, the shop still has my address.
+That&amp;rsquo;s where my idea for a personal data vault runs into trouble.
+I&amp;rsquo;d like to let a shopping agent use my address for a single order. I can imagine the request on my phone.
+Give the delivery service my shipping address for order 1842. Allow one read before Friday.
+If I approve it, the agent gets a short-lived token.</description>
     </item>
     
     <item>
-      <title>Verified software for the agentic era</title>
+      <title>How should an AI agent choose an invoice parser?</title>
       <link>https://memo.mx/posts/verified-software-for-the-agentic-era/</link>
       <pubDate>Fri, 13 Nov 2026 16:48:20 +0900</pubDate>
       
       <guid>https://memo.mx/posts/verified-software-for-the-agentic-era/</guid>
-      <description>Is this library my agent is using safe? Does it leak information? Is it compromised?
-When AI makes writing code cheap, the number of libraries, MCP servers, skills and agent tools grows fast. Agents increasingly discover and run code written by other developers or other agents, and auditing every component from scratch does not scale.
-When software becomes abundant, independent evidence of software quality becomes the scarce resource.
-How verification works The idea is an independent service that evaluates libraries, MCP servers, skills and agent tools, then publishes machine-readable, cryptographically signed evidence about their security and functionality.</description>
+      <description>Suppose I ask an agent to pick a library for Japanese invoices. I need it to read the total, keep the invoice on my machine and flag amounts it can&amp;rsquo;t read.
+Three libraries say they support Japanese. One scores 48 out of 50. Which two invoices did it get wrong?
+This is a design for a service I&amp;rsquo;d like to query before installing a dependency. The libraries and results below are hypothetical.</description>
     </item>
     
     <item>
-      <title>Building Autonoma</title>
+      <title>Building Autonoma, an iPhone town run by AI</title>
       <link>https://memo.mx/posts/autonoma/</link>
       <pubDate>Fri, 13 Nov 2026 13:00:00 +0900</pubDate>
       
@@ -111,7 +117,7 @@ You make one resident, an autonoma. You pick its name, charcoal or ivory paper, 
     </item>
     
     <item>
-      <title>I built the app of my dreams</title>
+      <title>Better Me, the app I built for doctor’s visits</title>
       <link>https://memo.mx/posts/i-built-the-app-of-my-dreams/</link>
       <pubDate>Thu, 24 Sep 2026 16:30:00 +0900</pubDate>
       
@@ -128,7 +134,7 @@ Before an appointment, I was digging through old lab sheets and pharmacy slips j
       <guid>https://memo.mx/posts/moving-through-timespace/</guid>
       <description>Disclaimer I&amp;rsquo;m not an astrophysicist, this is just a fun thought experiment.
 Second Disclaimer This might not be exactly the right way to describe dimensions and I don’t pretend to know how they work. The 4th and 5th dimension are just an extrapolation from the first 3 dimensions.
-TARDIS is a fictional time machine and spacecraft from the TV series Doctor Who .
+TARDIS is a fictional time machine and spacecraft from the TV series Doctor Who.
 In the TV show, the TARDIS is able to move through space and time at will, but how does it do it?</description>
     </item>
     
@@ -138,24 +144,23 @@ In the TV show, the TARDIS is able to move through space and time at will, but h
       <pubDate>Fri, 18 Sep 2026 12:38:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/how-i-design-ui-with-ai/</guid>
-      <description>Make people&amp;rsquo;s lives easier, not your interface more impressive.
-Code is the worst place to start UI/UX work.
-When you ask a model for a component in one prompt, it has to invent the user&amp;rsquo;s goal, information architecture, visual hierarchy, and failure states at the same time. You get four hundred lines of polished markup where the user still has no idea where to click.
-UI/UX takes repeated refinement. Each pass constrains the next one.</description>
+      <description>Open the command palette. Press the down arrow twice, then Escape. Try to work out what should happen to keyboard focus from the picture alone.
+That&amp;rsquo;s why I split my design work with an AI agent into several passes. I start with what I want to do, get an image, redraw it in ASCII and write down how the controls should behave. Only then do I ask for a component.</description>
     </item>
     
     <item>
-      <title>Saving tokens with a SaaS template</title>
+      <title>A SaaS release checklist for coding agents</title>
       <link>https://memo.mx/posts/saas-template/</link>
       <pubDate>Mon, 29 Jun 2026 00:00:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/saas-template/</guid>
-      <description>How many tokens does &amp;ldquo;building a SaaS project&amp;rdquo; cost and how many of those are non-requirements? The parts you need but are not core to the product.
-I have asked my trusted codex to build SaaS foundations several times already. Auth, tenant isolation, billing, transactional email, database migrations, structured logging, feature flags and so on. Every new project starts with the same intention, however each time is a different implementation.</description>
+      <description>I kept asking Codex to build the same parts of a SaaS app. Every project needed a way to sign in, send email and take payments. Every time I got a slightly different implementation.
+So I made a starter with Next.js, TypeScript and Postgres. I also made a checklist with 246 checks. That&amp;rsquo;s the part you can take with you.
+What counts as done? Take password reset. I can ask an agent to add it and get a working form, a link in my inbox and a passing test.</description>
     </item>
     
     <item>
-      <title>Why I built verachi.io</title>
+      <title>Why I built Verachi</title>
       <link>https://memo.mx/posts/why-i-built-verachi/</link>
       <pubDate>Sat, 27 Jun 2026 11:19:23 +0900</pubDate>
       
@@ -172,7 +177,7 @@ We had one binary to release. My manager thought all features were going out. Hi
       <guid>https://memo.mx/posts/deployment-observability-dagger-argocd/</guid>
       <description>You used to have a single place to look at your build and your deploy, now you have two systems.
 GitHub Actions doing both CI and CD is simple. Push code, the workflow builds it, the workflow deploys it. One pipeline, one log, one place to check. The deploy step is right there after the build step. You can see the whole thing.
-This simplicity is a trap. I wrote about this before .</description>
+This simplicity is a trap. I wrote about this before.</description>
     </item>
     
     <item>
@@ -182,7 +187,8 @@ This simplicity is a trap. I wrote about this before .</description>
       
       <guid>https://memo.mx/posts/bazel/</guid>
       <description>Why does my build work on my machine but not on yours?
-If you&amp;rsquo;ve asked this more than once, the answer is almost always: your build system is lying to you. It&amp;rsquo;s pulling in implicit state from the environment, from cached artifacts, from the order things happened to run last Tuesday. Make and most build tools are fine until they aren&amp;rsquo;t, and you only find out they aren&amp;rsquo;t during an incident.</description>
+A file on my laptop can be enough to make a build work. If I forget to tell the build system about it, the next engineer gets to find out which file.
+How it thinks Bazel models a build as a directed acyclic graph. A target declares its inputs and outputs. Change an input and Bazel can work out which actions need another run.</description>
     </item>
     
     <item>
@@ -205,7 +211,7 @@ SQLCopy CREATE UNIQUE INDEX idx_users_email ON users (email); Most products trea
       <pubDate>Thu, 12 Mar 2026 19:50:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/sre-at-scale/</guid>
-      <description>A 3-person team can run an incident in a Slack thread. A 300-person organization cannot.
+      <description>Imagine a team of three debugging a service in one Slack thread. Now give the same alert to someone in a company of 300. Who owns the service?
 At small scale, the person who gets paged probably wrote the code. They know what changed, who to ask, and how to roll back. In a larger organization, the on-call engineer often does not know which team owns the failing service. You spend more time finding the right owner than reading logs, and the same experienced engineers get pulled into outages they had nothing to do with.</description>
     </item>
     
@@ -324,13 +330,13 @@ Assumptions and Constraints Cost boundary: this series mocks &amp;ldquo;multi-re
     </item>
     
     <item>
-      <title>mooomooo, your org as data</title>
+      <title>The first Mooomooo was about Jira</title>
       <link>https://memo.mx/posts/mooomooo/</link>
       <pubDate>Sat, 20 Sep 2025 01:09:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/mooomooo/</guid>
-      <description>I&amp;rsquo;m building mooomooo out of frustration with the disconnected, manual work I have to do in Jira. The goal is to put software lifecycle management, daily operations, and issue tracking in one system that reflects the actual state of an organization, without manual syncing between tools.
-Many developers and project managers have shared with me (and online!!) the same pain with Jira, GitHub Issues, Asana, Linear, Monday, and Sentry. They split development, operations, issue tracking, and project management into separate workflows.</description>
+      <description>December 2026. Mooomooo is now a Mac app for reviewing AI-written code. Try the example on the homepage. Save a draft, then follow the code far enough to see who gets an email.
+The original idea, September 2025 I was sick of updating Jira. A task could be closed in one tab, merged in another and still be waiting for a deployment. Keeping all three in sync was a job in itself.</description>
     </item>
     
     <item>
@@ -390,14 +396,13 @@ Veterans tend to make things simpler.</description>
     </item>
     
     <item>
-      <title>How Istio Handles Requests</title>
+      <title>How Istio handles an order request</title>
       <link>https://memo.mx/posts/how-istio-handles-requests/</link>
       <pubDate>Tue, 12 Aug 2025 00:30:00 -0700</pubDate>
       
       <guid>https://memo.mx/posts/how-istio-handles-requests/</guid>
-      <description>This post traces an HTTP request through an Istio service mesh, from external ingress to service-to-service calls, showing where traffic routing, mTLS, retries, and telemetry happen.
-The Service Mesh Problem Statement Microservices need reliable communication, security, and observability. Without a service mesh:
-Each service manually implements load balancing, retries, and circuit breakers Security and certificate management are inconsistent Service-to-service communication lacks visibility Debugging network issues is complex Code duplicates resilience patterns Istio provides standard networking, security, and observability across services without code changes.</description>
+      <description>A customer sends POST /orders to api.mystore.com. Which version takes the order? What happens when it calls inventory?
+TEXTCopy Client | v Ingress gateway (Envoy applies the /orders route) | +-- 90% --&amp;gt; order-service ----+ +-- 10% --&amp;gt; order-service-v2 -+ | +------------+ | v outbound Envoy on the orders pod | v inbound Envoy on the inventory pod | v inventory-service The gateway reads routing rules supplied by Istiod. A VirtualService describes those rules.</description>
     </item>
     
     <item>
@@ -415,9 +420,9 @@ Each service manually implements load balancing, retries, and circuit breakers S
       <pubDate>Wed, 22 Jan 2025 00:03:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/bdd-with-llms/</guid>
-      <description>Have you ever asked an LLM, &amp;ldquo;Build me a CRUD API in FastAPI,&amp;rdquo; and just hoped for the best? LLMs are great at taking broad requests and letting us talk to computers like they’re people. But that freeform style can bring surprises and make it tough to get the same result twice.
-Behavior-Driven Development, or BDD, offers a clear framework. It guides you to:
-Define exactly what you expect Set clear boundaries for the solution Keep everything documented in plain language Creating a prompt plan using BDD A &amp;ldquo;prompt plan&amp;rdquo; is basically a roadmap for your LLM.</description>
+      <description>Ask a coding agent to build a FastAPI endpoint that creates a user. It might return a 201, write a row and pass every test it wrote for itself. What happens if I send the same request twice?
+This is the first scenario from my original example.
+GHERKINCopy Feature: CRUD API for managing users Background: We&amp;#39;re building a REST API using FastAPI. Context: - Endpoint base: &amp;#34;/users&amp;#34; - Language: Python 3.</description>
     </item>
     
     <item>
@@ -437,19 +442,19 @@ The journey is where the fun is, not at the destination Allow yourself to be hap
       
       <guid>https://memo.mx/posts/understanding-computer-networks-by-analogy/</guid>
       <description>Think of a network as a building full of rooms, doors, and room numbers. A packet starts to make sense when you can picture where it is trying to go.
+Read the current edition and try the exercises.
 License: CC BY-NC-ND 4.0
 Part One: Buildings as Networks Chapter 1: The Room, the Door, and the Room Number The building Imagine a building full of rooms, each with a purpose. Some are for sleeping, some for storing utilities, some for parties.</description>
     </item>
     
     <item>
-      <title>Systems Thinking</title>
+      <title>What a release diagram leaves out</title>
       <link>https://memo.mx/posts/systems-thinking/</link>
       <pubDate>Sat, 04 May 2024 01:55:24 +0900</pubDate>
       
       <guid>https://memo.mx/posts/systems-thinking/</guid>
-      <description>What is a system? A set of pieces that work together to perform a function. When those pieces work together, emergence arises!
-Emergence as a concept refers to the idea that the whole is greater than the sum of its parts. New properties and behaviors emerge at the system level that cannot be understood by analyzing the parts in isolation.
-Systems thinking is bla bla bla, you can read it from wikipedia .</description>
+      <description>December 2026 update. In the release that led me to build Verachi, we had one binary. Ask three people what it should contain and you got three answers.
+TEXTCopy My manager All features \ His manager X, Y, Z ----&amp;gt; One binary / Adjacent team X, Y, A for some customers This is where I find a graph useful. Write each claim next to the person who made it. Then try to draw a line from the binary to the decision that settled the question.</description>
     </item>
     
     <item>
@@ -458,7 +463,7 @@ Systems thinking is bla bla bla, you can read it from wikipedia .</description>
       <pubDate>Sat, 04 May 2024 00:55:24 +0900</pubDate>
       
       <guid>https://memo.mx/posts/aws-iam-crossaccount-roles/</guid>
-      <description>In AWS, in order to access resources in other accounts without creating new users or handling passwords, you can use sts:AssumeRole .
+      <description>In AWS, in order to access resources in other accounts without creating new users or handling passwords, you can use sts:AssumeRole.
 Let&amp;rsquo;s say that you have some resources in AccountA (AWS Managed Prometheus for example) that you want to access from AccountB
 Account A In AccountA create a role account_a_role that has 2 types of policies:
 a Trust Relationship that define which entities can assume this role JSONCopy { &amp;#34;Version&amp;#34;: &amp;#34;2012-10-17&amp;#34;, &amp;#34;Statement&amp;#34;: [ { &amp;#34;Sid&amp;#34;: &amp;#34;AllowAssumeRoleFromAccountB&amp;#34;, &amp;#34;Effect&amp;#34;: &amp;#34;Allow&amp;#34;, &amp;#34;Principal&amp;#34;: { &amp;#34;AWS&amp;#34;: &amp;#34;arn:aws:iam::ACCOUNT_B_ID:role/account_b_role&amp;#34; }, &amp;#34;Action&amp;#34;: &amp;#34;sts:AssumeRole&amp;#34; } ] } You can also set Conditions to filter which entities can AssumeRole and even configure AssumeRoleWithWebIdentity for users who have been authenticated with a web identity provider.</description>
@@ -507,14 +512,14 @@ For example, many people mention that we should start with a monolith and while 
     </item>
     
     <item>
-      <title>My issue with Github Actions</title>
+      <title>What I want to run outside GitHub Actions</title>
       <link>https://memo.mx/posts/github-actions/</link>
       <pubDate>Fri, 03 May 2024 00:03:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/github-actions/</guid>
-      <description>GitHub actions are a problem because they lock you by the balls and you cannot reproduce your pipelines.
-Getting to depend on all those small Actions saves 5 minutes today, only to make migrations immensely painful tomorrow.
-Build, package, and release software should be written as standalone scripts that in principle could even run in the developer&amp;rsquo;s machine. Moving them to CI is just changing the machine that will run the scripts.</description>
+      <description>If I need to push a commit to find out whether the build works, I&amp;rsquo;m going to have a long afternoon.
+I want the build to have a name I can type on my laptop. In the Kubernetes lab, the image build is one command.
+SHCopy task docker:build The Taskfile runs docker build with the image name and tag. GitHub Actions calls the same task and adds docker:push. I can try the build locally without publishing anything.</description>
     </item>
     
     <item>
@@ -528,15 +533,14 @@ Culture evolves over time, driven by both external influences and internal dynam
     </item>
     
     <item>
-      <title>Domain Knowledge Transfer</title>
+      <title>Where the room analogy stops working</title>
       <link>https://memo.mx/posts/domain-knowledge-transfer/</link>
       <pubDate>Sat, 17 Feb 2024 05:55:23 +0900</pubDate>
       
       <guid>https://memo.mx/posts/domain-knowledge-transfer/</guid>
-      <description>Look outside your building.
-Domain knowledge transfer means taking a solution from one field and applying it to another.
-Software engineering can be insular. We think our problems are unique. They rarely are. Other disciplines have already solved variations of our exact issues.
-Read about biology, economics, or urban planning. A city&amp;rsquo;s traffic grid solves the same routing problems as a service mesh. An immune system handles threat detection better than most security platforms.</description>
+      <description>A room can have two doors. Which one did you put the number on?
+That&amp;rsquo;s how I explain a server with two network interfaces. Think of the server as a room, each interface as a door and the IP address as a number you can put on the door.
+Now move your laptop from home to a coffee shop. Same laptop, same Wi-Fi interface, usually a different address. The room moved to a different building.</description>
     </item>
     
     <item>
@@ -545,9 +549,9 @@ Read about biology, economics, or urban planning. A city&amp;rsquo;s traffic gri
       <pubDate>Sat, 17 Feb 2024 05:53:23 +0900</pubDate>
       
       <guid>https://memo.mx/posts/embrace-change/</guid>
-      <description>A made up mind is hard to change (Jeff Bezos or Confucius, I don&amp;rsquo;t know who, but the phrase got stuck with me)
-If you stand still, you fall behind. What worked yesterday might not work tomorrow. You have to adapt.
-Guessing as a Strategy Guessing gets a bad reputation. In technology, it is a requirement. You make predictions based on what you know. You experiment. You fail. You learn from the failure and guess better next time.</description>
+      <description>How do you get a team to reconsider a technology it spent months adopting?
+Pick one problem the team already has. Show the same job running both ways. Leave the code somewhere they can try it.
+December 2026. I kept the measurements from both versions of Autonoma. The first version gave me a good reason to start over.</description>
     </item>
     
     <item>
@@ -558,7 +562,7 @@ Guessing as a Strategy Guessing gets a bad reputation. In technology, it is a re
       <guid>https://memo.mx/posts/generations/</guid>
       <description>Society seems to follow a cycle of moods that last around 20 years each.
 Each cycle is called &amp;ldquo;Turning&amp;rdquo;
-NOTE This is an unfalsifiable theory , so take it with a grain of salt.
+NOTE This is an unfalsifiable theory, so take it with a grain of salt.
 High The first turning is a high, which occurs after a crisis. During the high, institutions are strong and individualism is weak. Society is confident about where it wants to go collectively, though those outside the majoritarian center often feel stifled by conformity</description>
     </item>
     
@@ -568,9 +572,9 @@ High The first turning is a high, which occurs after a crisis. During the high, 
       <pubDate>Tue, 01 Aug 2023 06:53:23 +0000</pubDate>
       
       <guid>https://memo.mx/posts/being-devops/</guid>
-      <description>First of, congratulations!
-Few words before moving on:
-There is no such thing as DevOps Engineer, DevOps is a philosophy, a way of working. Your DevOps role will depend on your organization structure and maturity. Some organizations use DevOps, SRE and Platform engineering interchangeably, don’t worry. Focus on the goal. You will work in a team, empathy is mandatory. A lot of people ask, do I really need to know ___ALL OF THAT___ to work as a DevOps Engineer?</description>
+      <description>Congratulations!
+A few words before moving on.
+There is no such thing as DevOps Engineer, DevOps is a philosophy, a way of working. Your DevOps role will depend on your organization structure and maturity. Some organizations use DevOps, SRE and Platform engineering interchangeably, don’t worry. Focus on the goal. You&amp;rsquo;ll work in a team. Empathy is mandatory. A lot of people ask, do I really need to know ALL OF THAT to work as a DevOps Engineer?</description>
     </item>
     
     <item>
@@ -609,27 +613,26 @@ DOCKERFILECopy FROM golang:1.16 WORKDIR /go/src/github.com/alexellis/href-counte
     </item>
     
     <item>
-      <title>Big O notation</title>
+      <title>Big O and the last comparison in binary search</title>
       <link>https://memo.mx/posts/big-o/</link>
       <pubDate>Wed, 28 Dec 2022 05:53:23 +0100</pubDate>
       
       <guid>https://memo.mx/posts/big-o/</guid>
-      <description>Big O Notation (or the Big O) is used to describe how long and complex an operation will be based on its input.
-Complexity could mean that an operation takes N amount of time, or N amount of memory, N CPU resources, etc.
-There are some notations to describe this:
-O(n) -&amp;gt; The complexity grows linearly based on the size of the input. O(n^2) -&amp;gt; Grows at a square ratio of its input.</description>
+      <description>How many times does this loop run if I search for 1024 in a sorted list of the numbers 1 through 1024?
+PYTHONCopy def binary_search(sorted_list, value): low = 0 high = len(sorted_list) - 1 while low &amp;lt;= high: mid = (low + high) // 2 if sorted_list[mid] == value: return mid elif value &amp;lt; sorted_list[mid]: high = mid - 1 else: low = mid + 1 return -1 The midpoint rounds down.</description>
     </item>
     
     <item>
-      <title>Istio Ambient Mesh</title>
+      <title>An early look at Istio ambient mesh</title>
       <link>https://memo.mx/posts/istio-ambient-mesh/</link>
       <pubDate>Thu, 24 Nov 2022 00:03:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/istio-ambient-mesh/</guid>
-      <description>Ambient mesh is a new data plane mode for Istio that doesn’t rely on sidecars.
+      <description>Archive · 2022. I tried an early experimental build of ambient mesh. I&amp;rsquo;ve retired the installation steps. For hands-on examples, start with Istio by Example.
+Ambient mesh is a new data plane mode for Istio that doesn’t rely on sidecars.
 It gives users the option to forgo sidecar proxies in favor of a mesh data plane that’s integrated into your infrastructure.
 Ambient mesh benefits are:
-Minimal configuration for traffic encryption. Same configuration for L7 policies as ”normal service mesh”. Take less resources because no sidecars are needed. Easier upgrades because pods don’t need to restart in order to upgrade the service mesh.</description>
+Minimal configuration for traffic encryption.</description>
     </item>
     
     <item>
@@ -649,7 +652,8 @@ Distribution complexity: Sharing code requires the right interpreter + pip regis
       <pubDate>Thu, 20 Oct 2022 00:03:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/is-openstack-losing/</guid>
-      <description>Update Jan 2023: Is OpenStack Still Needed in 2022? - Thierry Carrez, Open Infrastructure Foundation And why Kubernetes “won”.
+      <description>Update Jan 2023: Is OpenStack Still Needed in 2022? - Thierry Carrez, Open Infrastructure Foundation
+And why Kubernetes “won”.
 I owe my career to OpenStack and to all its contributors. I have made excellent friends, I learned a lot from them and the project itself.
 For that and more, thanks a lot OpenStack.
 However…
@@ -662,7 +666,8 @@ Even though OpenStack has never been better, I can’t shake the feeling that is
       <pubDate>Mon, 17 Oct 2022 05:53:23 +0900</pubDate>
       
       <guid>https://memo.mx/posts/lateralus/</guid>
-      <description> TOOL Website TOOL - Lateralus TEXTCopy Black Then White are All I see In my infancy Red and yellow then came to be Reaching out to me Lets me see As below so above and beyond I imagine Drawn beyond the lines of reason Push the envelope Watch it bend Over thinking, over analyzing, separates the body from the mind Withering my intuition, missing opportunities and I must Feed my will to feel my moment Drawing way outside the lines Black Then White are All I see In my infancy Red and yellow then came to be Reaching out to me Lets me see There is So Much More and Beckons me To look through to these Infinite possibilities As below so above and beyond I imagine Drawn outside the lines of reason Push the envelope Watch it bend Over thinking, over analyzing, separates the body from the mind Withering my intuition, leaving opportunities behind Feed my will to feel this moment Urging me to cross the line Reaching out to embrace the random Reaching out to embrace whatever may come I embrace my desire to I embrace my desire to Feel the rhythm To feel connected Enough to step aside and Weep like a widow To feel inspired To fathom the power To witness the beauty To bathe in the fountain To swing on the spiral To swing on the spiral To swing on the spiral Of our divinity and Still be a human With my feet upon the ground I lose myself between the sounds And open wide to suck it in I feel it move across my skin I&amp;#39;m reaching up and reaching out I&amp;#39;m reaching for the random or Whatever will bewilder me Whatever will bewilder me And following our will and wind We may just go where no one&amp;#39;s been We&amp;#39;ll ride the spiral to the end And may just go where no one&amp;#39;s been Spiral out, keep going Spiral out, keep going Spiral out, keep going Spiral out, keep going </description>
+      <description>TOOL, “Lateralus”
+More from the band.</description>
     </item>
     
     <item>
@@ -682,7 +687,20 @@ Why is your system required? This will help you find the reason why this system 
       
       <guid>https://memo.mx/posts/my-favourite-horror-movies/</guid>
       <description>In no particular order:
-The wailing | Gokseong Noroi | The Curse The Medium Late Night with the Devil The Dark and the Wicked When Evil Lurks | Cuando Acecha La Maldad Perfect Blue | Pâfekuto burû Satan’s Slaves | Pengabdi Setan Satan&amp;rsquo;s Slaves: Communion | Pengabdi Setan 2: Communion Kairo | Pulse Aterrados Incantation | Zhou Gonjiam: Haunted Asylum | Gon-ji-am A Tale Of Two Sisters | Janghwa, Hongryeon Hereditary The Shining The Babadook The Witch Veronica Deadstream Channel Zero </description>
+The wailing | Gokseong
+Noroi | The Curse
+The Medium
+Late Night with the Devil
+The Dark and the Wicked
+When Evil Lurks | Cuando Acecha La Maldad
+Perfect Blue | Pâfekuto burû
+Satan’s Slaves | Pengabdi Setan
+Satan&amp;rsquo;s Slaves: Communion | Pengabdi Setan 2: Communion
+Kairo | Pulse
+Aterrados
+Incantation | Zhou
+Gonjiam: Haunted Asylum | Gon-ji-am
+A Tale Of Two Sisters | Janghwa, Hongryeon</description>
     </item>
     
     <item>
@@ -691,7 +709,21 @@ The wailing | Gokseong Noroi | The Curse The Medium Late Night with the Devil Th
       <pubDate>Wed, 12 Oct 2022 00:03:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/learning-resources/</guid>
-      <description> Tools for better thinking The Catalog of Design Patterns Learn X in Y minutes XMind Amazon EKS Blueprints for Terraform AWS Architecture Blog Cloud Design Patterns AWS in plain English AWS Solutions AWS Well-Architected Distributed Load Testing on AWS Istio by example High scalability Kubernetes Failure Stories AWS Prescriptive Guidance Patterns </description>
+      <description>Tools for better thinking
+The Catalog of Design Patterns
+Learn X in Y minutes
+XMind
+Amazon EKS Blueprints for Terraform
+AWS Architecture Blog
+Cloud Design Patterns
+AWS in plain English
+AWS Solutions
+AWS Well-Architected
+Distributed Load Testing on AWS
+Istio by example
+High scalability
+Kubernetes Failure Stories
+AWS Prescriptive Guidance Patterns</description>
     </item>
     
     <item>
@@ -725,7 +757,7 @@ Except what I should be doing right now.
       <pubDate>Fri, 01 Jul 2022 00:00:00 +0100</pubDate>
       
       <guid>https://memo.mx/posts/senior-engineers/</guid>
-      <description>“Why is this important”? Good senior engineers always ask “why” this feature, or function or even project is necessary.
+      <description>“Why is this important?” Good senior engineers always ask “why” this feature, or function or even project is necessary.
 Understanding “why” allows them to make decisions on “what” to do, “how” to do it and even how to take shortcuts to get there.
 They also understand “why” target users would want these features in the first place.
 Clear communication Good senior engineers always strive to be good communicators.
@@ -738,10 +770,11 @@ They document everything, from code to the decision making process and agreement
       <pubDate>Thu, 30 Jun 2022 00:00:00 +0100</pubDate>
       
       <guid>https://memo.mx/posts/understanding-kubernetes/</guid>
-      <description>Kubernetes is becoming a monster and as it grows it becomes more and more challenging for newcomers to understand it.
+      <description>Archive · 2022. This is how I explained the components at the time. For a hands-on introduction, start with the two-cluster Kubernetes labs.
+Kubernetes is becoming a monster and as it grows it becomes more and more challenging for newcomers to understand it.
 My goal is to demystify its components.
 Main components There are two main components in a Kubernetes cluster.
-Master nodes Worker nodes The only difference is the workloads they run. You can assign metadata to these nodes to schedule specific workloads on each node or type of node. For Users Containers A container is a filesystem and process wrapped in a “box” with some labels on it.</description>
+Master nodes Worker nodes The only difference is the workloads they run.</description>
     </item>
     
     <item>
@@ -775,13 +808,13 @@ We often wonder whether the same techniques and toolchains of these modern stack
     </item>
     
     <item>
-      <title>Setup multiple git identities and pgp keys</title>
+      <title>Separate Git identities and GPG keys for work and personal projects</title>
       <link>https://memo.mx/posts/git-multiple-identities/</link>
       <pubDate>Fri, 04 Mar 2022 02:03:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/git-multiple-identities/</guid>
-      <description>Be very carrefull in your setup : any misconfiguration make all the git config to fail silently !
-Setup multiple git ssh identities for git Generate your SSH keys as per your git provider documentation. Add each public SSH keys to your git providers acounts. In your ~/.ssh/config, set each ssh key for each repository as in this exemple: BASHCopy Host github.com HostName github.com User git IdentityFile ~/.ssh/github_private_key IdentitiesOnly=yes Host gitlab.</description>
+      <description>I keep personal repositories in ~/src/personal/ and work repositories in ~/src/work/. I want Git to pick the right author when I change folders.
+SSH keys for each host Generate your SSH keys as per your git provider documentation. Add each public key to its provider&amp;rsquo;s account. In your ~/.ssh/config, set the key for each host. BASHCopy Host github.com HostName github.com User git IdentityFile ~/.ssh/github_private_key IdentitiesOnly=yes Host gitlab.com Hostname gitlab.com User git IdentityFile ~/.</description>
     </item>
     
     <item>
@@ -790,10 +823,10 @@ Setup multiple git ssh identities for git Generate your SSH keys as per your git
       <pubDate>Wed, 23 Sep 2020 14:53:23 +0100</pubDate>
       
       <guid>https://memo.mx/posts/i3wm-wsl2/</guid>
-      <description>WSL configuration Install i3
+      <description>Archive · 2020. These notes describe i3 on Windows 10 with Ubuntu 20.04. I haven’t retested this setup on newer releases.
+WSL configuration Install i3
 sudo apt install i3 -y Create an init script
-vim ~/src/scripts/i3launch.sh SHELLCopy #!/bin/zsh source ~/.zshrc # If not running interactively, don&amp;#39;t do anything [ -z &amp;#34;$PS1&amp;#34; ] &amp;amp;&amp;amp; return export DISPLAY=$(awk &amp;#39;/nameserver / {print $2; exit}&amp;#39; /etc/resolv.conf 2&amp;gt;/dev/null):0 export LIBGL_ALWAYS_INDIRECT=1 dbus_status=$(service dbus status) if [[ $dbus_status = *&amp;#34;is not running&amp;#34;* ]]; then sudo service dbus --full-restart fi i3 To run WSL2 as root
-wsl.exe -d Ubuntu-20.</description>
+vim ~/src/scripts/i3launch.sh SHELLCopy #!/bin/zsh source ~/.zshrc # If not running interactively, don&amp;#39;t do anything [ -z &amp;#34;$PS1&amp;#34; ] &amp;amp;&amp;amp; return export DISPLAY=$(awk &amp;#39;/nameserver / {print $2; exit}&amp;#39; /etc/resolv.conf 2&amp;gt;/dev/null):0 export LIBGL_ALWAYS_INDIRECT=1 dbus_status=$(service dbus status) if [[ $dbus_status = *&amp;#34;is not running&amp;#34;* ]]; then sudo service dbus --full-restart fi i3 To run WSL2 as root</description>
     </item>
     
     <item>
@@ -802,20 +835,22 @@ wsl.exe -d Ubuntu-20.</description>
       <pubDate>Fri, 14 Jun 2019 15:03:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/doc-fzf/</guid>
-      <description>Fuzzy Search documentation from the CLI.
-See it in action here https://terminalizer.com/view/2c3935cf1418 Disclaimer This tool was built to learn FZF capabilities. Feel free to use it or extend it.
-Usage BASHCopy doc-fzf ansible doc-fzf ansible -q yum Installation BASHCopy pip3 install doc-fzf Verify your installation:
-BASHCopy doc-fzf -h usage: doc-fzf.py [-h] [-q QUERY] module_name doc-fzf. positional arguments: module_name Name of the module to search optional arguments: -h, --help show this help message and exit -q QUERY Query the docs Extending Doc-FZF doc-fzf is a modular application.</description>
+      <description>I built doc-fzf to learn how to use fzf. Type the name of a module, narrow down the matches and open the documentation from the terminal.
+Archive · 2019. The PyPI release is from 2019. I haven’t retested the original package on a current Python installation.
+Usage BASHCopy doc-fzf ansible doc-fzf ansible -q yum The original command accepted the following arguments.
+BASHCopy doc-fzf -h usage: doc-fzf.py [-h] [-q QUERY] module_name doc-fzf.</description>
     </item>
     
     <item>
-      <title>Generating a dynamic host inventory for ansible with Netbox</title>
+      <title>A missing group in my NetBox inventory script</title>
       <link>https://memo.mx/posts/pynetbox/</link>
       <pubDate>Thu, 10 Jan 2019 23:30:44 +0100</pubDate>
       
       <guid>https://memo.mx/posts/pynetbox/</guid>
-      <description>Usage:
-pip install pynetbox ansible ansible all -i hosts/env -m setup --tree /tmp/facts/env PYTHONCopy #!/opt/netbox/bin/python import argparse import json import os import sys import pynetbox import yaml import urllib3 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning) if sys.version_info &amp;lt; (3, 6): print(&amp;#34;Python 3.6 is required&amp;#34;) sys.exit(2) def to_json(in_dict): return json.dumps(in_dict, sort_keys=True, indent=4) def load_configuration(path=&amp;#34;/etc/ansible/netbox.yml&amp;#34;): &amp;#34;&amp;#34;&amp;#34; Load netbox configuration /etc/ansible/netbox.yml &amp;#34;&amp;#34;&amp;#34; try: with open(path, &amp;#34;r&amp;#34;) as fd: return yaml.safe_load(fd) except yaml.YAMLError as yml_error: print(yml_error) NETBOX_ENDPOINT = load_configuration()[&amp;#34;netbox_endpoint&amp;#34;] NETBOX_TOKEN = load_configuration()[&amp;#34;netbox_token&amp;#34;] if not NETBOX_ENDPOINT: raise OSError(&amp;#34;environmet var NETBOX_ENDPOINT not set&amp;#34;) if not NETBOX_TOKEN: raise OSError(&amp;#34;environmet var NETBOX_TOKEN not set&amp;#34;) nb = pynetbox.</description>
+      <description>Archive · 2019. I&amp;rsquo;ve withdrawn the original script. The proxy path indexed a group that didn&amp;rsquo;t exist.
+I was generating an Ansible inventory from NetBox. Each server had a role and a tenant. Hosts outside the management network needed a jump host, so the script collected those hosts under no_management and looked up the proxy&amp;rsquo;s virtual IP.
+The problem was in the next lookup.
+TEXTCopy Group created no_management Group looked up no_gmn Without a proxy address, that branch never ran.</description>
     </item>
     
     <item>
@@ -836,7 +871,8 @@ Knowing versus Understanding</description>
       
       <guid>https://memo.mx/posts/waju/</guid>
       <description>Waju or whatever is called is a game that until this day I don&amp;rsquo;t know from where it comes. But, is fun.
-Edit: The game is based on a German game called Mensch ärgere Dich nicht Goal The goal of the game is very simple:
+Edit: The game is based on a German game called Mensch ärgere Dich nicht
+Goal The goal of the game is very simple:
 Move your marbles for one lap from your home to your goal. Don&amp;rsquo;t worry about winning but don&amp;rsquo;t let anyone else win. Have fun. Board The board has six main components:</description>
     </item>
     
@@ -850,26 +886,25 @@ Move your marbles for one lap from your home to your goal. Don&amp;rsquo;t worry
     </item>
     
     <item>
-      <title>Linux on Huawei Matebook X Pro</title>
+      <title>Linux on my MateBook X Pro, power and disk readings</title>
       <link>https://memo.mx/posts/linux-matebook/</link>
       <pubDate>Tue, 04 Dec 2018 13:10:28 +0100</pubDate>
       
       <guid>https://memo.mx/posts/linux-matebook/</guid>
-      <description>This laptop has very decent specs :
-8th Generation Intel® Core™ i7-8550U processor GPU: NVIDIA® GeForce® MX150 with 2 GB GDDR5 / Intel® UHD Graphics 620 16 GB LPDDR3 2133 MHz BT 4.1 (compatible with 3.0 and 2.1+EDR) 512 GB NVMe PCIe SSD Don&amp;rsquo;t expect running workstation level workloads in this machine but it is a wonderful dev machine.
-Things I don&amp;rsquo;t like about the laptop Palm rejection on Linux Sound, it only outputs sound to two speakers on Linux and it has a werid noise under high volumes.</description>
+      <description>Archive · 2018 and 2019. These readings came from my MateBook X Pro. I&amp;rsquo;ve retired the driver and boot instructions.
+My MateBook had an Intel Core i7-8550U, integrated UHD Graphics 620 and an NVIDIA GeForce MX150. Changing which GPU I used made a bigger difference to the battery than I expected.
+Configuration Battery discharge NVIDIA graphics 12 to 17 W Intel graphics 4.5 to 6 W After the July 2019 kernel upgrade to 5.</description>
     </item>
     
     <item>
-      <title>Deploying OpenStack with Docker</title>
+      <title>Running OpenStack Queens in Docker</title>
       <link>https://memo.mx/posts/openstack-containers/</link>
       <pubDate>Sat, 05 May 2018 18:53:14 +0100</pubDate>
       
       <guid>https://memo.mx/posts/openstack-containers/</guid>
-      <description>Note This is a Work-In-Progress Document and the most up-to-date information is available at: github.com/memogarcia/openstack-deployer Deploying OpenStack using containers allows easy customisation and flexibility on how to deploy the platform for development, testing and production environments.
-Current deployment: stable/queens
-Host configuration The default configuration for this environment is composed by 3 main components that need to run on the host:
-Docker Libvirtd OpenVSwitch Docker will act as the control plane for OpenStack while the host will provide the hypervisor, network and storage.</description>
+      <description>Archive · 2018. This was a deployment of OpenStack Queens. The original repository and diagrams are no longer public, so I&amp;rsquo;ve retired the walkthrough.
+I ran the OpenStack control plane in Docker. The host still provided the hypervisor, networking and storage. That distinction mattered whenever I wanted to change a service without touching the machine underneath it.
+TEXTCopy Host Docker Keystone, Glance, Neutron, Nova, Cinder, Horizon libvirtd Virtual machines Open vSwitch Host networking The default setup used two networks.</description>
     </item>
     
     <item>
@@ -878,21 +913,21 @@ Docker Libvirtd OpenVSwitch Docker will act as the control plane for OpenStack w
       <pubDate>Mon, 05 Feb 2018 19:03:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/becoming-ca/</guid>
-      <description>A Certificate Authority or CA is an entity that signs digital certificates. These digital certificates are used to validate the connection while using secure mechanisms.
+      <description>Archive · 2018. These commands record a lab exercise from 2018. I haven’t revalidated the configuration for a current deployment.
+A Certificate Authority or CA is an entity that signs digital certificates. These digital certificates are used to validate the connection while using secure mechanisms.
 Generating a root CA We will use a root CA to create intermediate CA&amp;rsquo;s which are trusted to sign certificates on its behalf.
-First, prepare the environment.
-BASHCopy mkdir /root/ca &amp;amp;&amp;amp; cd /root/ca mkdir certs crl newcerts private chmod 700 private touch index.txt echo 1000 &amp;gt; serial Then download the template for /root/ca/openssl.</description>
+First, prepare the environment.</description>
     </item>
     
     <item>
-      <title>Pratai, event driven platform for OpenStack</title>
+      <title>Pratai, an event-driven platform for OpenStack</title>
       <link>https://memo.mx/posts/pratai/</link>
       <pubDate>Fri, 05 Jan 2018 19:08:55 +0100</pubDate>
       
       <guid>https://memo.mx/posts/pratai/</guid>
-      <description>Note This is a Work-In-Progress Document.
-Read the docs at memogarcia/pratai-docs Abstract Pratai provides an incredibly flexible and resilient platform to migrate workloads to the cloud that respond to events without having to manage any server or network.
-How it works The goal of Pratai is simple. Deploy &amp;ldquo;code&amp;rdquo; (disclaimer, from now on I will refer to code as functions), that will react to an event without worrying about anything else, the platform handles the execution.</description>
+      <description>Archive · 2018. This is the design I was working on for Pratai. The project repositories are no longer public.
+I wanted to upload a Python function to an OpenStack environment and tell it which event to listen for. A request could come from a webhook or a queue. The result of one function could become the input to the next.
+The awkward part was deciding when to tell the caller we were done.</description>
     </item>
     
   </channel>

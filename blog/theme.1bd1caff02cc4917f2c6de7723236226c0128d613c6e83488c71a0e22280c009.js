@@ -56,19 +56,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const pick = (table, t) => table[Math.round(clamp(t) * N)];
 
   /* t = 0 is noon, t = 1 is midnight. The ends match --sky-top and --sky-low in style.css. */
-  const VANISH = 0.57;
+  const TWILIGHT_POINT = 0.63;
   const skyStops = labs([
     [0.00, '#e8eef5'], [0.06, '#f4f1ea'], [0.20, '#fbe6bf'], [0.34, '#f9c78a'],
     [0.47, '#f2996b'], [0.58, '#d96c6f'], [0.68, '#a4507f'], [0.78, '#643f82'],
     [0.87, '#2f2e63'], [0.94, '#151b3b'], [1.00, '#090d1c'],
   ]);
   const SKY = ramp(skyStops);
-  /* Each line darkens, sinks into the sky, then comes back lit. */
-  const INK = ramp([
-    [0.00, '#141926'], [0.08, '#141926'], [0.30, '#3a2212'], [0.47, '#5c1f18'],
-    [VANISH, at(skyStops, VANISH)],
-    [0.67, '#ffd89b'], [0.79, '#ffcba6'], [0.90, '#e8ddd9'], [0.94, '#dde2ee'], [1.00, '#dde2ee'],
-  ]);
+  // Switch ink in one frame as the horizon passes each line. Never fade it into the sky.
+  const inkAt = t => t > TWILIGHT_POINT ? '#dde2ee' : '#141926';
   const SUN = ramp([[0, '#ee9e00'], [0.45, '#f0701f'], [0.7, '#e98a5b'], [1, '#e6d5a3']]);
   const ORB = ramp([[0, '#ee9e00'], [0.62, '#f25c1e'], [1, '#f25c1e']]);
 
@@ -187,20 +183,20 @@ document.addEventListener('DOMContentLoaded', () => {
     orb.style.visibility = p < SET + 0.04 ? 'visible' : 'hidden';
     orb.style.transform = `translate(${x}px, ${y}px) scale(${1 + 0.9 * fall})`;
     orb.style.setProperty('--orb', pick(ORB, p));
-    root.style.setProperty('--ink', pick(INK, tau(0.5, p)));
+    root.style.setProperty('--ink', inkAt(tau(0.5, p)));
     root.style.setProperty('--sun', pick(SUN, p));
     root.style.setProperty('--sun-o', 0);
     root.style.setProperty('--moon-o', clamp((p - 0.78) / 0.22));
-    root.style.colorScheme = p > VANISH ? 'dark' : 'light';
+    root.style.colorScheme = p > TWILIGHT_POINT ? 'dark' : 'light';
     for (const line of lines) {
       const t = tau((line.top - scrollY) / vh, p);
-      const ink = pick(INK, t);
+      const ink = inkAt(t);
       if (ink !== line.ink) line.el.style.color = line.ink = ink;
-      if (t > VANISH !== line.lit) line.el.classList.toggle('lit-line', (line.lit = t > VANISH));
+      if (t > TWILIGHT_POINT !== line.lit) line.el.classList.toggle('lit-line', (line.lit = t > TWILIGHT_POINT));
     }
   }
 
-  const DURATION = 2600;
+  const DURATION = 600;
   const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
   let u = theme === 'dark' ? 1 : 0;
   let goal = u;

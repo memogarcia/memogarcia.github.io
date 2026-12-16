@@ -2,7 +2,7 @@
 //
 // The glass holds the whole fast: full when it starts, empty at the goal, so
 // the waterline sits at the hour you are in. The lines etched on the front are
-// the hours, and the dashed ones are where the body changes fuel.
+// the hours and quarters of the selected duration.
 
 ((globalScope) => {
   const STORAGE_KEY = 'memo-tools-fasting-v1';
@@ -10,129 +10,19 @@
   const HOUR_MS = 3_600_000;
 
   const PRESETS = {
-    '12h': { id: '12h', label: '12:12', minutes: 12 * 60, note: '12:12. Eat inside a 12 hour window.' },
-    '14h': { id: '14h', label: '14:10', minutes: 14 * 60, note: '14:10. Eat inside a 10 hour window.' },
-    '16h': { id: '16h', label: '16:8', minutes: 16 * 60, note: '16:8. Eat inside an 8 hour window.' },
-    '18h': { id: '18h', label: '18:6', minutes: 18 * 60, note: '18:6. Eat inside a 6 hour window.' },
-    '20h': { id: '20h', label: '20:4', minutes: 20 * 60, note: '20:4. Eat inside a 4 hour window.' },
-    '24h': { id: '24h', label: 'OMAD', minutes: 24 * 60, note: 'OMAD. One meal a day, dinner to dinner.' },
-    '36h': { id: '36h', label: '36h', minutes: 36 * 60, note: 'Dinner, a whole day without food, then breakfast.' },
-    '48h': { id: '48h', label: '48h', minutes: 48 * 60, note: 'Two days. Water and electrolytes matter from here.' },
-    '72h': { id: '72h', label: '72h', minutes: 72 * 60, note: 'Three days. Check with a clinician before you start.' },
+    '12h': { id: '12h', label: '12:12', minutes: 12 * 60, note: 'The glass empties in 12 hours.' },
+    '14h': { id: '14h', label: '14:10', minutes: 14 * 60, note: 'The glass empties in 14 hours.' },
+    '16h': { id: '16h', label: '16:8', minutes: 16 * 60, note: 'The glass empties in 16 hours.' },
+    '18h': { id: '18h', label: '18:6', minutes: 18 * 60, note: 'The glass empties in 18 hours.' },
+    '20h': { id: '20h', label: '20:4', minutes: 20 * 60, note: 'The glass empties in 20 hours.' },
+    '24h': { id: '24h', label: 'OMAD', minutes: 24 * 60, note: 'The glass empties in 24 hours.' },
+    '36h': { id: '36h', label: '36h', minutes: 36 * 60, note: 'The glass empties in 36 hours.' },
+    '48h': { id: '48h', label: '48h', minutes: 48 * 60, note: 'The glass empties in 48 hours.' },
+    '72h': { id: '72h', label: '72h', minutes: 72 * 60, note: 'The glass empties in 72 hours.' },
   };
 
-  // Where the body changes fuel. Each one is a dashed line on the glass.
-  const PHASES = [
-    { id: 'digestion', from: 0, name: 'digestion' },
-    { id: 'glycogen', from: 4, name: 'glycogen' },
-    { id: 'ketosis', from: 12, name: 'ketosis' },
-    { id: 'autophagy', from: 24, name: 'autophagy' },
-    { id: 'extended', from: 48, name: 'deep fast' },
-  ];
-
-  const MILESTONE_HOURS = [4, 12, 16, 18, 24, 36, 48, 72];
-
-  const HOUR_BENEFITS = [
-    { hour: 0, phase: 'digestion', phaseLabel: 'Digestion', title: 'Meal digestion begins', fuel: 'Dietary carbs & fat', insulin: 'Rising', shift: 'Nutrient uptake', benefit: 'Food enters the stomach and upper intestine. Blood glucose begins rising as carbohydrates start breaking down.' },
-    { hour: 1, phase: 'digestion', phaseLabel: 'Digestion', title: 'Glucose absorption peaks', fuel: 'Dietary glucose', insulin: 'Peaking', shift: 'Energy storage', benefit: 'Pancreatic insulin rises to move absorbed glucose into muscle, liver, and fat cells while suppressing fat release.' },
-    { hour: 2, phase: 'digestion', phaseLabel: 'Digestion', title: 'Glycogen storage and protein uptake', fuel: 'Dietary glucose', insulin: 'High, tapering', shift: 'Glycogen synthesis', benefit: 'Muscle and liver top off glycogen reserves and absorb amino acids from your last meal.' },
-    { hour: 3, phase: 'digestion', phaseLabel: 'Digestion', title: 'Gastric emptying slows down', fuel: 'Late dietary nutrients', insulin: 'Descending', shift: 'Post-meal taper', benefit: 'Most simple carbohydrates have cleared the stomach, and insulin begins stepping down from its post-meal peak.' },
-
-    { hour: 4, phase: 'glycogen', phaseLabel: 'Glycogen Drawdown', title: 'Post-absorptive transition', fuel: 'Blood glucose + liver glycogen', insulin: 'Falling', shift: 'Glucagon rises', benefit: 'Gut nutrient delivery fades and the liver starts releasing stored glycogen to keep blood sugar steady.' },
-    { hour: 5, phase: 'glycogen', phaseLabel: 'Glycogen Drawdown', title: 'Insulin settles toward baseline', fuel: 'Liver glycogen', insulin: 'Trending low', shift: 'Storage switch closes', benefit: 'Lower insulin eases the brake on stored triglycerides, allowing early fat mobilization to warm up.' },
-    { hour: 6, phase: 'glycogen', phaseLabel: 'Glycogen Drawdown', title: 'Gut motility sweeps clean', fuel: 'Liver glycogen', insulin: 'Low', shift: 'Migrating motor complex', benefit: 'Housekeeping waves sweep residual food and bacteria down the small intestine, giving the upper gut a quiet break.' },
-    { hour: 7, phase: 'glycogen', phaseLabel: 'Glycogen Drawdown', title: 'Digestive workload drops', fuel: 'Liver glycogen + fatty acids', insulin: 'Low', shift: 'Resting gut', benefit: 'Less blood flow and metabolic effort go toward digestion, which often reduces post-meal sluggishness.' },
-    { hour: 8, phase: 'glycogen', phaseLabel: 'Glycogen Drawdown', title: 'Lipolysis begins contributing', fuel: 'Glycogen + free fatty acids', insulin: 'Low', shift: 'Fat release starts', benefit: 'Adipose tissue releases more free fatty acids into circulation so skeletal muscle can spare remaining glucose.' },
-    { hour: 9, phase: 'glycogen', phaseLabel: 'Glycogen Drawdown', title: 'Peripheral tissues shift to fat', fuel: 'Glycogen + fatty acids', insulin: 'Low', shift: 'Glucose sparing', benefit: 'Resting muscles lean more on fatty acids for fuel, preserving liver glycogen for the brain and red blood cells.' },
-    { hour: 10, phase: 'glycogen', phaseLabel: 'Glycogen Drawdown', title: 'Gluconeogenesis supports glucose', fuel: 'Glycogen + glycerol/amino acids', insulin: 'Low baseline', shift: 'Endogenous glucose', benefit: 'As liver glycogen thins out, the liver steps up gluconeogenesis to keep blood glucose stable without food.' },
-    { hour: 11, phase: 'glycogen', phaseLabel: 'Glycogen Drawdown', title: 'Fat mobilization accelerates', fuel: 'Fatty acids + waning glycogen', insulin: 'Low baseline', shift: 'Pre-ketosis ramp', benefit: 'Insulin rests near fasting baseline while fatty acid oxidation climbs toward the metabolic switch point.' },
-
-    { hour: 12, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Metabolic switch threshold', fuel: 'Free fatty acids + early ketones', insulin: 'Fasting baseline', shift: 'Glycogen low', benefit: 'For many adults, liver glycogen reaches low levels here and fat breakdown becomes the primary source of resting fuel.' },
-    { hour: 13, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Early ketone production starts', fuel: 'Fatty acids + BHB', insulin: 'Fasting baseline', shift: 'Hepatic ketogenesis', benefit: 'The liver converts surplus acetyl-CoA from fat oxidation into beta-hydroxybutyrate (BHB) for brain and heart fuel.' },
-    { hour: 14, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Fat oxidation climbs, hunger pulses pass', fuel: 'Fatty acids + rising ketones', insulin: 'Very low', shift: 'Ghrelin wave', benefit: 'Fat burning deepens. Hunger waves triggered by habit often peak for 15 to 20 minutes and fade when hydrated.' },
-    { hour: 15, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Measurable ketone lift for most fasts', fuel: 'Fat + ketones', insulin: 'Very low', shift: 'Cleaner fuel mix', benefit: 'Blood ketones rise above fed baseline, providing steady backup energy with fewer blood sugar swings.' },
-    { hour: 16, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: '16:8 daily intermittent threshold', fuel: 'Predominantly fat + ketones', insulin: 'Very low', shift: 'Steady lipolysis', benefit: 'Classic 16:8 target. Low insulin and steady fat oxidation support metabolic flexibility and calm focus.' },
-    { hour: 17, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Mild norepinephrine preserves alertness', fuel: 'Fat + ketones', insulin: 'Very low', shift: 'Alertness preserved', benefit: 'Gentle sympathetic tone helps maintain resting energy expenditure and mental sharpness despite no food intake.' },
-    { hour: 18, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Cellular cleanup signals rise', fuel: 'Fat + ketones', insulin: 'Very low', shift: 'AMPK rises, mTOR drops', benefit: 'Low energy availability activates AMPK and quiets mTOR, priming early cellular recycling alongside deeper fat burn.' },
-    { hour: 19, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Growth hormone pulses preserve lean mass', fuel: 'Fat + ketones', insulin: 'Very low', shift: 'HGH pulsatility', benefit: 'Higher growth hormone pulse amplitude supports fat mobilization while helping protect skeletal muscle protein.' },
-    { hour: 20, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: '20:4 milestone: deep fat reliance', fuel: 'Fatty acids + ketones', insulin: 'Very low', shift: 'Liver glycogen minimal', benefit: 'Liver glycogen is largely spent, so mobilized body fat and ketones cover almost all resting caloric demand.' },
-    { hour: 21, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Brain draws a larger share from ketones', fuel: 'Fatty acids + ketones', insulin: 'Very low', shift: 'Neural ketone use', benefit: 'Higher BHB availability reduces the brain\'s glucose requirement, easing pressure on amino acid breakdown.' },
-    { hour: 22, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Inflammatory signaling dips', fuel: 'Fatty acids + ketones', insulin: 'Very low', shift: 'Lower post-meal stress', benefit: 'With zero postprandial glucose spikes for nearly a day, circulating inflammatory cytokines tend to settle.' },
-    { hour: 23, phase: 'ketosis', phaseLabel: 'Fat & Ketone Shift', title: 'Approaching the 24-hour mark', fuel: 'Fatty acids + ketones', insulin: 'Very low', shift: 'Repair transition', benefit: 'Ketogenesis and cellular housekeeping build momentum as the digestive tract enjoys nearly a full day of rest.' },
-
-    { hour: 24, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: '24-hour (OMAD) milestone', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Autophagy active', benefit: 'Cellular recycling (autophagy) ramps up to break down worn organelles and misfolded proteins while ketones climb.' },
-    { hour: 25, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Extended gut rest and mucosal turnover', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Intestinal rest', benefit: 'A full day without digestive load reduces gut barrier friction and supports epithelial recovery.' },
-    { hour: 26, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'BHB acts as a signaling molecule', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Oxidative defense', benefit: 'Beyond fuel, beta-hydroxybutyrate signals antioxidant and stress-resistance gene pathways.' },
-    { hour: 27, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Elevated growth hormone supports lean tissue', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Protein sparing', benefit: 'Sustained growth hormone release shifts substrate preference away from protein breakdown toward adipose stores.' },
-    { hour: 28, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Intracellular lipid clearance deepens', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Insulin sensitivity', benefit: 'Liver and muscle cells clear stored ectopic fat droplets, supporting stronger insulin sensitivity when you next eat.' },
-    { hour: 29, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Day-one hunger often softens', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Appetite steadies', benefit: 'Steady ketones and flatter blood glucose frequently blunt acute hunger signals compared with hours 12 to 20.' },
-    { hour: 30, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Mitochondrial quality control', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Mitophagy active', benefit: 'Damaged mitochondria are tagged and recycled (mitophagy), favoring more efficient energy-producing networks.' },
-    { hour: 31, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Watch water and sodium balance', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Natriuresis check', benefit: 'Low insulin increases kidney sodium excretion; plain water plus electrolytes helps prevent fatigue or headaches.' },
-    { hour: 32, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Overwhelmingly fat-derived expenditure', fuel: 'Fatty acids + ketones', insulin: 'Minimal', shift: 'Deep fat oxidation', benefit: 'Lipolysis and ketogenesis supply the vast majority of resting energy needs while blood sugar stays tight.' },
-    { hour: 33, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'BDNF neuro-support pathways active', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'BDNF signaling', benefit: 'Ketones and mild metabolic stress promote brain-derived neurotrophic factor (BDNF), tied to synaptic resilience.' },
-    { hour: 34, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Overnight deep metabolic adaptation', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Calm autonomic tone', benefit: 'Maintaining sleep and hydration through day two keeps cortisol steadier and supports cellular maintenance.' },
-    { hour: 35, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Nutritional ketosis deepens', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Higher BHB range', benefit: 'Many adults cross higher ketone concentrations here (often around 1.0 mmol/L or above, varying by diet and activity).' },
-    { hour: 36, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: '36-hour milestone: sustained cellular renewal', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Full-day fast complete', benefit: 'Continuous low insulin and strong AMPK signaling keep autophagy and fat oxidation running smoothly.' },
-    { hour: 37, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Protein conservation tightens', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Nitrogen sparing', benefit: 'As brain tissues adapt further to ketone bodies, daily protein catabolism drops below day-one rates.' },
-    { hour: 38, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Adipose release stays steady', fuel: 'Fatty acids + ketones', insulin: 'Minimal', shift: 'Flat glycemic curve', benefit: 'Blood glucose remains remarkably flat without post-meal swings while fat stores fuel daily activity.' },
-    { hour: 39, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Antioxidant defenses stay upregulated', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Cellular resilience', benefit: 'Stress-response proteins help protect cells against reactive oxygen species during fat-heavy metabolism.' },
-    { hour: 40, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Hepatic fat burden eases', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Liver clearance', benefit: 'Extended fasting gives the liver space to clear stored triglycerides and restore tighter metabolic signaling.' },
-    { hour: 41, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Tissue-wide cleanup continues', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Lysosomal turnover', benefit: 'Autophagy across liver, muscle, and neural tissues continues clearing aging protein aggregates.' },
-    { hour: 42, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Mental clarity when electrolytes hold', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Ketone-fueled focus', benefit: 'Many report calm mental steadiness at this stage, provided sodium, potassium, and fluids are kept balanced.' },
-    { hour: 43, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Glycerol sustains essential glucose', fuel: 'Ketones + fat + glycerol', insulin: 'Minimal', shift: 'Minimal muscle draw', benefit: 'Fat breakdown supplies glycerol backbones to cover essential glucose without leaning heavily on muscle tissue.' },
-    { hour: 44, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Digestive enzyme demand stays quiet', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Deep GI rest', benefit: 'Digestive secretions remain minimal, letting the gut lining stay calm prior to eventual refeeding.' },
-    { hour: 45, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Growth hormone pulses stay elevated', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Tissue defense', benefit: 'Counter-regulatory hormones help preserve lean structure as you approach two full days.' },
-    { hour: 46, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Leukocyte energy conservation shifts', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Immune signaling', benefit: 'Lower IGF-1 and PKA signaling begin nudging white blood cell turnover toward conservation and renewal.' },
-    { hour: 47, phase: 'autophagy', phaseLabel: 'Autophagy & Repair', title: 'Approaching the 48-hour threshold', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Electrolyte check', benefit: 'Check hydration, sodium, and how you feel physically before continuing into a third fasting day.' },
-
-    { hour: 48, phase: 'extended', phaseLabel: 'Extended Fast', title: '48-hour milestone: low IGF-1 and deep repair', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'IGF-1 reduced', benefit: 'Two days in, baseline insulin and IGF-1 drop substantially, keeping cellular maintenance prioritized over growth.' },
-    { hour: 49, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Repair mode holds over anabolic growth', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Low mTOR/IGF-1', benefit: 'Low IGF-1 signaling reduces proliferative pressure and favors cellular stress-resistance programs.' },
-    { hour: 50, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Brain ketone share rises further', fuel: 'High ketones + fatty acids', insulin: 'Minimal', shift: 'Deep keto-adaptation', benefit: 'Neural tissues cover a large majority of energy demand with ketones, conserving remaining protein reserves.' },
-    { hour: 51, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Inflammatory tone remains quiet', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Low oxidative load', benefit: 'Absence of dietary inflammatory triggers and steady BHB signaling help keep baseline inflammation low.' },
-    { hour: 52, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Keep exertion gentle', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Gentle movement', benefit: 'Light walking and mobility feel good here, while high-intensity training is better saved until after refeeding.' },
-    { hour: 53, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Prolonged immune signaling adjustments', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'White cell turnover', benefit: 'Extended nutrient scarcity continues signaling older immune cells to clear out in readiness for renewal.' },
-    { hour: 54, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Listen closely to physical cues', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Safety check-in', benefit: 'At 54 hours, persistent dizziness, palpitations, or weakness are clear signals to stop and refeed slowly.' },
-    { hour: 55, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Steady hepatic ketogenesis', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Liver fat export', benefit: 'The liver cleanly converts mobilized adipose fatty acids into circulating ketones at a stable multi-day pace.' },
-    { hour: 56, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Ketones settle toward multi-day plateau', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Ketone plateau', benefit: 'In clinical fasting studies, blood ketones often climb toward 2 to 4 mmol/L around day two to three.' },
-    { hour: 57, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Sustained intracellular recycling', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Deep autophagy', benefit: 'Lysosomal turnover continues clearing damaged cellular debris while nutrient-sensing pathways stay quiet.' },
-    { hour: 58, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Intestinal stem cell readiness', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Gut priming', benefit: 'Animal and organoid fasting research points to heightened intestinal stem cell readiness for post-fast renewal.' },
-    { hour: 59, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Stand up slowly and stay hydrated', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Blood pressure care', benefit: 'Lower blood volume from water and sodium loss makes slow posture changes and electrolytes important.' },
-    { hour: 60, phase: 'extended', phaseLabel: 'Extended Fast', title: '60-hour mark: fat-adapted fasting state', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Full lipid reliance', benefit: 'Two and a half days without calories leaves exogenous glucose long gone and lipid metabolism fully dominant.' },
-    { hour: 61, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Cellular defense programs remain active', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Stress-resistance', benefit: 'Continued low insulin and IGF-1 keep maintenance and antioxidant genes active without dietary interruption.' },
-    { hour: 62, phase: 'extended', phaseLabel: 'Extended Fast', title: 'High protein conservation efficiency', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Muscle sparing', benefit: 'Endogenous glucose demand stays low enough that lean tissue breakdown remains tightly conserved.' },
-    { hour: 63, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Steady neural ketone oxidation', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Cognitive steadiness', benefit: 'Efficient brain uptake of acetoacetate and BHB supports alertness late into day three.' },
-    { hour: 64, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Prolonged oxidative and inflammatory calm', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Systemic quiet', benefit: 'Systemic inflammatory markers often bottom out relative to baseline when hydration and sleep remain solid.' },
-    { hour: 65, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Plan a gentle refeeding meal', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Refeed planning', benefit: 'Prepare light broth, cooked vegetables, or small protein portions rather than a large sugar- or fat-heavy meal.' },
-    { hour: 66, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Digestive enzymes sit downregulated', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Protect gut comfort', benefit: 'Because stomach acid and digestive enzymes have scaled down, breaking the fast slowly prevents cramping.' },
-    { hour: 67, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Final stretch of a 3-day fast', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Warmth & rest', benefit: 'Mild chilliness is common as energy conserves; dress warmly and avoid strenuous output.' },
-    { hour: 68, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Deep lipid mobilization continues', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Sustained ketosis', benefit: 'Fatty acid release and ketone synthesis stay steady while insulin sits near its physiological floor.' },
-    { hour: 69, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Immune renewal signaling deepens', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Hematopoietic cue', benefit: 'Prolonged low PKA and IGF-1 signaling primes hematopoietic stem cell renewal upon careful refeeding.' },
-    { hour: 70, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Two hours from the 72-hour mark', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Transition readiness', benefit: 'Have broth or a gentle first bite ready so ending the fast stays unhurried and controlled.' },
-    { hour: 71, phase: 'extended', phaseLabel: 'Extended Fast', title: 'Final hour toward 72 hours', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Peak multi-day state', benefit: 'Cellular recycling, ketone fuel use, and immune reset signaling sit at multi-day depth.' },
-    { hour: 72, phase: 'extended', phaseLabel: 'Extended Fast', title: '72-hour milestone: prolonged fast complete', fuel: 'Ketones + fatty acids', insulin: 'Minimal', shift: 'Stem cell & autophagy cue', benefit: 'Deep ketosis, sustained autophagy, and immune renewal signaling. Refeed slowly and consult a doctor before going past 72 hours.' },
-  ];
-
-  function getHourBenefit(hour) {
-    const safeHour = Math.max(0, Math.floor(Number(hour) || 0));
-    if (safeHour < HOUR_BENEFITS.length) {
-      return HOUR_BENEFITS[safeHour];
-    }
-    return {
-      hour: safeHour,
-      phase: 'extended',
-      phaseLabel: 'Extended Fast',
-      title: `Hour ${safeHour}: multi-day extended fasting`,
-      fuel: 'Ketones + fatty acids',
-      insulin: 'Minimal',
-      shift: 'Medical supervision advised',
-      benefit: 'Deep ketosis and cellular maintenance continue past 72 hours. Prioritize electrolytes, break the fast gradually, and fast beyond 3 days only with medical guidance.',
-    };
-  }
-
-  function phaseAt(hour) {
-    let found = PHASES[0];
-    for (const p of PHASES) if (hour >= p.from) found = p;
-    return found;
+  function quarterAt(elapsedMs, goalMs) {
+    return Math.min(4, Math.floor(4 * elapsedMs / goalMs));
   }
 
   function clampTotalGoalMinutes(totalMinutes) {
@@ -263,11 +153,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       PRESETS,
-      PHASES,
-      HOUR_BENEFITS,
-      MILESTONE_HOURS,
-      getHourBenefit,
-      phaseAt,
+      quarterAt,
       clampTotalGoalMinutes,
       clampGoalMinutes,
       formatGoalLabel,
@@ -560,9 +446,8 @@
   let quietTimer = 0;
   let anim = null;
   let lastHour = -1;
-  let lastPhase = null;
+  let lastQuarter = null;
   let lastFavicon = '';
-  let marked = { now: null, goal: null };
   let renderedGoal = null;
   const reduceMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -822,19 +707,12 @@
     etchTick(m, goalY, 13);
     labelAt(hrs, goalY - 1, formatGoalLabel(state.goalMinutes), 'etch-goal');
 
-    // Phase lines and their names, on the far right of the face.
-    for (let i = 0; i < PHASES.length; i++) {
-      const p = PHASES[i];
-      if (p.from >= hrs) break;
-      const y = hourToY(p.from, hrs);
-      const next = i + 1 < PHASES.length ? Math.min(PHASES[i + 1].from, hrs) : hrs;
-      const band = hourToY(next, hrs) - y;
-      if (p.from > 0) svg('path', { class: 'etch-phase', d: frontArc(y, innerHalf(y) - 1) }, m);
-      if (band >= 13) {
-        const a = outerHalf(y);
-        const x = G.cx + a - 9;
-        etchText(m, x, onFront(y, a, x - 22 - G.cx) + 11, p.name, { anchor: 'end', cls: 'etch-name' });
-      }
+    for (let quarter = 1; quarter < 4; quarter++) {
+      const y = hourToY(hrs * quarter / 4, hrs);
+      svg('path', { class: 'etch-phase', d: frontArc(y, innerHalf(y) - 1) }, m);
+      const a = outerHalf(y);
+      const x = G.cx + a - 9;
+      etchText(m, x, onFront(y, a, x - 22 - G.cx) + 11, `${quarter * 25}%`, { anchor: 'end', cls: 'etch-name' });
     }
 
     els.glass.setAttribute('aria-valuemax', String(Math.max(72, Math.ceil(hrs))));
@@ -896,20 +774,25 @@
 
   function renderCard(prog, now = Date.now()) {
     const h = shownHour(prog);
-    const info = getHourBenefit(h);
     const hrs = goalHours();
-    els.cardHour.textContent = `Hour ${h}`;
-    els.cardPhase.textContent = info.phaseLabel;
-    els.cardTitle.textContent = info.title;
-    els.cardText.textContent = info.benefit;
-    els.cardMeta.textContent = `Fuel: ${info.fuel} · Insulin: ${info.insulin} · ${info.shift}`;
+    const goalPreview = !prog && state.previewHour === null && state.pinnedHour === null;
+    const minutes = goalPreview ? state.goalMinutes : h * 60;
+    const start = prog ? state.startTime : (state.plannedStartTime || now);
+    const delta = state.goalMinutes - minutes;
+    const label = goalPreview && minutes % 60 ? formatGoalLabel(minutes) : `Hour ${h}`;
+    els.cardHour.textContent = label;
+    els.cardPhase.textContent = prog ? 'Timer' : 'Preview';
+    els.cardTitle.textContent = clockLabel(start + minutes * 60_000, now);
+    els.cardText.textContent = delta === 0 ? 'The glass is empty at this mark.'
+      : `${formatDurationShort(Math.abs(delta) * 60_000)} ${delta > 0 ? 'before' : 'after'} the goal.`;
+    els.cardMeta.textContent = `Start ${clockLabel(start, now)} · Goal ${formatGoalLabel(state.goalMinutes)}`;
 
     let when = '';
     if (prog) {
       if (h === prog.currentHour) when = 'now';
       else if (h < prog.currentHour) when = `${formatDurationShort(now - (state.startTime + h * HOUR_MS))} ago`;
       else when = `in ${formatDurationShort(state.startTime + h * HOUR_MS - now)}`;
-    } else if (h === Math.round(hrs)) {
+    } else if (delta === 0) {
       when = 'at the goal';
     } else if (h > hrs) {
       when = 'past the goal';
@@ -930,22 +813,7 @@
     if (parts.probe) parts.probe.setAttribute('d', h <= hrs ? frontArc(y, innerHalf(y)) : '');
 
     els.glass.setAttribute('aria-valuenow', String(h));
-    els.glass.setAttribute('aria-valuetext', `Hour ${h}. ${info.title}`);
-  }
-
-  function markNotes(prog) {
-    const now = prog ? Math.min(72, prog.currentHour) : null;
-    const goal = Number.isInteger(goalHours()) && goalHours() <= 72 ? goalHours() : null;
-    if (marked.now !== now) {
-      if (marked.now !== null) $(`h-${marked.now}`).classList.remove('is-now');
-      if (now !== null) $(`h-${now}`).classList.add('is-now');
-      marked.now = now;
-    }
-    if (marked.goal !== goal) {
-      if (marked.goal !== null) $(`h-${marked.goal}`).classList.remove('is-goal');
-      if (goal !== null) $(`h-${goal}`).classList.add('is-goal');
-      marked.goal = goal;
-    }
+    els.glass.setAttribute('aria-valuetext', `${label}. ${els.cardTitle.textContent}. ${els.cardText.textContent}`);
   }
 
   // ── Readout ─────────────────────────────────────────────
@@ -972,12 +840,11 @@
 
     if (prog) {
       const level = waterLevel(prog.elapsedMs, prog.goalMs);
-      const phase = phaseAt(prog.currentHour);
-      body.dataset.phase = phase.id;
+      const quarter = quarterAt(prog.elapsedMs, prog.goalMs);
       body.classList.toggle('dry', prog.goalReached);
       if (!anim) drawWater(level);
 
-      els.phase.textContent = prog.goalReached ? 'empty · goal reached' : `${phase.name} · hour ${prog.currentHour}`;
+      els.phase.textContent = prog.goalReached ? 'empty · goal reached' : `${Math.floor(prog.pct)}% · hour ${prog.currentHour}`;
       const goalAt = state.startTime + prog.goalMs;
       if (state.displayMode === 'remaining') {
         els.time.textContent = prog.goalReached ? `+${formatHMS(prog.pastGoalMs)}` : formatHMS(prog.remainingMs);
@@ -998,9 +865,9 @@
         : `${Math.floor(prog.elapsedMs / HOUR_MS)}h ${pad2(Math.floor((prog.elapsedMs % HOUR_MS) / 60_000))}m · Fasting`;
       renderFavicon(level, true);
 
-      // A tap on the glass when the body changes fuel, two at the goal.
-      if (lastPhase !== null && phase.id !== lastPhase && !prog.goalReached) sound.clink(level, 0, 1, true);
-      lastPhase = phase.id;
+      // A tap on the glass at each quarter, two at the goal.
+      if (lastQuarter !== null && quarter !== lastQuarter && !prog.goalReached) sound.clink(level, 0, 1, true);
+      lastQuarter = quarter;
       if (prog.goalReached && !state.goalNotified) {
         state.goalNotified = true;
         persist();
@@ -1008,13 +875,9 @@
         notifyGoal();
         announce(`Goal of ${goalLabel} reached.`);
       }
-      if (prog.currentHour !== lastHour) {
-        lastHour = prog.currentHour;
-        markNotes(prog);
-      }
+      lastHour = prog.currentHour;
     } else {
       body.classList.remove('dry');
-      body.dataset.phase = 'digestion';
       if (!anim) drawWater(0);
       const planned = state.plannedStartTime && state.plannedStartTime < now ? state.plannedStartTime : null;
       const goalAt = (planned || now) + state.goalMinutes * 60_000;
@@ -1026,8 +889,7 @@
       document.title = BASE_TITLE;
       renderFavicon(0, false);
       lastHour = -1;
-      lastPhase = null;
-      markNotes(null);
+      lastQuarter = null;
     }
 
     // The start button says when.
@@ -1178,7 +1040,7 @@
     const prog = computeFastProgress(start, state.goalMinutes, now);
     state.goalNotified = prog.goalReached;
     lastHour = prog.currentHour;
-    lastPhase = phaseAt(prog.currentHour).id;
+    lastQuarter = quarterAt(prog.elapsedMs, prog.goalMs);
     const target = waterLevel(prog.elapsedMs, prog.goalMs);
     const seconds = 0.9 + 1.7 * target;
     sound.ensure();
@@ -1267,7 +1129,7 @@
       const prog = computeFastProgress(next, state.goalMinutes, now);
       state.goalNotified = prog.goalReached;
       lastHour = -1;
-      lastPhase = phaseAt(prog.currentHour).id;
+      lastQuarter = quarterAt(prog.elapsedMs, prog.goalMs);
       const after = waterLevel(prog.elapsedMs, prog.goalMs);
       animateLevel(before, after, Math.min(1.4, Math.abs(after - before) * 3), false, () => {});
     } else {
@@ -1559,7 +1421,7 @@
     const prog = progress();
     if (prog) {
       lastHour = prog.currentHour;
-      lastPhase = phaseAt(prog.currentHour).id;
+      lastQuarter = quarterAt(prog.elapsedMs, prog.goalMs);
       if (prog.goalReached) state.goalNotified = true;
     }
   }
