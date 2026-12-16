@@ -164,8 +164,9 @@ def check_indexes():
     featured = {link.hostname for link in pages[''].links}
     assert {'networksbyanalogy.com', 'midflight.dev', 'mooomooo.app'} <= featured
     assert '/archives/' in paths[''] and '/archives/' in paths['posts']
-    assert '/cv.pdf' in paths['about'] and '/license.txt' in paths['about']
-    assert (root / 'cv.pdf').read_bytes().startswith(b'%PDF-')
+    assert '/license.txt' in paths['about']
+    assert '/cv.pdf' not in paths['about']
+    assert not (root / 'cv.pdf').exists(), 'Private CV must not be published'
     assert '/saas-release-checklist.md' in {
         url.path for url in Page((root / 'posts/saas-template/index.html').read_text()).links
     }

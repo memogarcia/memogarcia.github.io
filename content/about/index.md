@@ -6,7 +6,7 @@ draft: false
 
 I'm Guillermo Ramirez Garcia. Most people call me Memo. I'm a software engineer, founder and author living in Japan.
 
-[cv@memo.mx](mailto:cv@memo.mx) · [LinkedIn](https://www.linkedin.com/in/guillermo-ramirez-garcia/) · <a href="/cv.pdf" download="Guillermo-Ramirez-Garcia-CV.pdf">Download my CV (PDF)</a>
+[cv@memo.mx](mailto:cv@memo.mx) · [LinkedIn](https://www.linkedin.com/in/guillermo-ramirez-garcia/)
 
 ## Why I wrote a book about networks
 
