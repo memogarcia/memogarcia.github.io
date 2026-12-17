@@ -1,0 +1,53 @@
+  <div class="finder-wrap">
+    <div class="query">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+      <input type="text" enterkeyhint="search" id="query" role="combobox" aria-label="Search titles and passages" aria-controls="matches" aria-autocomplete="list" aria-expanded="true" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="Search titles and passages…">
+      <button class="erase" hidden>Clear</button>
+      <button class="dismiss" aria-label="Close search"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    </div>
+    <div class="facets" role="group" aria-label="Filter results">
+      <button data-kind="" aria-pressed="true">All</button>
+      <button data-kind="Post" aria-pressed="false">Posts</button>
+      <button data-kind="Lab" aria-pressed="false">Labs</button>
+      <button data-kind="Story" aria-pressed="false">Stories</button>
+      <button data-kind="Tool" aria-pressed="false">Tools</button>
+      <button data-kind="Project" aria-pressed="false">Projects</button>
+    </div>
+    <div class="loading" role="status" hidden>
+      <p>Loading search…</p>
+      <div hidden><button class="retry">Try again</button><a href="/archives/">Browse the archive</a></div>
+    </div>
+    <div class="find-main" hidden>
+      <div class="matches-col">
+        <div class="match-summary">
+          <span class="total" role="status" aria-live="polite"></span>
+          <button class="order" hidden>Newest first</button>
+        </div>
+        <div id="matches" role="listbox" aria-label="Search results"></div>
+      </div>
+      <div class="preview-col">
+        <button class="return-list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12 14 19"/></svg>Results</button>
+        <div class="preview-scroll">
+          <div class="metadata"></div>
+          <h2><a class="preview-title"></a></h2>
+          <div class="hit-nav">
+            <span class="hit-counter" aria-live="polite"></span>
+            <button class="hit-prev" aria-label="Previous passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12 14 19"/></svg></button>
+            <button class="hit-next" aria-label="Next passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12 14 19"/></svg></button>
+          </div>
+          <div class="hit-heading" hidden></div>
+          <p class="passage"></p>
+        </div>
+        <a class="go"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M6 5H19V18"/></svg></a>
+      </div>
+      <div class="no-hits" hidden>
+        <h2>No matches</h2>
+        <p></p>
+        <button class="reset-search"></button>
+      </div>
+    </div>
+    <div class="suggest" aria-label="Suggested searches">
+      <span>Try</span><button>Coding agents</button><button>Kubernetes</button><button>Gemma 4</button><button>GitOps</button>
+    </div>
+    <div class="find-hints"><span><kbd>↑</kbd><kbd>↓</kbd> Select</span><span><kbd>↵</kbd> Open</span><span><kbd>esc</kbd> Close</span><span>Use quotes for a phrase or add a year.</span></div>
+  </div>

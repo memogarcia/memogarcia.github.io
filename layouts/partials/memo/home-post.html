@@ -1,0 +1,6 @@
+{{- $date := .Date.Format "2006-01-02T15:04:05Z07:00" -}}
+<li>
+  <a href="{{ .RelPermalink }}">{{ partial "memo/title.html" .Title }}</a>
+  <time datetime="{{ $date }}">{{ .Date.Format "2 Jan 2006" }}</time>
+  <button class="visit" hidden><svg aria-hidden="true"><use href="#clock"/></svg><span>{{ .Date.Format "15:04" }}</span></button>
+</li>

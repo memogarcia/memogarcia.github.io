@@ -1,12 +1,8 @@
 {{ define "main" }}
-<main id="main" class="article-main">
-  <header class="article-heading"><h1>{{ .Title }}</h1></header>
-  <div class="search">
-    <label for="search-input">Search posts</label>
-    <input id="search-input" class="search-input" type="search" autocomplete="off" data-index="{{ "index.json" | relURL }}" aria-describedby="search-status">
-    <p id="search-status" role="status"></p>
-    <ol id="search-results" class="search-results" aria-label="Search results"></ol>
-    <noscript><p>Search needs JavaScript. <a href="{{ "archives/" | relURL }}">Browse the archive</a>.</p></noscript>
+<main id="main" class="search-page">
+  <h1>{{ .Title }}</h1>
+  <div id="search-page">
+    <p>Browse <a href="{{ "archives/" | relURL }}">the archive</a> or <a href="{{ "posts/" | relURL }}">writing by topic</a>.</p>
   </div>
 </main>
 {{ end }}

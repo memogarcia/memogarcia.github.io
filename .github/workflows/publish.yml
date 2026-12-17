@@ -35,6 +35,9 @@ jobs:
       - name: Build Hugo site
         run: hugo --minify
 
+      - name: Build search from published pages
+        run: python3 scripts/build-search.py public
+
       - name: Check generated site
         run: python3 scripts/check-site.py public
 

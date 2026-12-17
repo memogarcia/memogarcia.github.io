@@ -1,5 +1,5 @@
 baseURL: "https://memo.mx"
-title: Memo Garcia
+title: Memo García
 theme: PaperMod # Fallback helpers and shortcodes; site layouts own the presentation.
 
 publishDir: public
@@ -94,8 +94,8 @@ related:
 
 params:
   env: production
-  description: "Memo Garcia is a software engineer, founder and author in Japan. He writes about developer platforms, incident drills and reviewing AI agents’ work."
-  author: "Memo Garcia"
+  description: "Memo García is a software engineer, founder and author in Japan. He writes about developer platforms, incident drills and reviewing AI agents’ work."
+  author: "Memo García"
   keywords: ["platform engineering", "site reliability", "developer experience", "AI agents", "networking"]
   
   # SEO & Open Graph
@@ -107,7 +107,7 @@ params:
   schema:
     publisherType: Person
     siteType: Blog
-    alternateName: ["Guillermo Ramirez Garcia", "Guillermo García"]
+    alternateName: ["Guillermo Ramirez García", "Guillermo García"]
     sameAs:
       - "https://www.linkedin.com/in/guillermo-ramirez-garcia/"
       - "https://mastodon.social/@__warlord__"
@@ -138,6 +138,17 @@ params:
     repo_id: MDEwOlJlcG9zaXRvcnkyNjA4NjIzOTE=
     category: Announcements
     category_id: DIC_kwDOD4xxt84DHK5Q
+
+  projects:
+    - title: Networks by Analogy
+      url: https://networksbyanalogy.com/
+      description: The networking book I wish I’d had at university.
+    - title: Midflight
+      url: https://midflight.dev/
+      description: Practice being on call without breaking production.
+    - title: Birb
+      url: https://github.com/memogarcia/birb
+      description: A Mac editor for notes, code, and side-by-side Git diffs.
 
   homeInfoParams:
     Title: "いらっしゃいませ"

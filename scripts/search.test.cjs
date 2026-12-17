@@ -1,61 +1,100 @@
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { runInNewContext } = require('node:vm');
+const {buildSync} = require('esbuild');
+const {runInNewContext} = require('node:vm');
+const {join} = require('node:path');
 
-(async () => {
-  let search, fail = false, requests = 0;
-  const input = { value: '', dataset: { index: '/index.json' }, addEventListener: (_, fn) => { search = fn; } };
-  const status = { append(link) { this.link = link; } };
-  const results = { children: [], replaceChildren() { this.children = []; }, append(node) { this.children.push(node); } };
-  runInNewContext(readFileSync(`${__dirname}/../assets/blog/search.js`, 'utf8'), {
-    URL,
-    document: {
-      querySelector: id => ({ '#search-input': input, '#search-status': status, '#search-results': results })[id],
-      createElement: () => ({ children: [], append(node) { this.children.push(node); } }),
-    },
-    fetch: async () => {
-      requests++;
-      return { ok: !fail, json: async () => [{ title: '<b>Focus</b>', content: 'Just say no.', permalink: 'https://memo.mx/posts/focus/' }] };
+const bundle = buildSync({
+  entryPoints: [join(__dirname, '../assets/blog/search.js')],
+  loader: {'.html':'text'}, bundle:true, write:false, target:'es2020',
+}).outputFiles[0].text;
+
+const pages = [
+  {kind:'Post', title:'<b>Focus</b>', url:'/posts/focus/', date:'2025-08-11', blocks:[['Just say no.']]},
+  {kind:'Lab', title:'Kubernetes', url:'/posts/lab/', date:'2026-04-12', blocks:[
+    ['A cluster with Istio.', 'config', ''], ['An Istio demo with a local cluster.', 'demo', ''],
+  ]},
+  {kind:'Story', title:'A story', url:'/stories/page/', date:'2025-08-01', blocks:[['Memo García on Kubernetes.']]},
+  {kind:'Project', title:'Birb', url:'https://github.com/memogarcia/birb', date:'', blocks:[['Notes and Git diffs.']]},
+];
+
+function mount(inline=false) {
+  const nodes = new Map();
+  const part = key => {
+    if(!nodes.has(key)) nodes.set(key,element());
+    return nodes.get(key);
+  };
+  function element() {
+    return {
+      children:[],dataset:{},value:'',classList:{remove(){},toggle(){}},
+      replaceChildren(...items){this.children=items},
+      append(item){if(item.fragment)this.children.push(...item.children);else this.children.push(item)},
+      addEventListener(key,fn){this['on'+key]=fn},
+      setAttribute(key,v){this[key]=v}, removeAttribute(key){delete this[key]},
+      focus(){}, select(){}, showModal(){this.open=true},
+      querySelector:part, querySelectorAll:()=>[],
+      get textContent(){return this.children.map(c=>typeof c==='string'?c:c.textContent).join('')},
+      set textContent(value){this.children=[value]},
+    };
+  }
+  const state={requests:0,fail:false,part};
+  const doc=Object.assign(element(),{
+    body:element(),createElement:element,
+    createDocumentFragment:()=>({...element(),fragment:true}),
+    querySelector:key=>{
+      if(key==='.site-header'||(key==='#search-page'&&!inline))return null;
+      return part(key);
     },
   });
-  await search();
-  assert.equal(requests, 0);
-  fail = true; input.value = 'focus'; await search();
-  assert.match(status.textContent, /could not load/);
-  assert.equal(status.link.href, '/archives/');
-  assert.equal(status.link.textContent, 'Browse the archive');
-  fail = false; await search();
-  assert.equal(status.textContent, '1 result');
-  assert.equal(results.children[0].children[0].textContent, '<b>Focus</b>');
-  assert.equal(results.children[0].children[0].href, '/posts/focus/');
-  input.value = 'JUST SAY'; await search();
-  assert.equal(status.textContent, '1 result');
-  input.value = 'absent'; await search();
-  assert.equal(results.children.length, 0);
-  assert.equal(status.textContent, '0 results');
-  assert.equal(requests, 2);
-
-  // Verify ?q= query parameter pre-fills and searches on load
-  const qInput = { value: '', dataset: { index: '/index.json' }, addEventListener() {} };
-  const qStatus = {};
-  const qResults = { children: [], replaceChildren() { this.children = []; }, append(node) { this.children.push(node); } };
-  runInNewContext(readFileSync(`${__dirname}/../assets/blog/search.js`, 'utf8'), {
-    URL,
-    URLSearchParams,
-    window: { location: { search: '?q=focus' } },
-    document: {
-      querySelector: id => ({ '#search-input': qInput, '#search-status': qStatus, '#search-results': qResults })[id],
-      createElement: () => ({ children: [], append(node) { this.children.push(node); } }),
+  runInNewContext(bundle,{
+    URL,URLSearchParams,document:doc,matchMedia:()=>({matches:false}),
+    location:new URL(inline?'https://memo.mx/search/?q=focus':'https://memo.mx/'),
+    history:{replaceState(){}},
+    fetch:async path=>{
+      assert.equal(path,'/search/index.json');
+      state.requests++;
+      return {ok:!state.fail,json:async()=>pages};
     },
-    fetch: async () => ({
-      ok: true,
-      json: async () => [{ title: 'Focus', content: 'Just say no.', permalink: 'https://memo.mx/posts/focus/' }],
-    }),
   });
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(qInput.value, 'focus');
-  assert.equal(qStatus.textContent, '1 result');
-  assert.equal(qResults.children[0].children[0].href, '/posts/focus/');
+  return state;
+}
+const turn = () => new Promise(resolve=>setImmediate(resolve));
 
-  console.log('Search matching, safe titles, empty states, query param init, and failure/retry checks passed.');
-})();
+(async()=>{
+  const app=mount(), {part}=app;
+  const input=part('#query'), open=()=>part('.site-header .search').onclick({preventDefault(){}});
+  const type=q=>{input.value=q;input.oninput({})};
+  const status=()=>part('.total').textContent;
+  assert.equal(app.requests,0);
+  app.fail=true;open();await turn();
+  assert.match(part('.loading p').textContent,/could not load/);
+  assert.equal(part('.loading div').hidden,false);
+  assert.match(bundle,/href=["']?\/archives\//);
+  app.fail=false;part('.retry').onclick();await turn();
+  assert.equal(status(),'4 results');
+  type('focus');
+  assert.equal(status(),'1 result');
+  assert.equal(part('.preview-title').textContent,'<b>Focus</b>');
+  assert.equal(part('.preview-title').innerHTML,undefined);
+  assert.equal(part('.go').href,'/posts/focus/');
+  type('JUST SAY');
+  assert.equal(status(),'1 result');
+  assert.match(part('.go').href,/#:~:text=Just%20say%20no/);
+  type('absent');
+  assert.equal(part('#matches').children.length,0);
+  assert.equal(status(),'0 results');
+  type('kubernets');assert.equal(status(),'2 results');
+  assert.equal(part('.preview-title').textContent,'Kubernetes');
+  type('garcia k8s 2025');assert.equal(status(),'1 result');
+  assert.equal(part('.preview-title').textContent,'A story');
+  type('cluster istio');
+  assert.match(part('.go').href,/#config:~:text=/);
+  part('.hit-next').onclick();
+  assert.match(part('.go').href,/#demo:~:text=/);
+  type('"cluster istio"');assert.equal(status(),'0 results');
+  type('birb');assert.equal(part('.go').href,'https://github.com/memogarcia/birb');
+  assert.equal(app.requests,2);
+  const direct=mount(true);await turn();
+  assert.equal(direct.part('#query').value,'focus');
+  assert.equal(direct.part('.total').textContent,'1 result');
+  console.log('Search retry, safe titles, links, dates, matching, ranking, passages and query URLs passed.');
+})().catch(err=>{console.error(err);process.exitCode=1});

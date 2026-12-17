@@ -1,4 +1,5 @@
-<footer class="site-footer">
+<footer class="site-footer{{ if .IsHome }} wrap{{ end }}">
+  {{ if .IsHome }}<a href="#home">Back to top <svg aria-hidden="true" style="rotate:-90deg"><use href="#arrow"/></svg></a>{{ end }}
   <a href="{{ "index.xml" | relURL }}">RSS</a>
   <a href="https://mastodon.social/@__warlord__" rel="me">Mastodon <span aria-hidden="true">↗</span></a>
   <a href="{{ "stories/" | relURL }}">Short stories</a>

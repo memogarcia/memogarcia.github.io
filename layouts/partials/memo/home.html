@@ -1,0 +1,99 @@
+<svg width="0" height="0" aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12 14 19"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19L19 5M6 5H19V18"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6V12L16 14"/></symbol>
+  <symbol id="sunset" viewBox="0 0 24 24"><path d="M3 17h18M7 21h10M6 14a6 6 0 0 1 12 0M12 2v3M3.55 5.55l2 2M1 13h2.4M20.45 5.55l-2 2M23 13h-2.4"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M1 12h3M12 23v-3M23 12h-3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/></symbol>
+  <symbol id="night" viewBox="0 0 24 24"><path d="M20 15a9 9 0 0 1-11-11A9 9 0 1 0 20 15Z"/><path d="M17 3v6m-3-3h6"/></symbol>
+</svg>
+<a class="skip" href="#writing">Skip to writing</a>
+<main id="main">
+  <section data-region="jp" class="cover" id="home" aria-label="Welcome">
+    <canvas aria-hidden="true"></canvas>
+    <div class="veil"></div>
+    {{ partial "memo/header.html" . }}
+    <div class="wrap stage">
+      <div class="copy">
+        <div class="intro">
+          <h1 tabindex="-1">{{ replace .Title "Memo." "<em>Memo.</em>" | safeHTML }}</h1>
+          <p>I’m a software engineer and author from Mexico, now living in Japan.</p>
+          <div class="route" role="group" aria-label="Places I’ve lived" hidden>
+            <button data-stop="mx" title="Manzanillo, Mexico" aria-pressed="false">Mexico</button>
+            <button data-stop="ie" title="Galway, Ireland" aria-pressed="false">Ireland</button>
+            <button data-stop="nl" title="Amsterdam, Netherlands" aria-pressed="false">Netherlands</button>
+            <button data-stop="jp" aria-pressed="true">Japan</button>
+          </div>
+        </div>
+        <section class="entry" hidden aria-labelledby="entry-title">
+          <button class="back"><svg><use href="#arrow"/></svg>Back to intro</button>
+          <h2 id="entry-title" tabindex="-1"></h2>
+          <div class="read-line"><a class="read">Read post <svg><use href="#arrow"/></svg></a><time></time></div>
+        </section>
+      </div>
+      <div class="greeting" lang="ja">
+        <span>{{ site.Params.homeInfoParams.Title }}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="2.3"/>
+          <path d="M10 5Q9 14 4 18M4 9Q8 11 11 16M14 6H20M13 11H21M16 6V16Q16 19 21 18"/>
+        </svg>
+      </div>
+    </div>
+    <div class="controls wrap">
+      <a href="#writing" class="explore">Explore writing <svg><use href="#arrow"/></svg></a>
+      <div class="dial" hidden>
+        <button class="place" aria-label="Current time in Japan"><svg aria-hidden="true"><use href="#sunset"/></svg><span class="country">Japan</span> <output for="hour" aria-live="off">18:24</output></button>
+        <label class="scrub">
+          <span class="ticks" aria-hidden="true"></span>
+          <input id="hour" type="range" min="0" max="1439" step="1" value="1104" aria-label="Time of day in Japan" aria-describedby="hint">
+          <span role="tooltip" id="hint">Drag to change the light</span>
+        </label>
+      </div>
+      <div class="playback" hidden>
+        <button class="sound" aria-label="Ambient sound" aria-pressed="false" title="Turn sound on">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span>Sound <span class="onoff">off</span></span>
+        </button>
+        <button class="pause" aria-label="Pause animation" title="Pause animation">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4L6.5 16M13.5 4L13.5 16"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section class="library wrap" id="writing" aria-labelledby="writing-title" tabindex="-1">
+    <div class="question">{{ .Content }}</div>
+    <div class="posts">
+      <div class="heading">
+        <h2 id="writing-title">Writing</h2>
+        <div class="filters" role="group" aria-label="Writing list" hidden>
+          <button aria-pressed="true">Selected</button>
+          <button aria-pressed="false">Recent</button>
+        </div>
+      </div>
+      {{ $selected := slice "apple-intelligence-vs-gemma" "why-i-built-verachi" "autonoma" }}
+      <ul>
+        {{ range $selected }}
+          {{ with site.GetPage (printf "/posts/%s" .) }}
+            {{ partial "memo/home-post.html" . }}
+          {{ end }}
+        {{ end }}
+        <li><a href="{{ "labs/" | relURL }}">Multi-region Kubernetes labs</a><span>Labs</span></li>
+      </ul>
+      {{ $posts := where site.RegularPages "Section" "posts" }}
+      {{ $recent := where $posts "File.BaseFileName" "not in" $selected }}
+      <ul aria-label="Recent posts">
+        {{ range first 4 $recent.ByDate.Reverse }}
+          {{ partial "memo/home-post.html" . }}
+        {{ end }}
+      </ul>
+      <div class="more"><a href="{{ "posts/" | relURL }}">Browse by topic <svg><use href="#arrow"/></svg></a><a href="{{ "archives/" | relURL }}">All posts by year <svg><use href="#arrow"/></svg></a></div>
+    </div>
+    <div class="projects">
+      <div class="heading"><h2>Things I’m building</h2></div>
+      <ul>
+        {{ range site.Params.projects }}
+        <li><a href="{{ .url }}">{{ .title }}<svg aria-hidden="true"><use href="#out"/></svg><span>{{ .description }}</span></a></li>
+        {{ end }}
+      </ul>
+    </div>
+  </section>
+</main>

@@ -162,7 +162,9 @@ def check_indexes():
             assert target.is_file(), f'Broken link on /{route}: {url}'
 
     featured = {link.hostname for link in pages[''].links}
-    assert {'networksbyanalogy.com', 'midflight.dev', 'mooomooo.app'} <= featured
+    assert {'networksbyanalogy.com', 'midflight.dev'} <= featured
+    assert 'https://github.com/memogarcia/birb' in {url.geturl() for url in pages[''].links}
+    assert 'mooomooo.app' not in featured
     assert '/archives/' in paths[''] and '/archives/' in paths['posts']
     assert '/license.txt' in paths['about']
     assert '/cv.pdf' not in paths['about']
@@ -188,6 +190,17 @@ normal = Page((root / 'posts/complexity/index.html').read_text())
 assert not any('/blog/posts/focus.' in asset for asset in normal.assets), 'Focus stylesheet leaked'
 index = json.loads((root / 'index.json').read_text())
 assert any('/posts/focus/' in page['permalink'] for page in index), 'Search index missing posts'
+catalog = json.loads((root / 'search/index.json').read_text())
+entries = {item['url']: item for item in catalog}
+assert len(entries) == len(catalog), 'Duplicate search entries'
+assert {item['url'] for item in catalog if item['kind'] not in ('Tool', 'Project')} == {
+    urlparse(page['permalink']).path for page in index
+}, 'Search differs from the published pages'
+assert entries['/posts/focus/']['blocks'][0][0].strip()
+assert entries['/posts/focus/']['date']
+assert entries['/tools/cut/']['title'] == 'Cut'
+assert entries['https://github.com/memogarcia/birb']['title'] == 'Birb'
+assert all(item['title'] for item in catalog)
 ET.parse(root / 'index.xml')
 ET.parse(root / 'sitemap.xml')
 assert (root / 'img/me-main-page.png').is_file(), 'Legacy image mount missing'

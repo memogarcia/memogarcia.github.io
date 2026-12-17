@@ -4,7 +4,7 @@ date: 2000-01-01T00:00:00+00:00
 draft: false
 ---
 
-I'm Guillermo Ramirez Garcia. Most people call me Memo. I'm a software engineer, founder and author living in Japan.
+I'm Guillermo Ramirez García. Most people call me Memo. I'm a software engineer, founder and author living in Japan.
 
 [cv@memo.mx](mailto:cv@memo.mx) · [LinkedIn](https://www.linkedin.com/in/guillermo-ramirez-garcia/)
 
@@ -16,7 +16,7 @@ I spent nine years at Hewlett Packard Enterprise in Ireland, the Netherlands and
 
 I now lead a DevOps team at Woven by Toyota. My work in platform engineering and site reliability spans five teams running more than 100 services on AWS. We cut the time from pull request to production from four hours to 15 minutes. A new engineer can get set up to debug a service locally in under ten minutes.
 
-I also founded [Magnetic](https://magneticenterprises.com/). I built [Midflight](https://midflight.dev/) to give engineers a place to practice an incident before they're on call. With [Mooomooo](https://mooomooo.app/), I'm working on how to review code written by AI agents. [Verachi](https://verachi.io/) came out of [one particularly confusing release](/posts/why-i-built-verachi/).
+I also founded [Magnetic](https://magneticenterprises.com/). I built [Midflight](https://midflight.dev/) to give engineers a place to practice an incident before they're on call. [Birb](https://github.com/memogarcia/birb) is my Mac editor for notes, code and Git diffs. [Verachi](https://verachi.io/) came out of [one particularly confusing release](/posts/why-i-built-verachi/).
 
 ## Learning in public
 

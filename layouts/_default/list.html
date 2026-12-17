@@ -1,32 +1,6 @@
 {{ define "main" }}
 {{ if .IsHome }}
-<main id="main" class="home">
-  <p class="greet" lang="ja">{{ site.Params.homeInfoParams.Title }}</p>
-  <div class="intro">
-    <h1>{{ .Title }}</h1>
-    {{ .Content }}
-  </div>
-  <section id="writing" class="writing">
-    <h2>Writing</h2>
-    {{ $selected := slice "apple-intelligence-vs-gemma" "why-i-built-verachi" "autonoma" }}
-    <ul class="picks">
-      {{ range $selected }}
-        {{ with site.GetPage (printf "/posts/%s" .) }}
-          <li><a href="{{ .RelPermalink }}">{{ partial "memo/title.html" .Title }}</a></li>
-        {{ end }}
-      {{ end }}
-      <li><a href="{{ "labs/" | relURL }}">Multi-region Kubernetes labs</a></li>
-    </ul>
-    <p class="browse"><a href="{{ "posts/" | relURL }}">Browse by topic</a></p>
-  </section>
-  <section class="writing">
-    <h2>Recent posts</h2>
-    {{ $posts := where site.RegularPages "Section" "posts" }}
-    {{ $recent := where $posts "File.BaseFileName" "not in" $selected }}
-    {{ partial "memo/post-list.html" (first 4 $recent.ByDate.Reverse) }}
-    <p class="browse"><a href="{{ "archives/" | relURL }}">All posts by year</a></p>
-  </section>
-</main>
+{{ partial "memo/home.html" . }}
 {{ else }}
 <main id="main" class="section-page{{ if eq .Section "stories" }} section-page--stories{{ end }}">
   <header class="section-heading">
