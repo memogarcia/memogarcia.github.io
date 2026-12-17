@@ -19,7 +19,7 @@ html:has(#finder[open]) {overflow:hidden}
 #finder .query, #finder .facets, #finder .suggest, #finder .find-hints, #finder .match-summary, #finder .hit-nav {display:flex;align-items:center;flex:none}
 #finder .query {gap:17px;padding:14px 22px 6px 28px}
 #finder .query>svg {height:26px;width:26px;color:var(--warm)}
-#query {width:100%;min-width:0;flex:1;height:56px;outline:none;margin:0;padding:0;color:var(--ink);border:0;background:none;font:400 29px/1.2 var(--serif);letter-spacing:-.026em}
+#query {width:100%;min-width:0;flex:1;height:56px;outline:none;margin:0;padding:0;color:var(--ink);border:0;background:none;font:400 29px/1.2 var(--display);letter-spacing:-.026em}
 #query::placeholder {opacity:1;color:#9aa8be}
 #finder .dismiss {width:40px;color:var(--sub)}
 #finder .dismiss svg {width:24px;height:24px}
@@ -42,18 +42,18 @@ html:has(#finder[open]) {overflow:hidden}
 #finder .row-meta, #finder .result-title {display:block}
 #finder .row-meta {font-size:12px;color:var(--sub);margin-bottom:5px}
 #finder .result[aria-selected=true] .row-meta {color:var(--warm)}
-#finder .result-title {font:445 17.6px/1.32 var(--serif);letter-spacing:-.012em}
+#finder .result-title {font:445 17.6px/1.32 var(--display);letter-spacing:-.012em}
 #finder mark {color:#ffd3a5;background:#ff946029;border-radius:2px}
 #finder .summary, #finder .passages-link, #finder .return-list {display:none!important}
 #finder .preview-col {padding:35px 38px 24px;background:linear-gradient(150deg,#152139,#101b2e 42%,#0f192a);border-left:1px solid var(--line)}
 #finder .preview-scroll {margin-right:-18px;padding-right:18px;overflow-wrap:anywhere;flex:1}
-#finder h2 {font:400 clamp(28px,2.5vw,37px)/1.12 var(--serif);letter-spacing:-.034em;text-wrap:pretty}
+#finder h2 {font:510 clamp(28px,2.5vw,37px)/1.12 var(--display);letter-spacing:-.034em;text-wrap:pretty}
 #finder .metadata {color:var(--warm);font-size:13px;margin:0 0 14px}
 #finder .hit-nav {gap:2px;margin:19px 0 6px;border-top:1px solid var(--line);padding-top:8px}
 #finder .hit-counter {margin-right:auto;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}
 #finder .hit-nav button {width:40px;font-size:17px}
 #finder .hit-prev svg, #finder .return-list svg {rotate:180deg}
-#finder .passage {font:390 18px/1.58 var(--serif);color:#d7e0ee;margin-top:20px;white-space:pre-wrap}
+#finder .passage {font:390 18px/1.58 var(--display);color:#d7e0ee;margin-top:20px;white-space:pre-wrap}
 #finder .hit-nav:not([hidden])~.passage {margin-top:0}
 #finder .go {margin-top:12px;align-self:flex-start;gap:9px;color:var(--warm);font-size:15px}
 #finder .go svg {width:17px;height:17px}
@@ -106,12 +106,12 @@ html:has(#finder[open]) {overflow:hidden}
   #finder .query {padding-top:0}
 }
 /* The same panel is a dialog from navigation and a normal section on /search/. */
-#finder .hit-heading {font:500 14px/1.4 var(--serif);margin-bottom:6px;color:var(--warm)}
+#finder .hit-heading {font:500 14px/1.4 var(--display);margin-bottom:6px;color:var(--warm)}
 #finder .passage.code {font:13px/1.65 ui-monospace,monospace}
 #finder .loading {margin:auto;text-align:center;color:var(--sub)}
 #finder .loading a {margin-left:22px;font-size:14px;text-decoration:underline}
 .search-page {margin:clamp(34px,6vh,80px) 0 64px}
-.search-page h1 {font:400 2.2rem/1.2 var(--serif);letter-spacing:-.04em;margin:0 0 24px}
+.search-page h1 {font:510 2.2rem/1.2 var(--display);letter-spacing:-.04em;margin:0 0 24px}
 #search-page #finder {width:100%;box-shadow:none}
 #search-page .finder-wrap {height:clamp(490px,72dvh,780px)}
 #search-page #finder .dismiss,#search-page .find-hints span:nth-child(3) {display:none}

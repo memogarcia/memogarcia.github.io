@@ -1,8 +1,8 @@
-@font-face{
-  font-family:Source;src:url("/fonts/source-serif-4/roman.woff2") format('woff2');font-weight:200 900;font-display:swap;
-}
-@font-face{
-  font-family:Source;src:url("/fonts/source-serif-4/italic.woff2") format('woff2');font-weight:200 900;font-style:italic;font-display:swap;
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque/latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
 }
 :root {
   color-scheme:dark;
@@ -11,8 +11,8 @@
   --quiet:#a5b1c6;
   --rule:#f0f6ff29;
   --accent:#ff805d;
-  --serif:Source,'Iowan Old Style',Georgia,serif;
-  font:16px/1.5 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  --display:"Bricolage Grotesque", system-ui, sans-serif;
+  font:16px/1.5 var(--display);
   color:var(--ink);
   background:var(--paper);
   -webkit-font-smoothing:antialiased;
@@ -50,7 +50,7 @@ canvas,.veil {position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointe
 }
 header,.wordmark,.nav-links,.controls,.explore,.playback,.pause,.sound,.search,.menu,.place,.dial,.heading,.visit,.more,.more a,.read-line,.read,.back,footer,footer a {display:flex;align-items:center}
 header {padding-top:clamp(24px,3.6vh,58px);font-size:15px;gap:clamp(22px,2.7vw,42px)}
-.wordmark {margin-right:auto;gap:.51em;font:550 1.53rem/1 var(--serif);letter-spacing:-.044em}
+.wordmark {margin-right:auto;gap:.51em;font:550 1.53rem/1 var(--display);letter-spacing:-.032em}
 
 nav {display:contents}
 .nav-links {gap:clamp(22px,2.8vw,46px)}
@@ -65,13 +65,12 @@ header a, .menu {height:44px}
 .copy {margin-left:2.1%;text-shadow:0 2px 12px #07153728}
 h1 {
   width:fit-content;
-  font:400 clamp(66px,min(8.35vw,12.45svh),153px)/1.04 var(--serif);
-  letter-spacing:-.048em;word-spacing:.045em;
+  font:550 clamp(66px,min(8.35vw,12.45svh),153px)/1.04 var(--display);
+  letter-spacing:-.028em;font-variation-settings:"opsz" 48;
   margin-left:-.033em;
 }
-h1 em {font-weight:400;letter-spacing:-.051em}
 .intro p {
-  font:410 clamp(17px,min(1.5vw,2.37svh),29px)/1.47 var(--serif);
+  font:410 clamp(17px,min(1.5vw,2.37svh),29px)/1.47 var(--display);
   max-width:min(48vw,23em);
   margin-top:.83em;
   text-wrap:balance;
@@ -81,7 +80,7 @@ h1 em {font-weight:400;letter-spacing:-.051em}
 .greeting:lang(ja) span {writing-mode:vertical-rl;letter-spacing:.18em}
 .greeting svg {width:1.13em;height:1.13em;stroke:#ff8665;stroke-width:1.75;transform:rotate(4deg)}
 .entry {max-width:min(49vw,820px)}
-.entry h2 {font:400 clamp(32px,min(3.94vw,5.87svh),75px)/1.04 var(--serif);letter-spacing:-.04em;text-wrap:balance;outline:none}
+.entry h2 {font:500 clamp(32px,min(3.94vw,5.87svh),75px)/1.04 var(--display);letter-spacing:-.04em;text-wrap:balance;outline:none}
 .back,.read {gap:.5em;font-size:15px;height:42px}
 .back {margin:-32px 0 18px;font-size:14px}
 .back svg {transform:rotate(180deg)}
@@ -129,13 +128,13 @@ output {color:#dddfea;font-variant-numeric:tabular-nums}
 /* The page below the bridge is just paper and links. */
 .library {padding:clamp(78px,12svh,165px) 0 110px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);column-gap:10%;outline:none}
 .heading {gap:12px;min-height:clamp(44px,3.6vw,61px);justify-content:space-between;align-items:center;margin-bottom:28px}
-.heading h2 {font:415 clamp(32px,3.1vw,53px)/1.14 var(--serif);letter-spacing:-.047em}
+.heading h2 {font:510 clamp(32px,3.1vw,53px)/1.14 var(--display);letter-spacing:-.03em}
 .filters {display:flex;gap:clamp(12px,1.45vw,21px)}
 .filters button {font-size:15px;color:var(--quiet);height:44px}
 .filters button[aria-pressed=true] {color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:8px}
 ul {list-style:none;padding:0}
 .library li {border-top:1px solid var(--rule);padding:21px 0}
-.library li a {font:400 clamp(21px,1.73vw,32px)/1.28 var(--serif);letter-spacing:-.025em;text-wrap:pretty}
+.library li a {font:480 clamp(21px,1.73vw,32px)/1.28 var(--display);letter-spacing:-.025em;text-wrap:pretty}
 .posts li {display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:20px;row-gap:9px}
 .posts li a {grid-column:1;grid-row:1}
 .posts li time,.posts li>span,.more,footer {font-size:14px;color:var(--quiet)}
@@ -149,7 +148,7 @@ ul {list-style:none;padding:0}
 .more a {gap:9px}
 .projects a {display:block}
 .projects svg {width:.73em;height:.73em;color:var(--quiet);margin-left:9px}
-.projects span {display:block;color:var(--quiet);font:380 clamp(17px,1.22vw,23px)/1.5 var(--serif);letter-spacing:0;margin-top:9px;text-wrap:pretty}
+.projects span {display:block;color:var(--quiet);font:380 clamp(17px,1.22vw,23px)/1.5 var(--display);letter-spacing:0;margin-top:9px;text-wrap:pretty}
 footer {padding:36px 0 48px;border-top:1px solid var(--rule);gap:30px}
 footer a {gap:4px;min-height:42px}
 footer a:first-child {margin-right:auto}
@@ -230,12 +229,12 @@ footer svg {width:13px;height:13px}
 .route button:is(:hover,:focus-visible)::before {background:#ffad85;scale:1.42}
 .route button:hover {color:#ffe3c2}
 .greeting:not(:lang(ja)) {display:flex;align-items:center;gap:.62em;white-space:nowrap}
-.greeting:not(:lang(ja)) span {font:italic 1.25em/1.2 var(--serif);letter-spacing:.005em}
+.greeting:not(:lang(ja)) span {font:500 1.18em/1.2 var(--display);letter-spacing:.005em}
 .greeting:not(:lang(ja)) svg {display:none}
 .greeting:not(:lang(ja))::before {content:'';width:.54em;height:.54em;background:#ff8a5f;border-radius:50%}
 .library {row-gap:clamp(60px,7vw,110px)}
 .question {grid-column:1/-1;display:flex;align-items:center}
-.question p {max-width:33em;font:380 clamp(28px,2.55vw,43px)/1.36 var(--serif);letter-spacing:-.027em;text-wrap:pretty}
+.question p {max-width:33em;font:380 clamp(28px,2.55vw,43px)/1.36 var(--display);letter-spacing:-.027em;text-wrap:pretty}
 @media(max-width:970px) {
   .route {width:340px}
   .stage {top:15.8%}
