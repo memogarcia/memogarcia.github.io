@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tools · Memo Garcia</title>
+  <title>Tools · Memo García</title>
   <meta name="description" content="A video editor, Japanese width converter, typewriter and four timers I built for the browser.">
   <link rel="canonical" href="https://memo.mx/tools/">
-  <meta property="og:site_name" content="Memo Garcia">
+  <meta property="og:site_name" content="Memo García">
   <meta property="og:title" content="Tools">
   <meta property="og:description" content="A video editor, Japanese width converter, typewriter and four timers I built for the browser.">
   <meta property="og:type" content="website">
@@ -26,7 +26,7 @@
       {
         "@type": "Person",
         "@id": "https://memo.mx/#person",
-        "name": "Memo Garcia",
+        "name": "Memo García",
         "url": "https://memo.mx/about/"
       },
       {
@@ -67,6 +67,8 @@
   <script src="/js/page-telemetry.js" defer></script>
   <script src="/tools/analytics.js" defer></script>
   <link rel="stylesheet" href="/blog/style.css">
+  <link rel="stylesheet" href="/blog/search.css">
+  <script defer src="/blog/search.js"></script>
   <link rel="stylesheet" href="/tools/index.css">
 </head>
 <body>
@@ -75,15 +77,18 @@
   <div class="grain" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="wordmark" href="/">Memo Garcia</a>
+    <a class="wordmark" href="/">Memo García</a>
     <nav aria-label="Main navigation">
-      <a href="/posts/">Writing</a>
-      <a href="/labs/">Labs</a>
-      <a href="/tools/" aria-current="page">Tools</a>
-      <a href="/about/">About</a>
-      <a href="/search/">Search</a>
+      <div class="nav-links" id="nav">
+        <a href="/posts/">Writing</a>
+        <a href="/labs/">Labs</a>
+        <a href="/tools/" aria-current="page">Tools</a>
+        <a href="/about/">About</a>
+      </div>
+      <a class="search" href="/search/" aria-label="Search" title="Search (/)" aria-keyshortcuts="/ Meta+k Control+k"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></a>
     </nav>
     <button class="theme-control" type="button" aria-label="Change theme" hidden><span class="sun"></span><span class="moon"></span></button>
+    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
   </header>
 
   <main id="main" class="section-page">
