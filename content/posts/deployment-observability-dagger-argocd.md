@@ -8,7 +8,7 @@ draft: false
 
 GitHub Actions doing both CI and CD is simple. Push code, the workflow builds it, the workflow deploys it. One pipeline, one log, one place to check. The deploy step is right there after the build step. You can see the whole thing.
 
-This simplicity is a trap. I [wrote about this before](/posts/github-actions/). You're coupling build logic to a vendor's runner infrastructure, and your deploy step is a `kubectl apply` with credentials stuffed into a secret. It works until it doesn't, and when it doesn't, you're debugging YAML inside a proprietary execution environment you can't reproduce locally.
+I [wrote about the build side before](/posts/github-actions/). You're coupling build logic to a vendor's runner infrastructure, and your deploy step is a `kubectl apply` with credentials stuffed into a secret. It works until it doesn't, and when it doesn't, you're debugging YAML inside a proprietary execution environment you can't reproduce locally.
 
 So you split them. Dagger for CI because you can run the pipeline on your laptop. Argo CD for CD because it watches Git and reconciles state. Both are better tools for their respective jobs.
 
@@ -125,17 +125,3 @@ Below that, time-series panels:
 The data sources: Dagger Cloud exposes build metrics via its API. Argo CD exposes application state via its API and Prometheus metrics (`argocd_app_sync_total`, `argocd_app_health_status`). Git commit metadata comes from your Git provider's API or a webhook receiver.
 
 The dashboard won't build itself. But once it exists, the team stops context-switching between three UIs to answer one question.
-
-## The mental model shift
-
-The single-pipeline model is a lie, but it's a useful one. Everything in one place. One status.
-
-The split model is honest. CI and CD are different concerns, run by different tools, with different failure modes. But honesty has a cost: you have to explicitly build the observability that the monolithic pipeline gave you implicitly.
-
-Three things minimum:
-
-1. A correlation ID (Git SHA) that threads through both systems
-2. Notifications from Argo CD to where the team already looks (Slack, GitHub)
-3. Clear ownership of which failures belong to CI (Dagger) and which belong to CD (Argo CD)
-
-Without these pieces, the split architecture is harder to trust than the monolithic pipeline it replaced.

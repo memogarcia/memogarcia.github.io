@@ -27,8 +27,6 @@ The question I keep getting stuck on comes right after detection.
 
 Suppose the on-demand agent runs, correlates the logs, and concludes that a malicious attack is underway.
 
-Now what?
-
 Before an attack happens, I can already lock down static boundaries: least-privilege IAM, firewalls, rate limits, short-lived tokens, and network segmentation. None of that requires an LLM. You set those up ahead of time.
 
 So what can my agents do *after* an attack starts that I could not already do before?
@@ -45,11 +43,11 @@ You cannot write a pre-attack firewall rule for a token that has not been leaked
 
 A live agent can respond to context that only exists during the incident:
 
-1. **Surgical revocation.** Kill one compromised session, API key, or service token without rotating credentials for everyone else.
-2. **Targeted quarantine.** Move a single suspicious container or host into an isolated network policy (blocking outbound traffic while keeping the process alive) so the attacker loses access and you keep memory and disk state for forensics.
-3. **Scoped degradation.** Pause a bulk data export, switch a sensitive endpoint to read-only, or require step-up verification for one account while the rest of the system keeps running.
-4. **Adaptive blocking and decoys.** Rate-limit or block a specific caller or destination domain, or route suspected attack traffic into a honeypot to see what they are after.
-5. **Ready-made triage.** Assemble the timeline, affected records, and recent deploys into one report before a human even opens a laptop.
+1. Kill one compromised session, API key, or service token without rotating credentials for everyone else.
+2. Move a single suspicious container or host into an isolated network policy (blocking outbound traffic while keeping the process alive) so the attacker loses access and you keep memory and disk state for forensics.
+3. Pause a bulk data export, switch a sensitive endpoint to read-only, or require step-up verification for one account while the rest of the system keeps running.
+4. Rate-limit or block a specific caller or destination domain, or route suspected attack traffic into a honeypot to see what they are after.
+5. Assemble the timeline, affected records, and recent deploys into one report before a human even opens a laptop.
 
 Every one of these narrows the blast radius and buys time without taking the whole company offline.
 
@@ -61,9 +59,9 @@ Wanting automated defense made sense. The failure was handing unchecked authorit
 
 Giving a defensive LLM write access to production creates a smaller version of the same trap:
 
-- **False positives become self-inflicted outages.** A noisy deployment or an unusual batch job looks suspicious. The model overreacts and starts killing pods or revoking admin tokens.
-- **Attackers can weaponize your defender.** Once someone realizes that a specific traffic pattern makes your agent shut down a service or lock accounts, they can trigger your own defense to force a denial of service.
-- **Prompt injection hides in telemetry.** If an attacker knows an LLM reads HTTP headers or error logs, they will eventually embed instructions inside them. Give that investigating agent broad remediation permissions and a crafted log line turns into a control plane.
+- False positives become self-inflicted outages. A noisy deployment or an unusual batch job looks suspicious. The model overreacts and starts killing pods or revoking admin tokens.
+- Attackers can weaponize your defender. Once someone realizes that a specific traffic pattern makes your agent shut down a service or lock accounts, they can trigger your own defense to force a denial of service.
+- Prompt injection hides in telemetry. If an attacker knows an LLM reads HTTP headers or error logs, they will eventually embed instructions inside them. Give that investigating agent broad remediation permissions and a crafted log line turns into a control plane.
 
 ## Drawing the line on authority
 

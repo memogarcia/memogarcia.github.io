@@ -75,8 +75,6 @@ I’d also check the provider’s ledger. Two local rows could describe a single
 
 ## Limits and open risks
 
-World simulation moves the validation boundary closer to reality, which exposes three hard problems.
-
 ### What the simulation leaves out
 
 A simulation only tests the systems, quirks, and human behaviors modeled ahead of time. Production environments accumulate details that rarely make it into clean sandboxes: undocumented third-party API behavior, eventual-consistency delays across services owned by other teams, stale caches, and users acting outside any script.

@@ -6,34 +6,10 @@ draft: true
 
 How do you write properly?
 
-Wrong question. Better one: given what I'm trying to communicate, how can I make my thinking clear to someone else?
+I'd ask a different question. Given what I'm trying to communicate, how do I make my thinking clear to someone else?
 
-Most writing advice comes from people who never had to explain why a Kubernetes pod is stuck pending at 3 AM. "Write like Hemingway," they say. "Use active voice." Great for novels. Useless when documenting why your deployment exploded last Tuesday.
+Everyone says "be concise." Have you tried explaining microservices in three sentences? You can, but you'll skip every detail that matters.
 
-I write a lot. Blog posts, documentation, incident reports, code comments that future-me will actually read. The more I write, the more I realize "proper" writing advice gets in the way of clear communication.
+What works for me is writing the way I debug. Start with the symptom, show the investigation, then the fix. I leave the investigation in. It's often more useful than the conclusion.
 
-Everyone says "be concise." Have you tried explaining microservices in three sentences? You can, but you'll skip every detail that matters. Sometimes concise is just confusing.
-
-"Know your audience." Sure. Except your audience is junior devs who need context, senior engineers who want solutions, and product managers who just want to know if it'll break again.
-
-What actually works for engineering writing:
-
-1. **Write like you're debugging.** Start with the symptom, show your investigation, present your solution. Don't hide the process. It's often more valuable than the conclusion.
-
-2. **Embrace iteration.** Your first draft will be rough. Get ideas out, then refactor like code.
-
-3. **Document your assumptions.** That obvious thing? It's not. Future-you will thank present-you for explaining the why.
-
-4. **Use examples liberally.** Abstract concepts live in your head. Concrete examples work for everyone else.
-
-5. **Test your explanations.** Can't follow your tutorial from zero to working solution? Your writing has bugs. Fix them.
-
-Writing is system design. You're building an information architecture that moves thoughts from your brain to someone else's with minimal data loss.
-
-Sometimes that needs verbose error messages. Sometimes extensive logging. Sometimes the elegant solution looks messy but handles edge cases.
-
-Most writing advice optimizes for style, while engineering writing optimizes for understanding.
-
-Writing for understanding exposes what you actually know versus what you only think you know. It works like rubber duck debugging for ideas.
-
-When I write about Kubernetes networking, I discover gaps in my understanding. Explaining forces me to test what I think happens against reality. When explanations fall apart, that's when I learn most.
+When I write about Kubernetes networking, I find the gaps in my understanding. The explanation falls apart at the part I only thought I knew.

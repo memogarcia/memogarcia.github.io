@@ -18,7 +18,7 @@ One "simple" approach to "think outside the box" is:
 4. Reframing WHAT you want in a way that ignores these `rules of the game.`
 5. Assessing if the solution still aligns with your initial WHY.
 
-Focusing on point 4, Frame the `WHAT` in a way that ignores the current `rules of the game`. In order to do this you require lots of reading and imagination. [It is also helpful to read about other domains.](./domain-knowledge-transfer.md)
+Focusing on point 4, Frame the `WHAT` in a way that ignores the current `rules of the game`. In order to do this you require lots of reading and imagination. It is also helpful to read about other domains.
 
 ## Deconstruction
 

@@ -4,19 +4,9 @@ date: 2025-09-03T00:00:00Z
 draft: false
 ---
 
-## Problem
+A canary needs two resources. The `DestinationRule` names each version as a subset. The `VirtualService` splits traffic between the subsets by weight and sets the timeout and retries.
 
-You need safe, predictable traffic control in prod. VirtualServices + DestinationRules give version routing, timeouts/retries, and circuit breaking without touching code.
-
-## Approach
-
-1. Define versioned subsets in a `DestinationRule`.
-2. Route via `VirtualService` with weights (canary → rollout).
-3. Add `timeout`, `retries`, and outlier detection.
-4. Shift weights, watch metrics, then cut over.
-
-
-## Example (Config)
+Route by subsets, not by Deployment names.
 
 ```yaml
 # vs-dr.yaml
@@ -38,7 +28,7 @@ spec:
     tls:
       mode: ISTIO_MUTUAL
     outlierDetection:
-      consecutive5xx: 5
+      consecutive5xxErrors: 5
       interval: 5s
       baseEjectionTime: 30s
       maxEjectionPercent: 50
@@ -77,15 +67,6 @@ spec:
           weight: 10
 ```
 
-## Verification / DoD
+This sends 90% of requests to `v1` and 10% to `v2`. Shift the weights, watch the metrics, then cut over.
 
-- Traffic split roughly matches weights during canary; full cutover works
-- Subsets map to pod labels (`version: v1|v2`) and mTLS is active
-
-## Systems Note
-
-Route by subsets, not by Deployment names. It keeps releases boring and configs stable.
-
-## References
-
-- Istio: Traffic Management (VirtualService, DestinationRule)
+During the canary, check that the traffic split roughly matches the weights. Check that each subset matches the pod labels (`version: v1` or `version: v2`) and that mTLS is active.

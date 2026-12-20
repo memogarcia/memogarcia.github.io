@@ -63,11 +63,6 @@ I'd start with C. If it quietly wrote a zero into the total field when the revie
 
 ## An open protocol
 
-Verification works better as an open protocol than as a centralized app store:
+Verification works better as an open protocol than as a centralized app store. Developers publish software wherever they prefer: GitHub, npm, PyPI, container registries, or their own servers. Independent verifiers publish signed assessments, and more than one can inspect the same version. Registry operators index capabilities alongside that evidence. Agents query the registries and enforce their own security policies.
 
-- **Developers** publish software wherever they prefer: GitHub, npm, PyPI, container registries, or their own servers.
-- **Independent verifiers** publish signed assessments, and multiple verifiers can inspect the same software version.
-- **Registry operators** index capabilities alongside verification evidence.
-- **Agents** query those registries and enforce their own security policies.
-
-I want the report to link to the sample invoices, expected totals and actual output for this version. A signature can tell me who signed the score. I still need to read the two failures.
+I want the report to link to the sample invoices, expected totals and actual output for this version.

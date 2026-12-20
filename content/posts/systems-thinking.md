@@ -18,4 +18,4 @@ This is where I find a graph useful. Write each claim next to the person who mad
 
 I can draw a line to a commit. I can find the build that packaged it. I can even ask an agent to read the code and tell me that feature A is in there.
 
-How would it know which customers were supposed to get A?
+Nothing in the code says which customers were supposed to get A.

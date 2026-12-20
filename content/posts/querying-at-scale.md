@@ -84,13 +84,3 @@ Each shard holds a subset. Lookups go to exactly one shard. Uniqueness stays loc
 ### Async work
 
 Async work is fine for welcome emails, enrichment, and abuse checks. It is a bad fit for email uniqueness. If you accept the signup first and check later, you are choosing an account-merge problem. Keep uniqueness in the write path.
-
-## Summary
-
-| Scale | Technique | Complexity |
-|---|---|---|
-| 100 | Full scan | O(n) |
-| 10K | B-tree | O(log n) |
-| 1M | B-tree + pooling + conflict handling | O(log n) |
-| 100M | B-tree + optional partitioning/filter | O(log n) |
-| 1B | Sharding + per-shard unique constraint | O(log shard) |

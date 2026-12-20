@@ -16,5 +16,3 @@ Group looked up    no_gmn
 ```
 
 Without a proxy address, that branch never ran. Give it an address and the lookup failed before Ansible could use the inventory.
-
-The test I'd want for this is small. Build an inventory for one host on each network, first without a proxy and then with one. Check which group contains the connection settings in each result.

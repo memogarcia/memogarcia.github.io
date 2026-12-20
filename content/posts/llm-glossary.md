@@ -4,13 +4,7 @@ date: 2025-09-03T00:00:00Z
 draft: true
 ---
 
-## Problem
-Terms around LLMs are overloaded. This glossary gives terse, engineer‑friendly definitions with minimal examples so implementations don’t drift.
-
-## Assumptions & Constraints
-- Focus: practical LLM system design and operations (not ML theory).
-- API‑centric terms; open‑source runtimes noted where relevant.
-- Definitions target production reliability and reproducibility.
+Terms around LLMs are overloaded. These are short definitions for building and running LLM systems. They skip the ML theory.
 
 ## Glossary (A–Z)
 - Attention: Mechanism computing token‑to‑token influence. Runtime cost grows with sequence length; mitigated via caching/sliding windows.
@@ -95,4 +89,3 @@ curl -s https://api.example.com/v1/chat/completions \
   "tool_choice": "auto"
 }
 ```
-

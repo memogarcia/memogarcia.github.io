@@ -26,4 +26,4 @@ Webhook or queue
 
 A node paired a driver with a runtime. The driver handled the container. The runtime knew how to execute the uploaded function. The plan was to start with Python, then add runtimes without changing how callers submitted events.
 
-A successful response from the API meant two different things depending on which path you took. I'd want that distinction visible in the first line of the client output.
+A successful response from the API meant two different things depending on which path you took.

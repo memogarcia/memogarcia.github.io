@@ -6,117 +6,29 @@ draft: false
 
 Implementing authentication from scratch starts simple and quickly turns into weeks of dealing with RFC specifications and protocol edge cases. Keycloak handles that layer so you do not have to build it yourself.
 
-## What is Keycloak?
+Keycloak is an open-source identity and access management server. Users can sign in with credentials they already have, from Active Directory, LDAP, Google, GitHub or a SAML provider. Whichever one they use, your application receives the same kind of token.
 
-Keycloak is an open-source identity and access management server for handling authentication and authorization across multiple applications.
+## Realms
 
-Core capabilities include:
+A realm is a complete identity domain. It has its own users and groups, identity providers, client applications and security policies. Users in one realm cannot see users in another, so two realms behave like two identity systems on the same Keycloak instance.
 
-- **Single Sign-On (SSO)** - Centralized authentication across multiple applications
-- **User federation** - Integration with LDAP, Active Directory, and other identity stores
-- **Identity brokering** - Authentication through external providers including Google, GitHub, and SAML systems
-- **Authorization policies** - Fine-grained permission management
-- **Standard protocols** - OAuth 2.0, OpenID Connect, and SAML 2.0 support
+You can create one realm per organization for a multi-tenant SaaS, one per environment, or one per project. The right split depends on how strictly you need to isolate users and how many realms you are willing to manage.
 
-Keycloak acts as a centralized authentication service that manages user identities and access policies while your applications focus on business logic.
+## Clients
 
-## Identity Providers and Federation
+A client is any application that needs users to authenticate: a web app, a mobile app, a backend service or a third-party integration. A user can be a person or a service.
 
-Keycloak's federation support lets users sign in with existing credentials instead of creating a separate account for each application. It connects directly to existing identity systems.
-
-Supported authentication methods include:
-- Corporate Active Directory credentials
-- Google or GitHub accounts  
-- External SAML providers
-- Custom LDAP directories
-- Any system supporting standard authentication protocols
-
-Keycloak acts as a protocol translator, converting various authentication methods into standardized tokens your application can consume. Whether users authenticate through Google OAuth or legacy LDAP servers, your application receives a consistent, standard token containing necessary user information.
-
-Your frontend does not need to handle different token formats like SAML assertions or JWT tokens. It receives confirmation of authentication and user details in one consistent format.
-
-## Core Concepts: Realms, Tenants, Projects
-
-Understanding Keycloak's terminology is essential, as different systems often use different terms for similar concepts.
-
-**Realms** in Keycloak represent complete identity domains. Each realm has its own:
-- Users and groups  
-- Identity providers
-- Client applications
-- Security policies
-
-Realms provide complete isolation. Users in one realm cannot access or view users in another realm, effectively creating separate identity systems on the same Keycloak instance.
-
-Common architectural patterns include:
-- **One realm per organization** - Suitable for multi-tenant SaaS applications
-- **One realm per environment** - Provides dev/staging/production isolation  
-- **One realm per project** - Ensures complete separation between teams
-
-The right split depends on how strictly you need to isolate users and how many realms you are willing to manage.
-
-## Users, Clients, and Applications
-
-**Users** represent entities requiring authentication, including both people and services.
-
-**Clients** in Keycloak terminology refer to any application requiring user authentication. This encompasses:
-- Web applications
-- Mobile applications
-- Backend services and microservices
-- Third-party integrations
-
-Each client requires specific configuration:
-- **Authentication flow** - Distinguishing between public clients and confidential clients
-- **Redirect URIs** - Specifying post-authentication redirect destinations
-- **Token settings** - Configuring token lifespan and content
-- **Access permissions** - Defining client capabilities and restrictions
-
-## Client IDs vs Application IDs
-
-Different OAuth providers use varying terminology for the same concept, which can create confusion.
-
-Keycloak uses **Client ID**, while Azure AD uses **Application ID**. OAuth 1.0 referred to this as a **Consumer Key**, and some APIs call it an **API Key**.
-
-These terms all represent the same fundamental concept: a unique identifier that identifies your application to the identity provider. Think of it as your application's username.
+Keycloak calls the identifier a Client ID. Azure AD calls it an Application ID. OAuth 1.0 called it a Consumer Key, and some APIs call it an API Key. They all identify your application to the identity provider. Think of it as your application's username.
 
 Knowing the mapping mainly helps when debugging across providers.
 
-## Practical Implementation Scenarios
+## Tokens between services
 
-Here are concrete examples demonstrating Keycloak deployment patterns.
+The frontend authenticates with Keycloak using a standard OAuth flow and receives a JWT with the user's information and permissions. It includes that token in requests to backend services, and each service validates the token locally. Services don't need to contact Keycloak on every request.
 
-**Scenario 1: Corporate SSO**
-Multiple internal applications requiring unified authentication.
+## Authorization with OPA
 
-1. Configure a Keycloak realm
-2. Integrate with Active Directory
-3. Register each application as a client
-4. Enable single sign-on across all applications
-
-**Scenario 2: Enterprise SaaS Integration**
-Customers requiring integration with their existing identity systems using various protocols.
-
-1. Configure identity providers for each customer's protocol (SAML, OIDC, etc.)
-2. Enable authentication using existing corporate credentials
-3. Transform diverse authentication methods into your application's user model
-4. Maintain application-level abstraction from authentication complexity
-
-**Scenario 3: Microservices Architecture**
-Multiple services requiring shared authentication and authorization context.
-
-1. Frontend authenticates with Keycloak using standard OAuth flow
-2. Receives JWT token containing user information and permissions
-3. Includes token in requests to backend services
-4. Services perform local token validation
-
-This approach eliminates the need for services to contact Keycloak for each request. JWT tokens are self-contained, including all necessary validation data.
-
-## Advanced Authorization with OPA and Keycloak
-
-Keycloak handles authentication and basic roles, but complex authorization rules get hard to model inside it. Pairing Keycloak with Open Policy Agent (OPA) moves fine-grained, context-aware policy evaluation to a dedicated engine.
-
-### Architecture Overview
-
-The integration typically follows this pattern:
+Keycloak handles authentication and basic roles, but complex authorization rules get hard to model inside it. Pairing Keycloak with Open Policy Agent (OPA) moves those rules to a dedicated engine.
 
 ```
 ┌─────────────┐
@@ -160,13 +72,7 @@ The integration typically follows this pattern:
     └──────────────┘
 ```
 
-1. **Keycloak** manages authentication and issues JWT tokens containing user identity and basic roles
-2. **OPA** evaluates authorization policies based on the JWT claims plus additional context
-3. **Services** query OPA for authorization decisions using the JWT and request context
-
-### Implementation Pattern
-
-A typical service authorization flow:
+A service asks OPA for a decision like this:
 
 ```
 1. User authenticates with Keycloak → receives JWT
@@ -181,75 +87,14 @@ A typical service authorization flow:
 6. Service proceeds based on OPA's decision
 ```
 
-### Policy Examples
+Rules such as "users can only access resources in their department" or "managers can approve requests up to their spending limit" live in Rego. You can version them, test them apart from the services and update them without a redeploy.
 
-OPA policies can express complex authorization logic that would be difficult to implement in Keycloak alone:
+For that to work, Keycloak has to put the claims the policies need (groups, departments, attributes) in the JWT. You also have to decide how each OPA instance gets policy updates.
 
-**Resource-based access control:**
-- Users can only access resources in their department
-- Managers can approve requests up to their spending limit
-- Documents are accessible based on classification level and user clearance
+OPA can run as a sidecar next to each service, as a shared cluster, or embedded as a library. The diagram shows the sidecar and the library.
 
-**Contextual authorization:**
-- Certain operations only allowed during business hours
-- Geographic restrictions based on user location
-- Rate limiting based on user tier
+## What you still need to know
 
-**Dynamic policy evaluation:**
-- Policies updated without redeploying services
-- A/B testing of authorization rules
-- Gradual rollout of new access controls
+Keycloak saves you from building authentication from scratch, though you still need to understand OAuth flows, token validation, and session management to configure and run it.
 
-### Integration Benefits
-
-Combining Keycloak with OPA provides:
-
-- **Separation of concerns** - Authentication (Keycloak) separate from authorization (OPA)
-- **Policy as code** - Authorization rules version-controlled and tested
-- **Decoupled authorization** - Services don't embed authorization logic
-- **Unified policy language** - Rego policies work across all services
-- **Performance** - OPA decisions cached locally, no network calls required
-
-### Practical Considerations
-
-When implementing OPA with Keycloak:
-
-1. **Token enrichment** - Configure Keycloak to include necessary claims in JWTs (groups, departments, attributes)
-2. **Policy distribution** - Establish how OPA instances receive policy updates (bundle service, git sync, CI/CD)
-3. **Decision logging** - Capture authorization decisions for audit and debugging
-4. **Performance tuning** - Cache OPA decisions appropriately for your use case
-5. **Testing strategy** - Unit test Rego policies independently from services
-
-### Example Setup
-
-A microservices environment might deploy OPA as:
-
-- **Sidecar pattern** - OPA container alongside each service
-- **Centralized service** - Shared OPA cluster for all services
-- **Library integration** - OPA embedded as a library in service code
-
-Each approach has trade-offs in terms of latency, consistency, and operational complexity.
-
-## When to Use Keycloak
-
-**Keycloak is appropriate when:**
-- SSO is required across multiple applications
-- Users exist in external systems like LDAP or Active Directory
-- Microservices architecture requires shared identity context
-- Compliance requirements demand audit trails and fine-grained permissions
-- Standard protocol support is needed without custom implementation
-
-**Consider alternatives when:**
-- Building simple single applications with basic authentication needs
-- Preferring managed services like Auth0 or Okta over self-hosted infrastructure
-- Basic authentication meets all project requirements
-
-## Operational Trade-offs
-
-Keycloak saves you from building authentication from scratch, though you still need to understand OAuth flows, token validation, and session management to configure and run it. Teams often spend months on custom systems before hitting protocol requirements they missed, or over-engineer a setup for a simple use case better served by basic authentication.
-
-Treating identity as infrastructure requires planning for four things:
-- **Scalability planning** - Simple user tables quickly become inadequate
-- **Testing** - Authentication bugs are security vulnerabilities
-- **Continuous monitoring** - Track both failed and successful authentication attempts
-- **Avoiding custom glue** - Custom integrations accumulate as technical debt
+If you have one application with basic authentication, or you'd rather pay Auth0 or Okta than host this yourself, Keycloak is more than you need.

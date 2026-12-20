@@ -43,12 +43,4 @@ What to measure:
 
 After the drill, run a retro the same way you would after a real incident. The drill is only useful if you act on what you find.
 
-### A few things I've learned running these
-
-People freeze the first time. That's normal and exactly why you practice.
-
-The runbook is always out of date. Accept this. Build runbook review into the drill retro.
-
-Don't surprise people with drills during high-stress periods like a product launch.
-
-Make drills safe. Treat mistakes during practice as findings to fix rather than reasons to blame people. If people are afraid to fail during practice, they'll be afraid to act during a real incident.
+Don't surprise people with a drill during a high-stress period like a product launch.

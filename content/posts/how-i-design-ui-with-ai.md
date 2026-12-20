@@ -201,26 +201,26 @@ Opinions about a mockup do not prove a task works. Watch someone attempt a reali
 
 Before shipping a screen, I run through twenty checks:
 
-1. **Purpose:** The screen's job is obvious without an explanation.
-2. **Outcome:** It supports an outcome a real person cares about.
-3. **Language:** Labels use words the audience already understands.
-4. **Scanning:** Headings reveal the structure at a glance.
-5. **Orientation:** People can tell where they are and how to return.
-6. **Discoverability:** Important actions are visible and recognizable.
-7. **Prediction:** Action labels make the next step clear.
-8. **Hierarchy:** Primary information does not compete with secondary metadata.
-9. **Typography:** Type stays readable as content and screen size change.
-10. **Context:** Dates, units, and sources stay attached to important numbers.
-11. **Feedback:** The interface distinguishes pending, complete, and failed actions.
-12. **Recovery:** Errors preserve user input and offer a next step.
-13. **Control:** Consequential actions are deliberate and reversible where possible.
-14. **Consistency:** Similar controls behave the same way everywhere.
-15. **Keyboard:** Every essential action works without a pointer.
-16. **Access:** Labels, contrast, focus rings, and text resizing have been verified.
-17. **Honesty:** Uncertainty, missing data, and storage limits are stated plainly.
-18. **Privacy:** Sensitive sharing clearly names both the content and the recipient.
-19. **Observation:** Real people have attempted realistic tasks on the interface.
-20. **Iteration:** The most consequential blockers have been repaired and retested.
+1. The screen's job is obvious without an explanation.
+2. It supports an outcome a real person cares about.
+3. Labels use words the audience already understands.
+4. Headings reveal the structure at a glance.
+5. People can tell where they are and how to return.
+6. Important actions are visible and recognizable.
+7. Action labels make the next step clear.
+8. Primary information does not compete with secondary metadata.
+9. Type stays readable as content and screen size change.
+10. Dates, units, and sources stay attached to important numbers.
+11. The interface distinguishes pending, complete, and failed actions.
+12. Errors preserve user input and offer a next step.
+13. Consequential actions are deliberate and reversible where possible.
+14. Similar controls behave the same way everywhere.
+15. Every essential action works without a pointer.
+16. Labels, contrast, focus rings, and text resizing have been verified.
+17. Uncertainty, missing data, and storage limits are stated plainly.
+18. Sensitive sharing clearly names both the content and the recipient.
+19. Real people have attempted realistic tasks on the interface.
+20. The most consequential blockers have been repaired and retested.
 
 ## Books behind these rules
 

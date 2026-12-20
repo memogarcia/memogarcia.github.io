@@ -43,7 +43,7 @@ This is where Bazel starts paying for itself on larger codebases.
 
 **Remote caching.** Bazel hashes every action (inputs + command + environment). If someone on your team already built that exact action, Bazel downloads the result instead of rebuilding. CI builds a target, your laptop reuses the artifact. First builds are slow. Subsequent builds across the team are fast.
 
-**Remote execution.** Send build actions to a cluster of workers instead of running them locally. Your laptop sends the action graph to a build farm. The farm executes actions in parallel, returns results. For example, taking a build from 30 minutes to 3 would save 27 minutes per run. Those numbers are illustrative. To measure the gain on a real project, time the same target with cold and warm caches separately.
+**Remote execution.** Send build actions to a cluster of workers instead of running them locally. Your laptop sends the action graph to a build farm. The farm executes actions in parallel, returns results. To measure the gain on a real project, time the same target with cold and warm caches separately.
 
 Both depend on declaring the inputs correctly. If builds weren't deterministic, you couldn't trust a cached result or a remotely-executed action.
 
@@ -61,10 +61,8 @@ Both depend on declaring the inputs correctly. If builds weren't deterministic, 
 
 Monorepos with multiple languages. Large codebases where incremental builds matter. Teams where "works on my machine" is a recurring problem. CI pipelines where build times are measured in tens of minutes.
 
-If your team is small, your codebase is one language, and builds take seconds, Bazel is probably not worth the setup cost. That's fine.
+If your team is small, your codebase is one language, and builds take seconds, Bazel is probably not worth the setup cost.
 
-## The real value
+## Querying the graph
 
-A build graph as a source of truth pays off beyond fast builds. You can query it. `bazel query 'rdeps(//..., //lib:config)'` tells you every target that depends on `config`. You can use `bazel cquery` for configured dependency analysis. You can enforce visibility rules so teams can't depend on each other's internals without explicit permission.
-
-The build system becomes a map of your codebase's architecture. That map is always accurate because the build won't work if it isn't.
+You can query the build graph. `bazel query 'rdeps(//..., //lib:config)'` tells you every target that depends on `config`. You can use `bazel cquery` for configured dependency analysis. You can enforce visibility rules so teams can't depend on each other's internals without explicit permission.
