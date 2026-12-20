@@ -146,9 +146,9 @@ params:
     - title: Midflight
       url: https://midflight.dev/
       description: Practice being on call without breaking production.
-    - title: Birb
-      url: https://github.com/memogarcia/birb
-      description: A Mac editor for notes, code, and side-by-side Git diffs.
+    - title: Istio by Example
+      url: https://istiobyexample.midflight.dev/
+      description: Change how traffic flows and watch where requests go.
 
   homeInfoParams:
     Title: "いらっしゃいませ"

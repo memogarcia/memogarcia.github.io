@@ -16,11 +16,11 @@ I spent nine years at Hewlett Packard Enterprise in Ireland, the Netherlands and
 
 I now lead a DevOps team at Woven by Toyota. My work in platform engineering and site reliability spans five teams running more than 100 services on AWS. We cut the time from pull request to production from four hours to 15 minutes. A new engineer can get set up to debug a service locally in under ten minutes.
 
-I also founded [Magnetic](https://magneticenterprises.com/). I built [Midflight](https://midflight.dev/) to give engineers a place to practice an incident before they're on call. [Birb](https://github.com/memogarcia/birb) is my Mac editor for notes, code and Git diffs. [Verachi](https://verachi.io/) came out of [one particularly confusing release](/posts/why-i-built-verachi/).
+I also founded [Magnetic](https://magneticenterprises.com/). I built [Midflight](https://midflight.dev/) to give engineers a place to practice an incident before they're on call. [Verachi](https://verachi.io/) came out of [one particularly confusing release](/posts/why-i-built-verachi/).
 
 ## Learning in public
 
-I build the things I wish I'd had when I was learning. I want people to have a place to get things wrong and ask questions without feeling stupid. That includes me. In my [Kubernetes labs](/labs/), you can break a deployment and watch where the requests go. In my [writing](/posts/), you can see where I got stuck.
+I build the things I wish I'd had when I was learning. I want people to have a place to get things wrong and ask questions without feeling stupid. That includes me. In my [Kubernetes labs](/labs/), you can break a deployment and watch where the requests go. With [Istio by Example](https://istiobyexample.midflight.dev/), you can shorten a timeout until requests start failing. In my [writing](/posts/), you can see where I got stuck.
 
 I also write [short stories](/stories/), make [little browser tools](/tools/) and occasionally [take advice from my dog](/posts/taquito/).
 
