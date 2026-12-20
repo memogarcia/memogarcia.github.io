@@ -4,17 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Image to component</title>
+  <link rel="stylesheet" href="/fonts/bricolage-grotesque/face.css">
   <style>
-    @font-face {
-      font-family: "Source Serif 4";
-      src: url("/fonts/source-serif-4/roman.woff2") format("woff2");
-      font-style: normal;
-      font-weight: 200 900;
-      font-display: swap;
-    }
     :root {
-      --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --sans: "Bricolage Grotesque", system-ui, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
       color-scheme: light;
       font-family: var(--sans);
@@ -25,8 +18,8 @@
     body { margin: 0; padding: 24px; }
     main { width: min(100%, 1024px); margin: auto; }
     header { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 20px; }
-    h1 { margin: 0; font: 520 clamp(24px, 7.5vw, 44px)/1.02 var(--serif); letter-spacing: -.035em; white-space: nowrap; }
-    header p { max-width: 48ch; margin: 0; color: #646961; font: 400 16px/1.5 var(--serif); letter-spacing: -.005em; }
+    h1 { margin: 0; font: 520 clamp(24px, 7.5vw, 44px)/1.02 var(--sans); letter-spacing: -.035em; white-space: nowrap; }
+    header p { max-width: 48ch; margin: 0; color: #646961; font: 400 16px/1.5 var(--sans); letter-spacing: -.005em; }
     [role="tablist"] { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #d5d1c8; border-radius: 7px; background: #f8f6f1; padding: 4px; }
     [role="tab"] { min-height: 44px; padding-inline: 4px; border: 0; border-radius: 4px; background: transparent; color: #646961; font: 650 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
     [role="tab"][aria-selected="true"] { background: #273129; color: #fff; }

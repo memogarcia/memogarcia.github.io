@@ -1,13 +1,12 @@
 {{ with site.Params.giscus }}
 {{ if .enabled }}
-{{ $fonts := resources.FromString "blog/giscus-fonts.css" "@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap');\n" }}
 {{ $base := resources.Get "blog/giscus.css" }}
 {{ $light := resources.Get "blog/giscus-light.css" }}
 {{ $dark := resources.Get "blog/giscus-dark.css" }}
 {{ $deviceDark := resources.FromString "blog/giscus-device-dark.css" (printf "@media (prefers-color-scheme: dark) {\n%s\n}" $dark.Content) }}
-{{ $lightTheme := slice $fonts $light $base | resources.Concat "blog/giscus-light-theme.css" | minify | fingerprint }}
-{{ $darkTheme := slice $fonts $dark $base | resources.Concat "blog/giscus-dark-theme.css" | minify | fingerprint }}
-{{ $deviceTheme := slice $fonts $light $deviceDark $base | resources.Concat "blog/giscus-device-theme.css" | minify | fingerprint }}
+{{ $lightTheme := slice $light $base | resources.Concat "blog/giscus-light-theme.css" | minify | fingerprint }}
+{{ $darkTheme := slice $dark $base | resources.Concat "blog/giscus-dark-theme.css" | minify | fingerprint }}
+{{ $deviceTheme := slice $light $deviceDark $base | resources.Concat "blog/giscus-device-theme.css" | minify | fingerprint }}
 <details class="post-comments" id="discussion">
   <summary id="giscus-comments">Discussion</summary>
   <div class="giscus" inert

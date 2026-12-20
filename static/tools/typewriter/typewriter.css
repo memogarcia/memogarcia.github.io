@@ -1,3 +1,5 @@
+@import url("/fonts/bricolage-grotesque/face.css");
+
 /* Typewriter. One sheet, one rail, one lamp. */
 
 :root {
@@ -19,7 +21,7 @@
   --rib-hi: 0.13;
 
   --type: Courier, "Courier Prime", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace;
-  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ui: "Bricolage Grotesque", system-ui, sans-serif;
   --fs: clamp(18px, 1.3vw + 7px, 27px);
   --lh: 1.72em;
   --rail-y: 66%;

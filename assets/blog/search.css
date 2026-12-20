@@ -1,6 +1,6 @@
 html:has(#finder[open]) {overflow:hidden}
 #finder {
-  font:16px/1.5 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;--ink:#fff9ef;color-scheme:dark;
+  font:16px/1.5 var(--display);--ink:#fff9ef;color-scheme:dark;
   width:min(982px,92vw);max-width:none;max-height:none;padding:0;
   color:var(--ink);background:#0b1423;border:1px solid #ffffff2b;
   border-radius:19px;box-shadow:0 36px 126px #0008;overflow:hidden;
@@ -91,7 +91,7 @@ html:has(#finder[open]) {overflow:hidden}
   #matches {padding:0 7px 12px}
   #finder .result {padding:14px 11px;border-radius:8px}
   #finder .result-title {font-size:18px}
-  #finder .summary {display:block!important;color:#c1cee0;font:400 14px/1.48 -apple-system,BlinkMacSystemFont,sans-serif;margin-top:6px}
+  #finder .summary {display:block!important;color:#c1cee0;font:400 14px/1.48 var(--display);margin-top:6px}
   #finder .passages-link {display:inline-flex!important;align-items:center;min-height:42px;color:var(--warm);font-size:14px;margin-bottom:-10px}
   #finder .suggest {padding:4px 17px;gap:10px;min-height:44px;justify-content:space-between;font-size:12px}
   #finder .find-hints, #finder:not(.reading) .preview-col, #finder.reading :is(.matches-col,.suggest,.facets) {display:none}

@@ -1,12 +1,7 @@
+@import url("/fonts/bricolage-grotesque/face.css");
+
 /* Breathing. One strip of chart paper, one pen. */
 
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4/roman.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 200 900;
-  font-display: swap;
-}
 
 :root {
   --paper: #efeadd;
@@ -34,9 +29,7 @@
   --chrome: rgba(var(--text-rgb), 0.66);
   --chrome-strong: rgb(var(--text-rgb));
 
-  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ui: "Bricolage Grotesque", system-ui, sans-serif;
 
   /* set from JS */
   --home-x: 36vw;
@@ -274,7 +267,7 @@ body:not([data-state="running"]):not([data-state="prep"]) .pen-body {
 }
 
 .word {
-  font: 400 clamp(36px, 5.4vw, 68px) / 1.02 var(--serif);
+  font: 400 clamp(36px, 5.4vw, 68px) / 1.02 var(--ui);
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
@@ -287,14 +280,14 @@ body:not([data-state="running"]):not([data-state="prep"]) .pen-body {
 .sub {
   margin-top: 12px !important;
   color: rgba(var(--text-rgb), 0.7);
-  font: 400 13px / 1.5 var(--mono);
+  font: 400 13px / 1.5 var(--ui);
   font-variant-numeric: tabular-nums;
 }
 
 .hint {
   margin-top: 4px !important;
   color: rgba(var(--text-rgb), 0.46);
-  font: 400 13px / 1.5 var(--mono);
+  font: 400 13px / 1.5 var(--ui);
 }
 
 body:not([data-state="idle"]) .hint {
@@ -510,7 +503,7 @@ body:not([data-state="idle"]) .hint {
   border-radius: 7px;
   background: var(--paper);
   color: inherit;
-  font: 400 13px / 1 var(--mono);
+  font: 400 13px / 1 var(--ui);
 }
 
 .inline input[type="range"] {
@@ -526,7 +519,7 @@ body:not([data-state="idle"]) .hint {
   min-width: 42px;
   text-align: right;
   color: var(--chrome);
-  font: 400 12px / 1 var(--mono);
+  font: 400 12px / 1 var(--ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -600,7 +593,7 @@ body:not([data-state="idle"]) .hint {
 .log-list span:first-child,
 .log-list span:last-child {
   color: var(--chrome);
-  font: 400 12px / 1.4 var(--mono);
+  font: 400 12px / 1.4 var(--ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -654,7 +647,7 @@ body:not([data-state="idle"]) .hint {
 
 .notes h2 {
   margin: 0 0 12px;
-  font: 500 22px / 1.25 var(--serif);
+  font: 500 22px / 1.25 var(--ui);
   letter-spacing: -0.015em;
 }
 
@@ -688,7 +681,7 @@ body:not([data-state="idle"]) .hint {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  font: 400 13px / 1.6 var(--mono) !important;
+  font: 400 13px / 1.6 var(--ui) !important;
 }
 
 .keys kbd {
@@ -698,7 +691,7 @@ body:not([data-state="idle"]) .hint {
   border-radius: 4px;
   background: var(--card);
   color: rgb(var(--text-rgb));
-  font: 500 11px / 1.4 var(--mono);
+  font: 500 11px / 1.4 var(--ui);
 }
 
 .notes-foot {

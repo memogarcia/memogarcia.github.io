@@ -31,7 +31,7 @@
 
 .drop-overlay-title {
   margin: 0 0 6px;
-  font: 600 18px var(--serif);
+  font: 600 18px var(--sans);
 }
 
 .drop-overlay-sub {
@@ -87,7 +87,7 @@
 
 .modal-head h2 {
   margin: 0;
-  font: 600 16px var(--serif);
+  font: 600 16px var(--sans);
 }
 
 .modal-body {

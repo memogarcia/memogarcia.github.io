@@ -1,17 +1,4 @@
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4/roman.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 200 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4/italic.woff2") format("woff2");
-  font-style: italic;
-  font-weight: 200 900;
-  font-display: swap;
-}
+@import url("/fonts/bricolage-grotesque/face.css");
 
 :root {
   --paper: #faf7f2;
@@ -24,9 +11,7 @@
   --accent: #364a32;
   --accent-ink: #faf7f2;
   --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
-  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Roboto, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Bricolage Grotesque", system-ui, sans-serif;
   --tooth-crest: rgba(255, 255, 255, 0.08);
   --tooth-trough: rgba(45, 38, 28, 0.032);
   --pulp-nodule: rgba(45, 38, 28, 0.020);
@@ -253,7 +238,7 @@ summary:focus-visible {
 
 .tools-heading h1 {
   margin: 0 0 12px;
-  font: 400 clamp(32px, 5vw, 44px)/1.18 var(--serif);
+  font: 400 clamp(32px, 5vw, 44px)/1.18 var(--sans);
   letter-spacing: -0.03em;
   color: var(--ink);
 }
@@ -295,14 +280,14 @@ summary:focus-visible {
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
-  font: 11px/1.4 var(--mono);
+  font: 11px/1.4 var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .tool-name {
   display: block;
-  font: 450 26px/1.25 var(--serif);
+  font: 450 26px/1.25 var(--sans);
   letter-spacing: -0.015em;
   color: var(--ink);
   transition: color 0.15s ease;
@@ -319,7 +304,7 @@ summary:focus-visible {
 
 .tool-arrow {
   color: var(--muted);
-  font: 15px var(--mono);
+  font: 15px var(--sans);
   transition: transform 0.15s ease, color 0.15s ease;
 }
 
@@ -415,7 +400,7 @@ summary:focus-visible {
 
 .tool-intro h1 {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(24px, 3.4vw, 32px);
   font-weight: 500;
   letter-spacing: -0.025em;
@@ -439,7 +424,7 @@ summary:focus-visible {
 
 .tool-guide h2 {
   margin: 0 0 12px;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.015em;

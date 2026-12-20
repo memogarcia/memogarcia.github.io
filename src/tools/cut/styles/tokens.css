@@ -1,10 +1,10 @@
 /* Cut — Browser Video Editor. Studio-first dark & archival light table themes. */
 
+
 @font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4/roman.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 200 900;
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque/latin.woff2") format("woff2");
+  font-weight: 200 800;
   font-display: swap;
 }
 
@@ -41,9 +41,8 @@
   --snap: #d48c28;
   --shadow: rgba(24, 22, 18, 0.14);
 
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+  --sans: "Bricolage Grotesque", system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
-  --serif: "Source Serif 4", Georgia, serif;
 
   color-scheme: light;
 }

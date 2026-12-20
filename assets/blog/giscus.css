@@ -1,8 +1,14 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("https://memo.mx/fonts/bricolage-grotesque/latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 html {
-  --font-family-sans: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
+  --font-family-sans: "Bricolage Grotesque", system-ui, sans-serif;
   --font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --serif: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
-  font-synthesis: none;
+  font-synthesis: style;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
 }
@@ -99,7 +105,7 @@ main {
 main .gsc-reactions-count,
 main .gsc-header {
   color: var(--muted);
-  font-family: var(--font-family-monospace);
+  font-family: var(--font-family-sans);
   font-size: 12px;
   font-weight: 400;
 }
@@ -109,7 +115,7 @@ main .gsc-comments-count-separator { font-weight: 400; }
 
 main .markdown,
 main .gsc-comment-box-textarea:not(.gsc-is-fixed-width) {
-  font-family: var(--serif);
+  font-family: var(--font-family-sans);
   font-size: 17px;
   line-height: 1.68;
 }
