@@ -1,3 +1,5 @@
+@import url("/fonts/bricolage-grotesque/face.css");
+
 /* Meditation. One stick, one bowl, one bell. */
 
 :root {
@@ -30,7 +32,7 @@
   --chrome-strong: #13110e;
   --panel: #d3cec3;
 
-  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", Roboto, sans-serif;
+  --ui: "Bricolage Grotesque", system-ui, sans-serif;
 
   /* set from JS */
   --ash-y: 70vh;

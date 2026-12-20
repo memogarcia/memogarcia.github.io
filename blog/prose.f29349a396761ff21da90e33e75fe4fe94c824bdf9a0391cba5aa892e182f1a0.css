@@ -1,6 +1,6 @@
 .prose {
   overflow-wrap: break-word;
-  font-variant-numeric: oldstyle-nums;
+  font-variant-numeric: lining-nums;
   hanging-punctuation: first allow-end last;
 }
 

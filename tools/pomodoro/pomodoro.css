@@ -1,3 +1,5 @@
+@import url("/fonts/bricolage-grotesque/face.css");
+
 /* Pomodoro. One pin, one ring, one lamp. */
 
 :root {
@@ -17,8 +19,7 @@
   --rib-lo: 0.1;
   --rib-hi: 0.13;
 
-  --type: Courier, "Courier Prime", "Courier New", "Nimbus Mono PS", "Liberation Mono", monospace;
-  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ui: "Bricolage Grotesque", system-ui, sans-serif;
 
   /* Radius of the ring. Everything in the scene is measured in it. */
   --r: clamp(104px, min(38vw, 30vh), 330px);
@@ -413,7 +414,7 @@ body.rang .hot {
 
 .scale text {
   fill: var(--ink);
-  font: 8.2px var(--type);
+  font: 8.2px var(--ui);
   text-anchor: middle;
   dominant-baseline: central;
   opacity: 0.82;
@@ -499,7 +500,7 @@ body[data-state="running"] .pill i:nth-child(3) {
   align-items: center;
   pointer-events: none;
   color: var(--ink);
-  font-family: var(--type);
+  font-family: var(--ui);
 }
 
 .readout > * {
@@ -513,7 +514,7 @@ body[data-state="running"] .pill i:nth-child(3) {
   border-radius: 6px;
   background: transparent;
   color: inherit;
-  font: calc(var(--r) * 0.25) / 1.1 var(--type);
+  font: calc(var(--r) * 0.25) / 1.1 var(--ui);
   font-variant-numeric: tabular-nums;
   /* a little ink spread */
   text-shadow: 0 0 0.6px currentColor, 0 0 1.6px color-mix(in srgb, currentColor 40%, transparent);
@@ -549,7 +550,7 @@ body[data-state="running"] .pill i:nth-child(3) {
   background: transparent;
   color: var(--chrome-strong);
   caret-color: var(--chrome-strong);
-  font: 16px / 1.4 var(--type);
+  font: 16px / 1.4 var(--ui);
   text-align: center;
   text-overflow: ellipsis;
   user-select: text;
@@ -828,7 +829,7 @@ body[data-state="running"] .pill i:nth-child(3) {
 
 /* The log is a slip of typed paper. */
 .log {
-  font-family: var(--type);
+  font-family: var(--ui);
   font-size: 14px;
 }
 

@@ -1,12 +1,7 @@
+@import url("/fonts/bricolage-grotesque/face.css");
+
 /* Zenkaku ⇄ Hankaku. One sheet of manuscript paper, one seal. */
 
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4/roman.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 200 900;
-  font-display: swap;
-}
 
 :root {
   --desk: #e5ddcc;
@@ -21,10 +16,8 @@
   --shadow-rgb: 70, 48, 24;
   --grain: 0.1;
 
-  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
-  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Roboto, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ui: "Bricolage Grotesque", system-ui, sans-serif;
   --cell-font: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDGothic", "Yu Gothic", Meiryo, "Noto Sans CJK JP", monospace;
 
   /* The grid. --u is a half cell. A full cell is two of them, and square. */
@@ -238,13 +231,16 @@ a {
 
 .intro h1 {
   margin: 0;
-  font: 420 clamp(24px, 3vw, 30px) / 1.2 var(--serif);
+  font: 420 clamp(24px, 3vw, 30px) / 1.2 var(--ui);
   letter-spacing: -0.02em;
-  white-space: nowrap;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
 }
 
 .intro-jp {
-  margin-left: 8px;
+  white-space: nowrap;
   color: var(--print);
   font: 400 0.52em / 1 var(--mincho);
   letter-spacing: 0.08em;
@@ -342,7 +338,7 @@ a {
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  font: 450 12px / 1 var(--mono);
+  font: 450 12px / 1 var(--ui);
   cursor: pointer;
 }
 
@@ -397,7 +393,7 @@ a {
 
 .stats-text {
   color: var(--muted);
-  font: 400 11px / 1.4 var(--mono);
+  font: 400 11px / 1.4 var(--ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -703,7 +699,7 @@ a {
 
 .dims {
   color: var(--print);
-  font: 400 10px / 1 var(--mono);
+  font: 400 10px / 1 var(--ui);
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -720,7 +716,7 @@ a {
   min-height: 30px;
   margin: 14px 2px 0;
   color: var(--muted);
-  font: 400 12px / 1.5 var(--mono);
+  font: 400 12px / 1.5 var(--ui);
 }
 
 .inspect-legend {
@@ -779,7 +775,7 @@ a {
 
 .rule-label small {
   color: var(--muted);
-  font: 400 11px / 1 var(--mono);
+  font: 400 11px / 1 var(--ui);
 }
 
 .seg {
@@ -871,7 +867,7 @@ a {
   border: 1px solid var(--line-half);
   background: var(--paper);
   color: var(--ink);
-  font: 400 12px var(--mono);
+  font: 400 12px var(--ui);
 }
 
 .site-footer {
