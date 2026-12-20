@@ -202,7 +202,7 @@ We had one binary to release. My manager thought all features were going out. Hi
       <guid>https://memo.mx/posts/deployment-observability-dagger-argocd/</guid>
       <description>You used to have a single place to look at your build and your deploy, now you have two systems.
 GitHub Actions doing both CI and CD is simple. Push code, the workflow builds it, the workflow deploys it. One pipeline, one log, one place to check. The deploy step is right there after the build step. You can see the whole thing.
-This simplicity is a trap. I wrote about this before.</description>
+I wrote about the build side before.</description>
     </item>
     
     <item>
@@ -370,8 +370,9 @@ The original idea, September 2025 I was sick of updating Jira. A task could be c
       <pubDate>Wed, 03 Sep 2025 00:00:00 +0000</pubDate>
       
       <guid>https://memo.mx/posts/istio-virtualservices-production/</guid>
-      <description>Problem You need safe, predictable traffic control in prod. VirtualServices + DestinationRules give version routing, timeouts/retries, and circuit breaking without touching code.
-Approach Define versioned subsets in a DestinationRule. Route via VirtualService with weights (canary → rollout). Add timeout, retries, and outlier detection. Shift weights, watch metrics, then cut over. Example (Config) YAMLCopy # vs-dr.yaml apiVersion: networking.istio.io/v1beta1 kind: DestinationRule metadata: name: svc namespace: prod spec: host: svc.prod.svc.cluster.local subsets: - name: v1 labels: version: v1 - name: v2 labels: version: v2 trafficPolicy: tls: mode: ISTIO_MUTUAL outlierDetection: consecutive5xx: 5 interval: 5s baseEjectionTime: 30s maxEjectionPercent: 50 --- apiVersion: networking.</description>
+      <description>A canary needs two resources. The DestinationRule names each version as a subset. The VirtualService splits traffic between the subsets by weight and sets the timeout and retries.
+Route by subsets, not by Deployment names.
+YAMLCopy # vs-dr.yaml apiVersion: networking.istio.io/v1beta1 kind: DestinationRule metadata: name: svc namespace: prod spec: host: svc.prod.svc.cluster.local subsets: - name: v1 labels: version: v1 - name: v2 labels: version: v2 trafficPolicy: tls: mode: ISTIO_MUTUAL outlierDetection: consecutive5xxErrors: 5 interval: 5s baseEjectionTime: 30s maxEjectionPercent: 50 --- apiVersion: networking.</description>
     </item>
     
     <item>
@@ -405,9 +406,7 @@ Why do I need to download shit load of data every time my CI runs?</description>
       
       <guid>https://memo.mx/posts/keycloak-identity-management/</guid>
       <description>Implementing authentication from scratch starts simple and quickly turns into weeks of dealing with RFC specifications and protocol edge cases. Keycloak handles that layer so you do not have to build it yourself.
-What is Keycloak? Keycloak is an open-source identity and access management server for handling authentication and authorization across multiple applications.
-Core capabilities include:
-Single Sign-On (SSO) - Centralized authentication across multiple applications User federation - Integration with LDAP, Active Directory, and other identity stores Identity brokering - Authentication through external providers including Google, GitHub, and SAML systems Authorization policies - Fine-grained permission management Standard protocols - OAuth 2.</description>
+Keycloak is an open-source identity and access management server. Users can sign in with credentials they already have, from Active Directory, LDAP, Google, GitHub or a SAML provider. Whichever one they use, your application receives the same kind of token.</description>
     </item>
     
     <item>
@@ -512,8 +511,8 @@ Understanding WHAT you want to achieve. Understanding WHY you want to achieve it
       <pubDate>Fri, 03 May 2024 02:05:30 +0100</pubDate>
       
       <guid>https://memo.mx/posts/simplicity-vs-familiarity/</guid>
-      <description>I&amp;rsquo;ve been thinking a lot about how we interact with technology, and I&amp;rsquo;ve come to realize that being familiar with something doesn&amp;rsquo;t always mean it&amp;rsquo;s simple. In fact, it can sometimes make things more complicated.
-For example, when I&amp;rsquo;m working on code or documentation, I find myself getting too close to the issue. It&amp;rsquo;s easy to lose sight of the bigger picture and get caught up in the details. That&amp;rsquo;s why it&amp;rsquo;s important for us to take a step back, look at our work from a different perspective, and ask for feedback.</description>
+      <description>Being familiar with something doesn&amp;rsquo;t make it simple.
+When I&amp;rsquo;ve been working on code or documentation for a while, I&amp;rsquo;m too close to it to tell the two apart. So I ask for feedback.</description>
     </item>
     
     <item>
@@ -668,7 +667,7 @@ Minimal configuration for traffic encryption.</description>
       <guid>https://memo.mx/posts/80-20-nim/</guid>
       <description>aka Pareto principle.
 After writing Python for over 10 years, I can code in it as naturally as I speak Spanish or English. The honeymoon period is over, though. Python has some disadvantages I&amp;rsquo;m no longer willing to tolerate:
-Distribution complexity: Sharing code requires the right interpreter + pip registry access on target environments. Air-gapped environments become nightmares. Tools like nuitka exist, but adoption remains limited. Performance bottlenecks: Python is slow.</description>
+Sharing code requires the right interpreter + pip registry access on target environments. Air-gapped environments become nightmares. Tools like nuitka exist, but adoption remains limited. Python is slow. NumPy and Numba help, but then you&amp;rsquo;re back to problem #1 with dependency management.</description>
     </item>
     
     <item>
