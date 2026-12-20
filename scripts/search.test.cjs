@@ -14,7 +14,7 @@ const pages = [
     ['A cluster with Istio.', 'config', ''], ['An Istio demo with a local cluster.', 'demo', ''],
   ]},
   {kind:'Story', title:'A story', url:'/stories/page/', date:'2025-08-01', blocks:[['Memo García on Kubernetes.']]},
-  {kind:'Project', title:'Birb', url:'https://github.com/memogarcia/birb', date:'', blocks:[['Notes and Git diffs.']]},
+  {kind:'Project', title:'Istio by Example', url:'https://istiobyexample.midflight.dev/', date:'', blocks:[['Change how traffic flows and watch where requests go.']]},
 ];
 
 function mount(inline=false) {
@@ -91,7 +91,7 @@ const turn = () => new Promise(resolve=>setImmediate(resolve));
   part('.hit-next').onclick();
   assert.match(part('.go').href,/#demo:~:text=/);
   type('"cluster istio"');assert.equal(status(),'0 results');
-  type('birb');assert.equal(part('.go').href,'https://github.com/memogarcia/birb');
+  type('istio');assert.equal(part('.go').href,'https://istiobyexample.midflight.dev/');
   assert.equal(app.requests,2);
   const direct=mount(true);await turn();
   assert.equal(direct.part('#query').value,'focus');

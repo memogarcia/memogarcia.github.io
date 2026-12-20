@@ -163,7 +163,8 @@ def check_indexes():
 
     featured = {link.hostname for link in pages[''].links}
     assert {'networksbyanalogy.com', 'midflight.dev'} <= featured
-    assert 'https://github.com/memogarcia/birb' in {url.geturl() for url in pages[''].links}
+    for route in ('', 'about'):
+        assert 'https://istiobyexample.midflight.dev/' in {url.geturl() for url in pages[route].links}
     assert 'mooomooo.app' not in featured
     assert '/archives/' in paths[''] and '/archives/' in paths['posts']
     assert '/license.txt' in paths['about']
@@ -199,7 +200,7 @@ assert {item['url'] for item in catalog if item['kind'] not in ('Tool', 'Project
 assert entries['/posts/focus/']['blocks'][0][0].strip()
 assert entries['/posts/focus/']['date']
 assert entries['/tools/cut/']['title'] == 'Cut'
-assert entries['https://github.com/memogarcia/birb']['title'] == 'Birb'
+assert entries['https://istiobyexample.midflight.dev/']['title'] == 'Istio by Example'
 assert all(item['title'] for item in catalog)
 ET.parse(root / 'index.xml')
 ET.parse(root / 'sitemap.xml')
