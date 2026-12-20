@@ -4,7 +4,7 @@ date: 2000-01-01T00:00:00+00:00
 draft: false
 ---
 
-I'm Guillermo Ramirez García. Most people call me Memo. I'm a software engineer, founder and author living in Japan.
+I'm Guillermo Ramirez García. Most people call me Memo. I'm from Mexico and I live in Japan.
 
 [cv@memo.mx](mailto:cv@memo.mx) · [LinkedIn](https://www.linkedin.com/in/guillermo-ramirez-garcia/)
 
@@ -18,9 +18,9 @@ I now lead a DevOps team at Woven by Toyota. My work in platform engineering and
 
 I also founded [Magnetic](https://magneticenterprises.com/). I built [Midflight](https://midflight.dev/) to give engineers a place to practice an incident before they're on call. [Verachi](https://verachi.io/) came out of [one particularly confusing release](/posts/why-i-built-verachi/).
 
-## Learning in public
+## A place to get things wrong
 
-I build the things I wish I'd had when I was learning. I want people to have a place to get things wrong and ask questions without feeling stupid. That includes me. In my [Kubernetes labs](/labs/), you can break a deployment and watch where the requests go. With [Istio by Example](https://istiobyexample.midflight.dev/), you can shorten a timeout until requests start failing. In my [writing](/posts/), you can see where I got stuck.
+I want people to have a place to get things wrong and ask questions without feeling stupid. That includes me. In my [Kubernetes labs](/labs/), you can break a deployment and watch where the requests go. With [Istio by Example](https://istiobyexample.midflight.dev/), you can shorten a timeout until requests start failing. In my [writing](/posts/), you can see where I got stuck.
 
 I also write [short stories](/stories/), make [little browser tools](/tools/) and occasionally [take advice from my dog](/posts/taquito/).
 

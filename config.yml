@@ -94,7 +94,7 @@ related:
 
 params:
   env: production
-  description: "Memo García is a software engineer, founder and author in Japan. He writes about developer platforms, incident drills and reviewing AI agents’ work."
+  description: "Memo García leads a DevOps team in Japan and wrote a book that explains networks as buildings. He writes about developer platforms, incident drills and reviewing AI agents’ work."
   author: "Memo García"
   keywords: ["platform engineering", "site reliability", "developer experience", "AI agents", "networking"]
   

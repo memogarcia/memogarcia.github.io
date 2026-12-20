@@ -14,7 +14,7 @@ However, not all good changes are permanent, and not all bad changes are discard
 
 So far, this has worked ok for biology.
 
-In the software world, we tend to avoid nature’s trial and error approach, or at least is frowned upon, in favor of a more logical one because we have other tools at our disposal for example, we can think, we can predict, and test outcomes, and more importantly, we can work outside  our brain and collaborate with other individuals to leverage other people’s experiences.
+In the software world, we tend to avoid nature’s trial and error approach, or at least is frowned upon, in favor of a more logical one because we have other tools at our disposal for example, we can think, we can predict, and test outcomes, and more importantly, we can work outside  our brain and collaborate with other individuals to learn from other people’s experiences.
 
 Because of human collaboration, complexity starts to grow. Now interfaces not only for software but for communications need to be in place. And these interfaces must be updated as fast as possible to allow a free flow of communication between everyone involved otherwise silos of information begin to form in each brain.
 

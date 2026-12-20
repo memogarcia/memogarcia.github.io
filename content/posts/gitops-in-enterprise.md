@@ -12,13 +12,13 @@ The answer is yes.
 
 But how can help our organizations to adopt these modern techniques and toolchains?
 
-For example, the competitive landscape of tools and services that surrounds the services that provide value has made them simple to integrate with any modern stack, more often than not with a simple click. These tools and services provide out-of-the-box functionality that can be leveraged not only for customers but your operations teams. (i.e. monitoring, tracing, backup, etc).
+For example, the competition among the tools and services that surrounds the services that provide value has made them simple to integrate with any modern stack, more often than not with a simple click. These tools and services provide out-of-the-box functionality that your operations teams can use as well as your customers. (i.e. monitoring, tracing, backup, etc).
 
-The goal of these tools is to become easy to deploy, easy to configure, pluggable, and be as self-described as possible. They do so by leveraging **source control systems** and **CI/CD pipelines** to reduce the complexity between a change being made and production deployment.
+The goal of these tools is to become easy to deploy, easy to configure, pluggable, and be as self-described as possible. They do so by using **source control systems** and **CI/CD pipelines** to reduce the complexity between a change being made and production deployment.
 
-Our goal is to leverage the same procedure.
+Our goal is to use the same procedure.
 
-However, what happens to applications and infrastructure that weren’t designed in such a way? can they still leverage a modern approach? Yes. Using **GitOps**.
+However, what happens to applications and infrastructure that weren’t designed in such a way? can they still use a modern approach? Yes. Using **GitOps**.
 
 GitOps is a way to implement continuous deployments toolchains for your applications/infrastructure, and it focuses on 3 main areas:
 
@@ -34,7 +34,7 @@ And that’s it! At its core, a modern GitOps toolchain consists of these 3 step
 Now is easy to picture how can an application/infrastructure be modernized with GitOps.
 
 ### Developer centric experience
-Developers can leverage their tooling and workflows to keep pushing changes to git repositories, using all or any git workflows they are familiar with.
+Developers can keep their tooling and workflows and keep pushing changes to git repositories, using all or any git workflows they are familiar with.
 
 ### Infrastructure as code
 Now the state of your application/infrastructure is defined as configuration and stored in git some capabilities are starting to become more accessible:
