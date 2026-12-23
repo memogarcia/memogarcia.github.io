@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Guided Breathing Timer · Box 4-4-4-4, 4-7-8 &amp; Coherent Pacer</title>
-  <meta name="description" content="Breathing pacer drawn as a strip chart. A pen traces Box Breathing (4-4-4-4), 4-7-8, Coherent 5-5, and Physiological Sigh on scrolling paper, with audio cues.">
+  <title>Guided Breathing Timer · Box, 4-7-8, Wim Hof &amp; Pranayama</title>
+  <meta name="description" content="Breathing pacer drawn as a strip chart. A pen traces Box, 4-7-8, Coherent, Wim Hof, and pranayama such as Nadi Shodhana on scrolling paper, with audio cues.">
   <link rel="canonical" href="https://memo.mx/tools/breathing/">
   <meta property="og:site_name" content="Memo García">
   <meta property="og:title" content="Guided Breathing Exercises">
-  <meta property="og:description" content="A breath pacer drawn as a strip chart. A pen traces Box Breathing (4-4-4-4), 4-7-8, Coherent 5-5, and Physiological Sigh, with the next phases printed ahead.">
+  <meta property="og:description" content="A breath pacer drawn as a strip chart. A pen traces Box, 4-7-8, Coherent, Wim Hof, and pranayama, with the next phases printed ahead.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://memo.mx/tools/breathing/">
   <meta property="og:locale" content="en_US">
@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Guided Breathing Exercises">
-  <meta name="twitter:description" content="A breath pacer drawn as a strip chart for Box Breathing (4-4-4-4), 4-7-8, Coherent 5-5, and Physiological Sigh.">
+  <meta name="twitter:description" content="A breath pacer drawn as a strip chart for Box, 4-7-8, Coherent, Wim Hof, and pranayama.">
   <meta name="twitter:image" content="https://memo.mx/img/og-default.png">
   <script type="application/ld+json">
   {
@@ -33,7 +33,7 @@
         "browserRequirements": "Requires JavaScript",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "description": "Guided breathing pacer drawn as a strip chart for Box Breathing (4-4-4-4), 4-7-8, Coherent 5-5, and Physiological Sigh, with audio phase cues.",
+        "description": "Guided breathing pacer drawn as a strip chart for Box Breathing (4-4-4-4), 4-7-8, Coherent 5-5, Physiological Sigh, the Wim Hof Method, Nadi Shodhana, Bhramari, Kapalabhati, and Dirga, with audio phase cues.",
         "author": { "@type": "Person", "name": "Memo García", "url": "https://memo.mx/about/" }
       },
       {
@@ -44,7 +44,7 @@
             "name": "Which breathing patterns are built into this timer?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The pacer includes Box Breathing (4-4-4-4 seconds), 4-7-8 relaxation breathing, Coherent 5-5 breathing, and Physiological Sigh."
+              "text": "The pacer includes Box Breathing (4-4-4-4 seconds), 4-7-8 relaxation breathing, Coherent 5-5 breathing, Physiological Sigh, the Wim Hof Method, and four pranayama techniques: Nadi Shodhana (alternate nostril), Bhramari (humming), Kapalabhati, and Dirga (three-part breath)."
             }
           },
           {
@@ -52,7 +52,7 @@
             "name": "Can I set a custom session length or mute the cues?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Choose 2, 5, or 10 minutes, enter any custom length from 1 to 60 minutes, or run an open session. Phase cues can be switched between tones, bowl, wood, or muted."
+              "text": "Yes. Choose 2, 5, or 10 minutes, enter any custom length from 1 to 60 minutes, or run an open session. The Wim Hof Method runs for 1 to 5 rounds instead. Phase cues can be switched between tones, bowl, wood, or muted."
             }
           }
         ]
@@ -110,11 +110,17 @@
       <button id="toggle-btn" class="go" type="button">Start</button>
       <button id="finish-btn" type="button" hidden>Finish</button>
       <button id="reset-btn" type="button" hidden>Reset</button>
+      <button id="breathe-btn" type="button" hidden>Breathe in</button>
       <div id="patterns" class="patterns" role="radiogroup" aria-label="Breathing pattern">
         <button type="button" role="radio" data-pattern="box" aria-checked="true" title="Box Breathing, 4-4-4-4 (1)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Box</button>
         <button type="button" role="radio" data-pattern="478" aria-checked="false" tabindex="-1" title="4-7-8 Breathing (2)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>4-7-8</button>
         <button type="button" role="radio" data-pattern="coherent" aria-checked="false" tabindex="-1" title="Coherent Breathing, 5-5 (3)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Coherent</button>
         <button type="button" role="radio" data-pattern="sigh" aria-checked="false" tabindex="-1" title="Physiological Sigh, 2+1-6 (4)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Sigh</button>
+        <button type="button" role="radio" data-pattern="wimhof" aria-checked="false" tabindex="-1" title="Wim Hof Method, 30 breaths and a hold (5)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Wim Hof</button>
+        <button type="button" role="radio" data-pattern="nadi" aria-checked="false" tabindex="-1" title="Nadi Shodhana, alternate nostril, 4-6 (6)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Nadi Shodhana</button>
+        <button type="button" role="radio" data-pattern="bhramari" aria-checked="false" tabindex="-1" title="Bhramari, humming bee breath, 4-8 (7)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Bhramari</button>
+        <button type="button" role="radio" data-pattern="kapalabhati" aria-checked="false" tabindex="-1" title="Kapalabhati, 30 quick pumps a round (8)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Kapalabhati</button>
+        <button type="button" role="radio" data-pattern="dirga" aria-checked="false" tabindex="-1" title="Dirga, three-part breath, 2+2+2-6 (9)"><svg viewBox="0 0 30 14" aria-hidden="true"><path/></svg>Dirga</button>
       </div>
       <button id="length-btn" type="button" title="Session length">2 min</button>
       <button id="sound-btn" type="button" aria-pressed="true" title="Phase cues (M)">Sound on</button>
@@ -124,7 +130,7 @@
     </footer>
 
     <div id="prefs" class="panel" hidden>
-      <div class="pref" role="group" aria-label="Session length">
+      <div id="pref-length" class="pref" role="group" aria-label="Session length">
         <span>Length</span>
         <div id="opt-length" class="seg">
           <button type="button" data-dur="2">2 min</button>
@@ -133,7 +139,26 @@
           <button type="button" data-dur="0">Open</button>
         </div>
       </div>
-      <div class="pref">
+      <div id="pref-rounds" class="pref" role="group" aria-label="Rounds" hidden>
+        <span>Rounds</span>
+        <div id="opt-rounds" class="seg">
+          <button type="button" data-rounds="1">1</button>
+          <button type="button" data-rounds="2">2</button>
+          <button type="button" data-rounds="3">3</button>
+          <button type="button" data-rounds="4">4</button>
+          <button type="button" data-rounds="5">5</button>
+        </div>
+      </div>
+      <div id="pref-hold" class="pref" role="group" aria-label="Longest hold with empty lungs" hidden>
+        <span>Hold up to</span>
+        <div id="opt-hold" class="seg">
+          <button type="button" data-hold="30">30 s</button>
+          <button type="button" data-hold="60">1 min</button>
+          <button type="button" data-hold="90">1:30</button>
+          <button type="button" data-hold="120">2 min</button>
+        </div>
+      </div>
+      <div id="pref-custom" class="pref">
         <label for="opt-custom">Custom</label>
         <div class="inline">
           <input id="opt-custom" type="number" min="1" max="60" step="1" value="3" inputmode="numeric">
@@ -201,13 +226,26 @@
         <dd>10-second rhythm (six breaths per minute): 5s inhale, 5s exhale. Press 3 to select.</dd>
         <dt>Physiological Sigh (2+1-6)</dt>
         <dd>9-second cycles: 2s inhale, 1s top-up inhale, 6s exhale. Press 4 to select.</dd>
+        <dt>Wim Hof Method</dt>
+        <dd>Each round is 30 deep breaths, about 3 seconds each. Breathe in fully, then let go without pushing. After the last one, let the air out and hold with empty lungs. When you need to breathe, press space or tap the paper. If you don't, the hold ends at the length set in Options (1 minute at first). Then breathe in, hold for 15 seconds, and let go. It counts rounds instead of minutes. Press 5 to select.</dd>
+        <dt>Nadi Shodhana (alternate nostril, 4-6)</dt>
+        <dd>A pranayama done through one nostril at a time. Close the right nostril with your thumb and breathe in through the left for 4s. Close the left with your ring finger and breathe out through the right for 6s. Breathe in through the right, then out through the left. Press 6 to select.</dd>
+        <dt>Bhramari (humming, 4-8)</dt>
+        <dd>Named after the Indian black bee. 4s inhale through the nose, then an 8s exhale as one low hum with your lips closed. Press 7 to select.</dd>
+        <dt>Kapalabhati (30 pumps a round)</dt>
+        <dd>One pump a second for 30 seconds. Snap your belly in to push the air out through your nose, and let the inhale happen by itself. Then 4s inhale, 10s hold, 6s exhale, and one easy breath. A round takes one minute. Press 8 to select.</dd>
+        <dt>Dirga (three parts, 2+2+2-6)</dt>
+        <dd>12-second cycles. Fill the belly, then the ribs, then the chest, 2s each. Breathe out for 6s. Press 9 to select.</dd>
       </dl>
+
+      <h2>Before the fast ones</h2>
+      <p>Wim Hof breathing and Kapalabhati can make you lightheaded, and people have fainted doing Wim Hof breathing. Sit or lie down somewhere safe. Never do them in or near water, or while driving. Skip both if you are pregnant or have epilepsy, a heart condition, or high blood pressure, unless your doctor says otherwise. Tingling hands are common. If you feel dizzy, stop and breathe normally.</p>
 
       <h2>Keyboard</h2>
       <p class="keys">
-        <span><kbd>Space</kbd> start or pause</span>
+        <span><kbd>Space</kbd> start or pause, or end a Wim Hof hold</span>
         <span><kbd>R</kbd> reset</span>
-        <span><kbd>1</kbd> to <kbd>4</kbd> pattern</span>
+        <span><kbd>1</kbd> to <kbd>9</kbd> pattern</span>
         <span><kbd>M</kbd> sound</span>
       </p>
 
@@ -220,6 +258,7 @@
     </div>
   </section>
 
+  <script src="/tools/breathing/patterns.js"></script>
   <script src="/tools/breathing/breathing.js"></script>
 </body>
 </html>

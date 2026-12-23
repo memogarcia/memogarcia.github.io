@@ -1,61 +1,12 @@
 ((globalScope) => {
   const STORAGE_KEY = 'memo-tools-breathing-v1';
-  const BASE_TITLE = (typeof document !== 'undefined' && document.title) ? document.title : 'Breathing · Memo Garcia';
+  const BASE_TITLE = document.title || 'Breathing · Memo Garcia';
   const MAX_RESTORE_OPEN_MS = 4 * 60 * 60 * 1000;
   const MAX_RESTORE_OVERDUE_MS = 12 * 60 * 60 * 1000;
 
-  // scaleFrom / scaleTo are lung volume, 0 (empty) to 1 (full). `mark` is what
-  // gets printed under the chart at the start of the phase.
-  const PATTERNS = {
-    box: {
-      id: 'box',
-      name: 'Box Breathing',
-      shortName: 'Box',
-      ratio: '4-4-4-4',
-      phases: [
-        { kind: 'inhale', label: 'Inhale', mark: 'in', seconds: 4, scaleFrom: 0, scaleTo: 1 },
-        { kind: 'hold', label: 'Hold', mark: 'hold', seconds: 4, scaleFrom: 1, scaleTo: 1 },
-        { kind: 'exhale', label: 'Exhale', mark: 'out', seconds: 4, scaleFrom: 1, scaleTo: 0 },
-        { kind: 'hold-empty', label: 'Hold', mark: 'hold', seconds: 4, scaleFrom: 0, scaleTo: 0 },
-      ],
-    },
-    478: {
-      id: '478',
-      name: '4-7-8 Breathing',
-      shortName: '4-7-8',
-      ratio: '4-7-8',
-      phases: [
-        { kind: 'inhale', label: 'Inhale', mark: 'in', seconds: 4, scaleFrom: 0, scaleTo: 1 },
-        { kind: 'hold', label: 'Hold', mark: 'hold', seconds: 7, scaleFrom: 1, scaleTo: 1 },
-        { kind: 'exhale', label: 'Exhale', mark: 'out', seconds: 8, scaleFrom: 1, scaleTo: 0 },
-      ],
-    },
-    coherent: {
-      id: 'coherent',
-      name: 'Coherent Breathing',
-      shortName: 'Coherent',
-      ratio: '5-5',
-      phases: [
-        { kind: 'inhale', label: 'Inhale', mark: 'in', seconds: 5, scaleFrom: 0, scaleTo: 1 },
-        { kind: 'exhale', label: 'Exhale', mark: 'out', seconds: 5, scaleFrom: 1, scaleTo: 0 },
-      ],
-    },
-    sigh: {
-      id: 'sigh',
-      name: 'Physiological Sigh',
-      shortName: 'Sigh',
-      ratio: '2+1-6',
-      phases: [
-        { kind: 'inhale', label: 'Inhale', mark: 'in', seconds: 2, scaleFrom: 0, scaleTo: 0.72 },
-        { kind: 'inhale-top', label: 'Top up', mark: '+', seconds: 1, scaleFrom: 0.72, scaleTo: 1 },
-        { kind: 'exhale', label: 'Exhale', mark: 'out', seconds: 6, scaleFrom: 1, scaleTo: 0 },
-      ],
-    },
-  };
-
-  Object.values(PATTERNS).forEach((p) => {
-    p.cycleSec = p.phases.reduce((sum, ph) => sum + ph.seconds, 0);
-  });
+  const {
+    PATTERNS, WIM_HOF, clamp, wimHofSession, easeInOutSine, getPhaseAtElapsed, getVolumeAt, eachPhase,
+  } = globalScope.breathingPatterns;
 
   const DEFAULT_SETTINGS = {
     cue: 'tones',
@@ -64,95 +15,6 @@
     prepSec: 3,
     endBell: true,
   };
-
-  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-
-  function getCycleDurationMs(patternId) {
-    return (PATTERNS[patternId] || PATTERNS.box).cycleSec * 1000;
-  }
-
-  function easeInOutSine(t) {
-    return -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
-  }
-
-  function getPhaseAtElapsed(patternId, elapsedMs) {
-    const pattern = PATTERNS[patternId] || PATTERNS.box;
-    const cycleMs = pattern.cycleSec * 1000;
-    const safeElapsed = Math.max(0, elapsedMs);
-    const cycleIndex = Math.floor(safeElapsed / cycleMs);
-    let withinCycle = safeElapsed % cycleMs;
-
-    for (let i = 0; i < pattern.phases.length; i++) {
-      const phase = pattern.phases[i];
-      const durMs = phase.seconds * 1000;
-      if (withinCycle < durMs || i === pattern.phases.length - 1) {
-        const phaseElapsedMs = Math.min(durMs, withinCycle);
-        return {
-          cycleIndex,
-          phaseIndex: i,
-          phase,
-          phaseDurationMs: durMs,
-          phaseElapsedMs,
-          phaseRemainingMs: Math.max(0, durMs - phaseElapsedMs),
-          rawProgress: durMs > 0 ? phaseElapsedMs / durMs : 1,
-        };
-      }
-      withinCycle -= durMs;
-    }
-    return null;
-  }
-
-  // Lung volume, 0 to 1, at a point on the chart. Before zero the paper is
-  // still running in and the pen rests on the baseline.
-  function getVolumeAt(patternId, sec) {
-    if (!(sec > 0)) return 0;
-    const pattern = PATTERNS[patternId] || PATTERNS.box;
-    let u = sec % pattern.cycleSec;
-    for (const ph of pattern.phases) {
-      if (u < ph.seconds) {
-        if (ph.scaleFrom === ph.scaleTo) return ph.scaleFrom;
-        return ph.scaleFrom + (ph.scaleTo - ph.scaleFrom) * easeInOutSine(u / ph.seconds);
-      }
-      u -= ph.seconds;
-    }
-    return pattern.phases[pattern.phases.length - 1].scaleTo;
-  }
-
-  // Calls fn(phase, start, end, cycleIndex, phaseIndex) for every phase that
-  // overlaps [t0, t1], in seconds.
-  function eachPhase(pattern, t0, t1, fn) {
-    if (!(t1 > 0) || !(t1 > t0)) return;
-    for (let c = Math.max(0, Math.floor(t0 / pattern.cycleSec)); ; c++) {
-      let s = c * pattern.cycleSec;
-      if (s >= t1) return;
-      for (let i = 0; i < pattern.phases.length; i++) {
-        const e = s + pattern.phases[i].seconds;
-        if (e > t0 && s < t1) fn(pattern.phases[i], s, e, c, i);
-        s = e;
-      }
-    }
-  }
-
-  function formatMMSS(ms) {
-    const totalSec = Math.max(0, Math.ceil(ms / 1000));
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  }
-
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-      PATTERNS,
-      getCycleDurationMs,
-      easeInOutSine,
-      getPhaseAtElapsed,
-      getVolumeAt,
-      eachPhase,
-      formatMMSS,
-    };
-  }
-
-  if (typeof document === 'undefined') return;
 
   function clock(ms, roundUp) {
     const total = Math.max(0, roundUp ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
@@ -210,7 +72,7 @@
       return this.ctx;
     }
 
-    playPhaseCue(kind, cueStyle, volumePct) {
+    playPhaseCue(kind, cueStyle, volumePct, quick = false) {
       if (cueStyle === 'off' || volumePct <= 0) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
@@ -226,7 +88,7 @@
 
       if (cueStyle === 'bowl') {
         const freqMap = { inhale: 396, 'inhale-top': 495, hold: 330, 'hold-empty': 297, exhale: 264, prep: 440 };
-        const dur = kind === 'hold' || kind === 'hold-empty' ? 1.4 : 2.1;
+        const dur = quick ? 0.8 : kind === 'hold' || kind === 'hold-empty' ? 1.4 : 2.1;
         this.#singingBowl(ctx, now, freqMap[kind] || 396, level * 0.2, dur);
         return;
       }
@@ -441,6 +303,7 @@
   const toggleBtn = $('toggle-btn');
   const finishBtn = $('finish-btn');
   const resetBtn = $('reset-btn');
+  const breatheBtn = $('breathe-btn');
   const patternBtns = [...document.querySelectorAll('#patterns [data-pattern]')];
   const lengthBtn = $('length-btn');
   const soundBtn = $('sound-btn');
@@ -451,6 +314,8 @@
   const optLength = $('opt-length');
   const optCustom = $('opt-custom');
   const optCustomSet = $('opt-custom-set');
+  const optRounds = $('opt-rounds');
+  const optHold = $('opt-hold');
   const optPrep = $('opt-prep');
   const optCue = $('opt-cue');
   const optVolume = $('opt-volume');
@@ -464,6 +329,8 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const coarsePointer = matchMedia('(pointer: coarse)');
   const PRESETS = [2, 5, 10, 0];
+  const ROUNDS = [1, 2, 3, 4, 5];
+  const HOLDS = [30, 60, 90, 120];
 
   const audio = new BreathAudio();
   const saved = loadStore();
@@ -479,6 +346,10 @@
     durationMin: initialDurMin, // 0 means open
     customMin: Number.isInteger(saved?.customMin) && saved.customMin >= 1 ? saved.customMin : 3,
     isCustomDur: typeof saved?.isCustomDur === 'boolean' ? saved.isCustomDur : !PRESETS.includes(initialDurMin),
+    // Wim Hof counts rounds. `held` has the seconds of each hold ended early.
+    rounds: ROUNDS.includes(saved?.rounds) ? saved.rounds : WIM_HOF.rounds,
+    holdSec: HOLDS.includes(saved?.holdSec) ? saved.holdSec : WIM_HOF.holdSec,
+    held: [],
     status: 'idle', // 'idle' | 'prep' | 'running' | 'paused' | 'complete'
     prepTotalMs: 0,
     prepRemainingMs: 0,
@@ -492,10 +363,21 @@
       : (settings.cue !== 'off' ? settings.cue : 'tones'),
   };
 
-  const pattern = () => PATTERNS[state.patternId];
+  let session = null;
+  function pattern() {
+    if (state.patternId !== 'wimhof') return PATTERNS[state.patternId];
+    session ??= wimHofSession(state);
+    return session;
+  }
+  function setHeld(held) {
+    state.held = held;
+    session = null;
+  }
+  const byRounds = () => state.patternId === 'wimhof';
   const isLive = () => state.status === 'running' || state.status === 'prep';
-  const targetMs = () => (state.durationMin > 0 ? state.durationMin * 60_000 : 0);
-  const lengthLabel = () => (state.durationMin > 0 ? `${state.durationMin} min` : 'Open');
+  const targetMs = () => (byRounds() ? pattern().cycleSec * 1000 : state.durationMin * 60_000);
+  const plural = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  const lengthLabel = () => (byRounds() ? plural(state.rounds, 'round') : state.durationMin > 0 ? `${state.durationMin} min` : 'Open');
 
   function currentPrepRemainingMs() {
     if (state.status === 'prep' && state.prepEndAt !== null) {
@@ -517,6 +399,7 @@
           status: state.status,
           patternId: state.patternId,
           durationMin: state.durationMin,
+          held: state.held,
           elapsedMs: state.status === 'running' ? currentElapsedMs() : state.elapsedMs,
           runAnchorTs: state.runAnchorTs,
           prepTotalMs: state.prepTotalMs,
@@ -533,6 +416,8 @@
       durationMin: state.durationMin,
       customMin: state.customMin,
       isCustomDur: state.isCustomDur,
+      rounds: state.rounds,
+      holdSec: state.holdSec,
       cueBeforeMute: state.cueBeforeMute,
       settings,
       sessions,
@@ -597,12 +482,16 @@
     const lo = view.sub === 1 ? 13 : view.sub === 2 ? 9 : 10;
     const hi = view.sub === 4 ? 12 : 18;
     view.g = clamp(Math.round(w / 32 / view.sub), lo, hi);
+    // Quick breaths need finer squares, or they blur together.
+    while (view.g * view.sub < (pattern().minPps || 0)) view.sub *= 2;
     view.pps0 = view.g * view.sub;
     view.margin = w < 700 ? 20 : 48;
     // With reduced motion the paper holds still and the pen crosses it instead.
     view.penX0 = reducedMotion.matches ? view.margin + 24 : Math.round(w * (w < 700 ? 0.33 : 0.36));
     view.amp = Math.max(4, Math.round(clamp(h * 0.27, 92, 236) / view.g)) * view.g;
-    view.baseY = Math.round(h * 0.56 + view.amp / 2);
+    // On a short screen the controls wrap to several rows. Keep the chart above them.
+    const controls = document.querySelector('.chrome-bottom').offsetHeight || 0;
+    view.baseY = Math.round(Math.min(h * 0.56 + view.amp / 2, h - controls - 54));
 
     root.style.setProperty('--home-x', view.penX0 + 'px');
     root.style.setProperty('--band-top', (view.baseY - view.amp) + 'px');
@@ -758,25 +647,25 @@
 
     /* what is printed on the paper: phase marks below, cycle numbers above */
     const textInk = (a) => `rgba(${theme.text}, ${a})`;
-    const cur = (st === 'running' || st === 'paused') && now >= 0 ? getPhaseAtElapsed(P.id, now * 1000) : null;
+    const cur = (st === 'running' || st === 'paused') && now >= 0 ? getPhaseAtElapsed(P, now * 1000) : null;
     c.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     c.textBaseline = 'alphabetic';
-    const cyclePx = P.cycleSec * pps;
+    const cyclePx = P.unitSec * pps;
     const numberEvery = cyclePx >= 22 ? 1 : niceStep(22 / cyclePx);
     c.beginPath();
-    eachPhase(P, Math.max(0, tL), Math.min(tR, end), (ph, s, e, ci, pi) => {
+    eachPhase(P, Math.max(0, tL), Math.min(tR, end), (ph, s, e, ci, pi, first) => {
       const x = xOf(s);
       const px = (Math.min(e, end) - s) * pps;
-      if (px >= 5 || pi === 0) {
+      if (px >= 5 || first) {
         c.moveTo(x, baseY + 5);
-        c.lineTo(x, baseY + (pi === 0 ? 14 : 10));
+        c.lineTo(x, baseY + (first ? 14 : 10));
       }
       if (px >= ph.mark.length * 6.4 + 8) {
         const active = cur && cur.cycleIndex === ci && cur.phaseIndex === pi;
         c.fillStyle = textInk(active ? 0.92 : 0.44);
         c.fillText(ph.mark, x + 4, baseY + 27);
       }
-      if (pi === 0 && ci % numberEvery === 0) {
+      if (first && ci % numberEvery === 0) {
         c.fillStyle = textInk(0.44);
         c.fillText(String(ci + 1), x + 4, topY - 8);
       }
@@ -843,11 +732,13 @@
     const i0 = inkStart();
     if (i0 !== null && now > i0) {
       const tA = Math.max(tL - 2 / pps, i0, inkFrom);
-      const dt = 1.5 / pps;
+      // Sample finely enough to catch the quickest breath, up to 4 points a pixel.
+      const quickest = Math.min(...P.phases.map((ph) => ph.seconds || Infinity));
+      const dt = Math.max(0.25 / pps, Math.min(1.5 / pps, quickest / 4));
       const path = new Path2D();
-      path.moveTo(xOf(tA), yOf(getVolumeAt(P.id, tA)));
-      for (let t = Math.ceil(tA / dt) * dt; t < now; t += dt) path.lineTo(xOf(t), yOf(getVolumeAt(P.id, t)));
-      path.lineTo(penX, yOf(getVolumeAt(P.id, now)));
+      path.moveTo(xOf(tA), yOf(getVolumeAt(P, tA)));
+      for (let t = Math.ceil(tA / dt) * dt; t < now; t += dt) path.lineTo(xOf(t), yOf(getVolumeAt(P, t)));
+      path.lineTo(penX, yOf(getVolumeAt(P, now)));
 
       const iw = w < 700 ? 2 : 2.4;
       c.setLineDash([]);
@@ -885,7 +776,7 @@
     }
 
     rig.style.transform = `translate3d(${penX.toFixed(2)}px, 0, 0)`;
-    pen.style.transform = `translate3d(0, ${yOf(getVolumeAt(P.id, now)).toFixed(2)}px, 0)`;
+    pen.style.transform = `translate3d(0, ${yOf(getVolumeAt(P, now)).toFixed(2)}px, 0)`;
 
     updateReadout();
   }
@@ -905,7 +796,7 @@
     const bucket = `${patternId}:${status}:${Math.round(progress * 20)}`;
     if (bucket === shown.favicon) return;
     shown.favicon = bucket;
-    const palette = { box: '#2e4a8f', 478: '#7a3b78', coherent: '#1f6f5c', sigh: '#b4472a' };
+    const palette = { box: '#2e4a8f', 478: '#7a3b78', coherent: '#1f6f5c', sigh: '#b4472a', wimhof: '#1b6685', nadi: '#8a5a0c', bhramari: '#75503a', kapalabhati: '#a62848', dirga: '#58681c' };
     const stroke = palette[patternId] || palette.box;
     const c = 2 * Math.PI * 12;
     const offset = status === 'idle' ? c : c * (1 - clamp(progress, 0, 1));
@@ -926,29 +817,32 @@
       const s = Math.max(1, Math.ceil(currentPrepRemainingMs() / 1000));
       word = state.status === 'paused' ? 'Paused' : 'Settle in';
       count = state.status === 'paused' ? '' : String(s);
-      sub = state.status === 'paused' ? 'space to resume' : 'relax your shoulders and jaw';
+      sub = state.status === 'paused' ? 'space to resume' : P.settle || 'relax your shoulders and jaw';
       title = state.status === 'paused' ? `Paused · ${P.shortName} · Memo Garcia` : `Settle (${s}) · Breathing`;
     } else if (state.status === 'complete') {
-      const cycles = Math.max(1, Math.round(state.elapsedMs / (P.cycleSec * 1000)));
+      const cycles = Math.max(1, Math.round(state.elapsedMs / (P.unitSec * 1000)));
       word = 'Done';
-      sub = `${cycles} ${cycles === 1 ? 'cycle' : 'cycles'} · ${clock(state.elapsedMs)} · ${P.name}`;
+      sub = `${plural(cycles, P.unit)} · ${clock(state.elapsedMs)} · ${P.name}`;
       title = `Done · ${P.shortName} · Memo Garcia`;
       progress = 1;
     } else if (state.status === 'running' || state.status === 'paused') {
       const elapsed = currentElapsedMs();
-      const info = getPhaseAtElapsed(P.id, elapsed);
+      const info = getPhaseAtElapsed(P, elapsed);
       const secLeft = Math.max(1, Math.ceil(info.phaseRemainingMs / 1000));
+      const turn = `${P.unit} ${info.cycleIndex + 1}${byRounds() ? ` of ${state.rounds}` : ''}`;
       const rest = goalMs > 0 ? `${clock(goalMs - elapsed, true)} left` : clock(elapsed);
       progress = goalMs > 0 ? Math.min(1, elapsed / goalMs) : (elapsed / 1000 % P.cycleSec) / P.cycleSec;
       if (state.status === 'paused') {
         word = 'Paused';
-        sub = `space to resume · cycle ${info.cycleIndex + 1} · ${rest}`;
+        sub = `space to resume · ${turn} · ${rest}`;
         title = `Paused · ${P.shortName} · Memo Garcia`;
       } else {
         word = info.phase.label;
-        count = String(secLeft);
-        sub = `cycle ${info.cycleIndex + 1} · ${rest}`;
-        title = `${info.phase.label} (${secLeft}) · ${P.shortName}`;
+        count = String(info.phase.rep || secLeft);
+        sub = info.phase.retention
+          ? `${turn} · ${coarsePointer.matches ? 'tap the paper' : 'press space'} when you need to breathe`
+          : `${turn} · ${rest}`;
+        title = `${info.phase.label} (${count}) · ${P.shortName}`;
       }
     }
 
@@ -1016,6 +910,8 @@
     toggleBtn.textContent = isLive() ? 'Pause' : st === 'paused' ? 'Resume' : st === 'complete' ? 'Again' : 'Start';
     finishBtn.hidden = !((st === 'running' || st === 'paused') && currentElapsedMs() >= 5000);
     resetBtn.hidden = st === 'idle';
+    breatheBtn.hidden = !inRetention();
+    hintEl.textContent = [pattern().caution, startHint].filter(Boolean).join(' ');
     lengthBtn.textContent = lengthLabel();
 
     const soundOn = settings.cue !== 'off';
@@ -1024,6 +920,12 @@
 
     setPressed(optLength, 'dur', state.isCustomDur ? 'custom' : state.durationMin);
     if (document.activeElement !== optCustom) optCustom.value = String(state.customMin);
+    $('pref-length').hidden = byRounds();
+    $('pref-custom').hidden = byRounds();
+    $('pref-rounds').hidden = !byRounds();
+    $('pref-hold').hidden = !byRounds();
+    setPressed(optRounds, 'rounds', state.rounds);
+    setPressed(optHold, 'hold', state.holdSec);
     setPressed(optPrep, 'prep', settings.prepSec);
     setPressed(optCue, 'cue', soundOn ? settings.cue : state.cueBeforeMute);
     optVolume.value = settings.volume;
@@ -1038,6 +940,7 @@
   }
 
   // The controls step back once the breathing starts.
+  const startHint = coarsePointer.matches ? 'Tap the paper to begin.' : 'Press space to begin.';
   let quietTimer = 0;
   function wake() {
     body.classList.remove('quiet');
@@ -1067,16 +970,20 @@
     if (settings.ambient === 'off' || settings.cue === 'off') return;
     audio.startAmbient(settings.ambient, settings.volume);
     if (settings.ambient === 'air' && state.status === 'running') {
-      const info = getPhaseAtElapsed(state.patternId, currentElapsedMs());
+      const info = getPhaseAtElapsed(pattern(), currentElapsedMs());
       if (info) audio.airPhase(info.phase.kind, info.phaseRemainingMs / 1000);
     }
   }
 
   function enterPhase(info, text) {
     state.lastPhaseKey = `${info.cycleIndex}:${info.phaseIndex}`;
-    audio.playPhaseCue(info.phase.kind, settings.cue, settings.volume);
-    audio.airPhase(info.phase.kind, info.phaseRemainingMs / 1000);
-    announce(text || `${info.phase.label} for ${info.phase.seconds} seconds`);
+    const { phase } = info;
+    if (!phase.silent) audio.playPhaseCue(phase.kind, settings.cue, settings.volume, Boolean(phase.rep));
+    audio.airPhase(phase.kind, info.phaseRemainingMs / 1000);
+    // Quick breaths are announced once, not one by one.
+    const say = phase.say ?? text ?? `${phase.label} for ${phase.seconds} seconds`;
+    if (say) announce(say);
+    breatheBtn.hidden = !inRetention();
   }
 
   function recordSession(elapsedMs, endedAt = Date.now()) {
@@ -1118,7 +1025,7 @@
         state.elapsedMs = 0;
         state.runAnchorTs = Date.now();
         startAmbient();
-        const first = getPhaseAtElapsed(state.patternId, 0);
+        const first = getPhaseAtElapsed(pattern(), 0);
         if (first) enterPhase(first, first.phase.label);
         renderChrome();
         persist();
@@ -1137,7 +1044,7 @@
       return;
     }
 
-    const info = getPhaseAtElapsed(state.patternId, elapsed);
+    const info = getPhaseAtElapsed(pattern(), elapsed);
     if (info && `${info.cycleIndex}:${info.phaseIndex}` !== state.lastPhaseKey) enterPhase(info);
 
     if (finishBtn.hidden && elapsed >= 5000) finishBtn.hidden = false;
@@ -1182,6 +1089,7 @@
     if (state.status === 'idle' || state.status === 'complete') {
       window.memoToolTelemetry?.cancel();
       window.memoToolTelemetry?.begin();
+      setHeld([]);
       state.elapsedMs = 0;
       state.lastPhaseKey = '';
       state.startedClockTs = Date.now();
@@ -1199,7 +1107,7 @@
         state.status = 'running';
         state.runAnchorTs = Date.now();
         startAmbient();
-        const first = getPhaseAtElapsed(state.patternId, 0);
+        const first = getPhaseAtElapsed(pattern(), 0);
         if (first) enterPhase(first, first.phase.label);
       }
     } else if (state.status === 'paused') {
@@ -1242,11 +1150,33 @@
     else startBreathing();
   }
 
+  // The empty hold in a Wim Hof round lasts as long as you want, up to its length.
+  function inRetention() {
+    return state.status === 'running' && Boolean(getPhaseAtElapsed(pattern(), currentElapsedMs()).phase.retention);
+  }
+
+  function endRetention() {
+    const info = getPhaseAtElapsed(pattern(), currentElapsedMs());
+    const held = [...state.held];
+    held[info.cycleIndex] = Math.max(0.5, info.phaseElapsedMs / 1000);
+    setHeld(held);
+    advanceTick();
+    kick();
+    persist();
+  }
+
+  // What space and a tap on the paper do.
+  function press() {
+    if (inRetention()) endRetention();
+    else toggle();
+  }
+
   function toIdle() {
     stopBackground();
     audio.stopAmbient();
     const wasIdle = state.status === 'idle';
     state.status = 'idle';
+    setHeld([]);
     state.prepTotalMs = 0;
     state.prepRemainingMs = 0;
     state.prepEndAt = null;
@@ -1269,6 +1199,8 @@
   function selectPattern(patternId) {
     if (!PATTERNS[patternId] || patternId === state.patternId) return;
     state.patternId = patternId;
+    session = null;
+    measure();
     toIdle();
     announce(`Selected ${PATTERNS[patternId].name}.`);
   }
@@ -1284,6 +1216,19 @@
       persist();
     }
     announce(minutes > 0 ? `Session length ${minutes} minutes.` : 'Open session.');
+  }
+
+  function setRounds(rounds, holdSec) {
+    state.rounds = rounds;
+    state.holdSec = holdSec;
+    session = null;
+    if (state.status !== 'idle') {
+      toIdle();
+    } else {
+      renderChrome();
+      persist();
+    }
+    announce(`${plural(rounds, 'round')}, ${pattern().ratio}.`);
   }
 
   function toggleSound() {
@@ -1310,7 +1255,7 @@
       return;
     }
     if (state.status === 'complete') return;
-    toggle();
+    press();
   });
 
   document.querySelector('.chrome-bottom').addEventListener('click', (e) => {
@@ -1321,6 +1266,9 @@
 
   toggleBtn.addEventListener('click', toggle);
   resetBtn.addEventListener('click', resetBreathing);
+  breatheBtn.addEventListener('click', () => {
+    if (inRetention()) endRetention();
+  });
   soundBtn.addEventListener('click', toggleSound);
   finishBtn.addEventListener('click', () => {
     const elapsed = currentElapsedMs();
@@ -1343,6 +1291,10 @@
   });
 
   lengthBtn.addEventListener('click', () => {
+    if (byRounds()) {
+      setRounds((state.rounds % ROUNDS.length) + 1, state.holdSec);
+      return;
+    }
     const steps = state.isCustomDur ? [2, 5, 10, state.customMin, 0] : PRESETS;
     const next = steps[(steps.lastIndexOf(state.durationMin) + 1) % steps.length];
     setDuration(next, state.isCustomDur && next === state.customMin);
@@ -1354,6 +1306,16 @@
   optLength.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-dur]');
     if (b) setDuration(Number(b.dataset.dur), false);
+  });
+
+  optRounds.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-rounds]');
+    if (b) setRounds(Number(b.dataset.rounds), state.holdSec);
+  });
+
+  optHold.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-hold]');
+    if (b) setRounds(state.rounds, Number(b.dataset.hold));
   });
 
   function applyCustom() {
@@ -1438,16 +1400,13 @@
       // On a control, space belongs to that control.
       if (tag === 'BUTTON' || tag === 'A') return;
       e.preventDefault();
-      toggle();
+      press();
       return;
     }
     const k = e.key.toLowerCase();
     if (k === 'r') resetBreathing();
     else if (k === 'm') toggleSound();
-    else if (k === '1') selectPattern('box');
-    else if (k === '2') selectPattern('478');
-    else if (k === '3') selectPattern('coherent');
-    else if (k === '4') selectPattern('sigh');
+    else if (patternBtns[Number(k) - 1]) selectPattern(patternBtns[Number(k) - 1].dataset.pattern);
   });
 
   let moved = 0;
@@ -1512,6 +1471,7 @@
     if (Number.isInteger(t.durationMin) && t.durationMin >= 0) {
       state.durationMin = t.durationMin;
     }
+    if (Array.isArray(t.held)) setHeld(t.held.map((s) => (Number(s) > 0 ? Number(s) : undefined)));
     const prepTotal = Math.max(0, Number(t.prepTotalMs) || 0);
     const goalMs = targetMs();
     const now = Date.now();
@@ -1575,7 +1535,7 @@
         state.elapsedMs = overrun;
         state.prepTotalMs = prepTotal;
         state.startedClockTs = typeof t.startedClockTs === 'number' ? t.startedClockTs : prepEndAt;
-        const info = getPhaseAtElapsed(state.patternId, overrun);
+        const info = getPhaseAtElapsed(pattern(), overrun);
         state.lastPhaseKey = info ? `${info.cycleIndex}:${info.phaseIndex}` : '';
         armAudioUnlockForRestoredTimer();
         startBackground();
@@ -1609,7 +1569,7 @@
       state.elapsedMs = elapsed;
       state.prepTotalMs = prepTotal;
       state.startedClockTs = typeof t.startedClockTs === 'number' ? t.startedClockTs : state.runAnchorTs;
-      const info = getPhaseAtElapsed(state.patternId, elapsed);
+      const info = getPhaseAtElapsed(pattern(), elapsed);
       state.lastPhaseKey = info ? `${info.cycleIndex}:${info.phaseIndex}` : '';
       armAudioUnlockForRestoredTimer();
       startBackground();
@@ -1620,16 +1580,16 @@
 
   // Each pattern button carries its own waveform, one cycle wide.
   patternBtns.forEach((b) => {
-    const P = PATTERNS[b.dataset.pattern];
+    const { icon, phases } = PATTERNS[b.dataset.pattern];
+    const P = { phases: icon || phases };
+    P.cycleSec = P.phases.reduce((total, ph) => total + ph.seconds, 0);
     let d = '';
-    for (let i = 0; i <= 60; i++) {
-      const v = i === 60 ? getVolumeAt(P.id, 0) : getVolumeAt(P.id, (P.cycleSec * i) / 60);
-      d += `${i ? 'L' : 'M'}${(1 + (28 * i) / 60).toFixed(2)} ${(12 - v * 10).toFixed(2)}`;
+    for (let i = 0; i <= 90; i++) {
+      const v = i === 90 ? 0 : getVolumeAt(P, (P.cycleSec * i) / 90);
+      d += `${i ? 'L' : 'M'}${(1 + (28 * i) / 90).toFixed(2)} ${(12 - v * 10).toFixed(2)}`;
     }
     b.querySelector('path').setAttribute('d', d);
   });
-
-  hintEl.textContent = coarsePointer.matches ? 'Tap the paper to begin.' : 'Press space to begin.';
 
   restoreTimer();
   body.dataset.pattern = state.patternId;
