@@ -25,6 +25,16 @@
   --coherent-wet: 12, 76, 62;
   --sigh-rgb: 180, 71, 42;
   --sigh-wet: 136, 44, 20;
+  --wimhof-rgb: 27, 102, 133;
+  --wimhof-wet: 10, 70, 98;
+  --nadi-rgb: 138, 90, 12;
+  --nadi-wet: 100, 62, 4;
+  --bhramari-rgb: 117, 80, 58;
+  --bhramari-wet: 82, 52, 34;
+  --kapalabhati-rgb: 166, 40, 72;
+  --kapalabhati-wet: 122, 20, 48;
+  --dirga-rgb: 88, 104, 28;
+  --dirga-wet: 60, 74, 12;
 
   --chrome: rgba(var(--text-rgb), 0.66);
   --chrome-strong: rgb(var(--text-rgb));
@@ -60,6 +70,16 @@
   --coherent-wet: 198, 242, 228;
   --sigh-rgb: 240, 162, 131;
   --sigh-wet: 255, 212, 194;
+  --wimhof-rgb: 126, 200, 228;
+  --wimhof-wet: 200, 234, 246;
+  --nadi-rgb: 228, 184, 104;
+  --nadi-wet: 250, 224, 170;
+  --bhramari-rgb: 212, 172, 146;
+  --bhramari-wet: 240, 214, 196;
+  --kapalabhati-rgb: 244, 146, 168;
+  --kapalabhati-wet: 255, 206, 218;
+  --dirga-rgb: 188, 206, 118;
+  --dirga-wet: 224, 236, 176;
 
   color-scheme: dark;
 }
@@ -87,6 +107,16 @@
     --coherent-wet: 198, 242, 228;
     --sigh-rgb: 240, 162, 131;
     --sigh-wet: 255, 212, 194;
+    --wimhof-rgb: 126, 200, 228;
+    --wimhof-wet: 200, 234, 246;
+    --nadi-rgb: 228, 184, 104;
+    --nadi-wet: 250, 224, 170;
+    --bhramari-rgb: 212, 172, 146;
+    --bhramari-wet: 240, 214, 196;
+    --kapalabhati-rgb: 244, 146, 168;
+    --kapalabhati-wet: 255, 206, 218;
+    --dirga-rgb: 188, 206, 118;
+    --dirga-wet: 224, 236, 176;
 
     color-scheme: dark;
   }
@@ -97,6 +127,11 @@ body[data-pattern="box"] { --ink-rgb: var(--box-rgb); --wet-rgb: var(--box-wet);
 body[data-pattern="478"] { --ink-rgb: var(--p478-rgb); --wet-rgb: var(--p478-wet); }
 body[data-pattern="coherent"] { --ink-rgb: var(--coherent-rgb); --wet-rgb: var(--coherent-wet); }
 body[data-pattern="sigh"] { --ink-rgb: var(--sigh-rgb); --wet-rgb: var(--sigh-wet); }
+body[data-pattern="wimhof"] { --ink-rgb: var(--wimhof-rgb); --wet-rgb: var(--wimhof-wet); }
+body[data-pattern="nadi"] { --ink-rgb: var(--nadi-rgb); --wet-rgb: var(--nadi-wet); }
+body[data-pattern="bhramari"] { --ink-rgb: var(--bhramari-rgb); --wet-rgb: var(--bhramari-wet); }
+body[data-pattern="kapalabhati"] { --ink-rgb: var(--kapalabhati-rgb); --wet-rgb: var(--kapalabhati-wet); }
+body[data-pattern="dirga"] { --ink-rgb: var(--dirga-rgb); --wet-rgb: var(--dirga-wet); }
 
 * {
   box-sizing: border-box;
@@ -451,6 +486,10 @@ body:not([data-state="idle"]) .hint {
   grid-template-columns: 68px 1fr;
   align-items: center;
   gap: 12px;
+}
+
+.pref[hidden] {
+  display: none;
 }
 
 .pref > label,

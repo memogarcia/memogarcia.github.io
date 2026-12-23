@@ -5,6 +5,7 @@ const path = require('node:path');
 const { runInNewContext } = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
+const BREATHING_JS = ['static/tools/breathing/patterns.js', 'static/tools/breathing/breathing.js'];
 
 function read(rel) {
   return readFileSync(path.join(ROOT, rel), 'utf8');
@@ -33,7 +34,7 @@ function read(rel) {
 
   const breathingHtml = read('static/tools/breathing/index.html');
   assert.doesNotMatch(breathingHtml, /shared\.css/, 'breathing has its own stylesheet');
-  assert.equal((breathingHtml.match(/role="radio" data-pattern="/g) || []).length, 4, 'one pen per pattern');
+  assert.equal((breathingHtml.match(/role="radio" data-pattern="/g) || []).length, 9, 'one pen per pattern');
   assert.match(breathingHtml, /<canvas id="chart"/);
 
   const fastingHtml = read('static/tools/fasting/index.html');
@@ -45,7 +46,7 @@ function read(rel) {
 
 // 2. Unit helper checks from tool modules
 {
-  const breathing = require(path.join(ROOT, 'static/tools/breathing/breathing.js'));
+  const breathing = require(path.join(ROOT, 'static/tools/breathing/patterns.js'));
   assert.equal(breathing.getCycleDurationMs('box'), 16_000);
   assert.equal(breathing.getCycleDurationMs('478'), 19_000);
   assert.equal(breathing.getCycleDurationMs('sigh'), 9_000);
@@ -57,6 +58,19 @@ function read(rel) {
   assert.equal(breathing.getPhaseAtElapsed('478', 5_000).phase.kind, 'hold');
   assert.equal(breathing.getPhaseAtElapsed('478', 19_500).cycleIndex, 1);
   assert.equal(breathing.formatMMSS(61_000), '01:01');
+  assert.equal(breathing.getCycleDurationMs('nadi'), 20_000);
+  assert.equal(breathing.getCycleDurationMs('bhramari'), 12_000);
+  assert.equal(breathing.getCycleDurationMs('kapalabhati'), 60_000);
+  assert.equal(breathing.getCycleDurationMs('dirga'), 12_000);
+  // The pen never jumps: every phase starts at the volume the last one ended on.
+  for (const p of Object.values(breathing.PATTERNS)) {
+    p.phases.forEach((ph, i) => {
+      assert.equal(ph.scaleFrom, p.phases[(i || p.phases.length) - 1].scaleTo, `${p.id} phase ${i}`);
+    });
+  }
+  // A Wim Hof round: 90 s of breaths, the hold, then 3 in, 15 held, 3 out.
+  assert.equal(breathing.wimHofSession({ rounds: 2, holdSec: 90 }).cycleSec, 2 * (90 + 90 + 21));
+  assert.equal(breathing.wimHofSession({ rounds: 2, holdSec: 90, held: [40] }).cycleSec, 2 * (90 + 90 + 21) - 50);
 
   const fasting = require(path.join(ROOT, 'static/tools/fasting/fasting.js'));
   assert.equal(fasting.formatGoalLabel(16 * 60), '16h');
@@ -385,7 +399,7 @@ function mountTool({ htmlPath, jsPath, storageMap = new Map(), nowMs = 1_760_000
     Path2D: class { moveTo() {} lineTo() {} bezierCurveTo() {} quadraticCurveTo() {} closePath() {} rect() {} arc() {} },
   };
 
-  runInNewContext(read(jsPath), ctx);
+  runInNewContext([jsPath].flat().map(read).join('\n'), ctx);
 
   return {
     el: (id) => byId.get(id),
@@ -402,7 +416,7 @@ function mountTool({ htmlPath, jsPath, storageMap = new Map(), nowMs = 1_760_000
 // 4. Breathing persistence across reload (pattern, custom length, mute, a lead-in that ran out while closed)
 {
   const storage = new Map();
-  const app = mountTool({ htmlPath: 'static/tools/breathing/index.html', jsPath: 'static/tools/breathing/breathing.js', storageMap: storage, nowMs: 1_760_000_000_000 });
+  const app = mountTool({ htmlPath: 'static/tools/breathing/index.html', jsPath: BREATHING_JS, storageMap: storage, nowMs: 1_760_000_000_000 });
   assert.equal(app.document.body.dataset.state, 'idle');
   assert.equal(app.el('length-btn').textContent, '2 min');
   app.queryAll('#patterns [data-pattern]').find((b) => b.dataset.pattern === '478').click();
@@ -418,7 +432,7 @@ function mountTool({ htmlPath, jsPath, storageMap = new Map(), nowMs = 1_760_000
   assert.equal(app.el('word').textContent, 'Settle in');
 
   // Reopened 4s later: the lead-in ended a second ago, so it is one second into the first inhale.
-  const reloaded = mountTool({ htmlPath: 'static/tools/breathing/index.html', jsPath: 'static/tools/breathing/breathing.js', storageMap: storage, nowMs: 1_760_000_004_000 });
+  const reloaded = mountTool({ htmlPath: 'static/tools/breathing/index.html', jsPath: BREATHING_JS, storageMap: storage, nowMs: 1_760_000_004_000 });
   assert.equal(reloaded.document.body.dataset.pattern, '478');
   assert.equal(reloaded.document.body.dataset.state, 'running');
   assert.equal(reloaded.el('length-btn').textContent, '7 min');
@@ -432,6 +446,57 @@ function mountTool({ htmlPath, jsPath, storageMap = new Map(), nowMs = 1_760_000
   reloaded.el('sound-btn').click();
   assert.equal(reloaded.el('sound-btn').textContent, 'Sound on');
   assert.equal(JSON.parse(storage.get('memo-tools-breathing-v1')).settings.cue, 'tones');
+}
+
+// 4b. Wim Hof counts rounds, and space ends the empty hold early
+{
+  const storage = new Map();
+  const start = 1_760_000_000_000;
+  const mount = (nowMs) => mountTool({ htmlPath: 'static/tools/breathing/index.html', jsPath: BREATHING_JS, storageMap: storage, nowMs });
+  const space = (app) => app.document.dispatchEvent({ type: 'keydown', key: ' ', code: 'Space', target: app.document.body, preventDefault() {} });
+  const app = mount(start);
+  app.document.dispatchEvent({ type: 'keydown', key: '5', code: 'Digit5', target: app.document.body, preventDefault() {} });
+  assert.equal(app.document.body.dataset.pattern, 'wimhof');
+  assert.equal(app.el('length-btn').textContent, '3 rounds');
+  assert.equal(app.el('pref-length').hidden, true);
+  assert.equal(app.el('pref-rounds').hidden, false);
+  assert.match(app.el('hint').textContent, /Never in water/);
+
+  space(app);
+  app.advanceClock(3_000);
+  app.frame();
+  app.advanceClock(4_000);
+  app.frame();
+  assert.equal(app.el('word').textContent, 'Inhale');
+  assert.equal(app.el('count').textContent, '2', 'quick breaths are counted, not timed');
+  assert.equal(app.el('breathe-btn').hidden, true);
+
+  app.advanceClock(86_000 + 20_000); // 20 s into the hold
+  app.frame();
+  assert.equal(app.el('word').textContent, 'Hold');
+  assert.equal(app.el('count').textContent, '40');
+  assert.equal(app.el('breathe-btn').hidden, false);
+  space(app);
+  app.frame();
+  assert.equal(app.document.body.dataset.state, 'running', 'space ends the hold and does not pause');
+  assert.equal(app.el('word').textContent, 'Breathe in');
+  assert.equal(app.el('breathe-btn').hidden, true);
+
+  // The shorter hold survives a reload, and the session ends after its third round.
+  const total = 90 + 20 + 21 + 2 * (90 + 60 + 21);
+  const reloaded = mount(start + 3_000 + 111_000);
+  reloaded.frame();
+  assert.equal(reloaded.el('word').textContent, 'Breathe in');
+  assert.equal(reloaded.el('sub').textContent, `round 1 of 3 · ${Math.floor((total - 111) / 60)}:${String((total - 111) % 60).padStart(2, '0')} left`);
+  const done = mount(start + 3_000 + total * 1000);
+  assert.equal(done.document.body.dataset.state, 'complete');
+  done.frame();
+  assert.match(done.el('sub').textContent, /^3 rounds · /);
+
+  // Any other pattern goes back to minutes.
+  done.queryAll('#patterns [data-pattern]').find((b) => b.dataset.pattern === 'nadi').click();
+  assert.equal(done.el('length-btn').textContent, '2 min');
+  assert.equal(done.el('pref-rounds').hidden, true);
 }
 
 // 5. Fasting persistence across reload (custom goal, backdated start, active fast, pinned hour, log)
