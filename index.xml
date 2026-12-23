@@ -26,9 +26,9 @@ The number I&amp;rsquo;d pay most attention to is at the bottom of the screensho
       <pubDate>Tue, 08 Dec 2026 11:45:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/ai-as-god-data-centers-as-churches/</guid>
-      <description>I can save an entire conversation with a hosted model and still lose the ability to ask it one more question. All the lab has to do is retire that version.
-If AI is god and data centers are churches, I don&amp;rsquo;t mind dropping a coin in the collection box. What bothers me is having to go back to the same church every time I have a question.
-The bit of the Reformation I find interesting is what you could do after the sermon.</description>
+      <description>I can save an entire conversation with a hosted model and still lose the ability to ask it one more question. All the lab has to do is retire that version or ban me from using their service at their own discretion.
+People already bring hosted models their code, medical records, drafts, and private questions. They treat the output as something like an oracle.
+If you map that setup onto Christianity, the layers line up cleanly.</description>
     </item>
     
     <item>
@@ -200,9 +200,8 @@ We had one binary to release. My manager thought all features were going out. Hi
       <pubDate>Fri, 13 Mar 2026 17:07:00 +0900</pubDate>
       
       <guid>https://memo.mx/posts/deployment-observability-dagger-argocd/</guid>
-      <description>You used to have a single place to look at your build and your deploy, now you have two systems.
-GitHub Actions doing both CI and CD is simple. Push code, the workflow builds it, the workflow deploys it. One pipeline, one log, one place to check. The deploy step is right there after the build step. You can see the whole thing.
-I wrote about the build side before.</description>
+      <description>When GitHub Actions does both CI and CD, you have one pipeline and one log. Push code, watch the build, watch the deploy right after it.
+I wrote about the build side before. You&amp;rsquo;re coupling build logic to a vendor&amp;rsquo;s runner infrastructure, and your deploy step is a kubectl apply with credentials stuffed into a secret. It works until it doesn&amp;rsquo;t, and when it doesn&amp;rsquo;t, you&amp;rsquo;re debugging YAML inside a proprietary execution environment you can&amp;rsquo;t reproduce locally.</description>
     </item>
     
     <item>
