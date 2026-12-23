@@ -4,19 +4,17 @@ date: 2026-03-13T17:07:00+09:00
 draft: false
 ---
 
-> You used to have a single place to look at your build and your deploy, now you have two systems.
-
-GitHub Actions doing both CI and CD is simple. Push code, the workflow builds it, the workflow deploys it. One pipeline, one log, one place to check. The deploy step is right there after the build step. You can see the whole thing.
+When GitHub Actions does both CI and CD, you have one pipeline and one log. Push code, watch the build, watch the deploy right after it.
 
 I [wrote about the build side before](/posts/github-actions/). You're coupling build logic to a vendor's runner infrastructure, and your deploy step is a `kubectl apply` with credentials stuffed into a secret. It works until it doesn't, and when it doesn't, you're debugging YAML inside a proprietary execution environment you can't reproduce locally.
 
-So you split them. Dagger for CI because you can run the pipeline on your laptop. Argo CD for CD because it watches Git and reconciles state. Both are better tools for their respective jobs.
+So you split them. Dagger for CI because you can run the pipeline on your laptop. Argo CD for CD because it watches Git and reconciles state. Both are better tools for their jobs.
 
-But now you have a new problem: where did my deployment go?
+Now you have two systems and a new question: where did my deployment go?
 
 ## The observability gap
 
-With a single GitHub Actions workflow, the mental model was linear:
+With a single GitHub Actions workflow, the flow was linear:
 
 ```
 commit → build → test → deploy → done
@@ -28,7 +26,7 @@ With the split architecture, it becomes:
 commit → Dagger builds + pushes image → CI commits new tag → Argo CD notices → Argo CD syncs → done (maybe)
 ```
 
-The question "is my commit deployed?" now crosses three system boundaries. The Dagger pipeline succeeded. Did the tag update get committed? Did Argo CD pick it up? Did the sync succeed? Did the health check pass?
+The question "is my commit deployed?" now crosses three systems: CI, Git, and Argo CD. The Dagger pipeline succeeded. Did the tag update get committed? Did Argo CD pick it up? Did the sync succeed? Did the health check pass?
 
 No single dashboard answers this anymore.
 
@@ -52,11 +50,11 @@ Fixing this means stitching together the signals that the single pipeline used t
 
 When Dagger builds an image, tag it with the Git SHA. When CI commits the tag update, include the SHA in the commit message. When Argo CD syncs, the Application status shows the commit it synced to. Now you can trace from source commit to running container.
 
-This sounds obvious. People still skip it and use `latest` or incrementing build numbers that mean nothing outside CI.
+People still skip this and tag images `latest` or with incrementing build numbers that mean nothing outside CI.
 
 ### 2. Make Argo CD announce itself
 
-Argo CD has notification support: Slack, webhooks, GitHub commit statuses. Set up a notification for `on-sync-succeeded` and `on-health-degraded`. When Argo CD finishes a sync, it posts to Slack with the commit SHA and the result. Now the team doesn't need to go look at the Argo CD UI.
+Argo CD has built-in notification support for Slack, webhooks, and GitHub commit statuses. Once the notification controller and Slack integration are configured in `argocd-notifications-cm`, subscribe the application to `on-sync-succeeded` and `on-health-degraded`:
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -67,61 +65,25 @@ metadata:
     notifications.argoproj.io/subscribe.on-health-degraded.slack: deploys
 ```
 
-Two annotations. The deploy channel now knows what Argo CD is doing.
+When Argo CD finishes a sync, it posts the commit SHA and result to Slack. The team doesn't have to keep the Argo CD UI open.
 
 ### 3. Commit status as a deployment record
 
-Argo CD can also write back a GitHub commit status. This puts a green checkmark (or red X) on the commit in GitHub, which is the place developers already look.
+Argo CD can also write back a GitHub commit status, putting a green checkmark (or red X) on the commit where developers already look.
 
-After the migration, the developer's workflow stays the same: push code, check the commit for a green checkmark. The mechanism behind that checkmark changed completely, but the interface didn't.
+There is one catch if you split app code and Kubernetes manifests into separate repos: by default, Argo CD updates the status on the manifest repo's commit, not the source commit. To put the checkmark back on the app repo, you have to carry the source SHA through to the notification template.
 
-### 4. Dagger's own observability
+Once that's wired up, the developer's workflow stays the same: push code, check the commit for a green checkmark. The mechanism behind it changed completely, but the interface didn't.
 
-One of the reasons to pick Dagger over raw GitHub Actions is that Dagger Cloud gives you pipeline traces. Each step is a node in a DAG with timing, caching, and output. If the CI step fails, you debug it in Dagger Cloud, not in GitHub's log viewer.
+### 4. What's still missing: one view across both
 
-But this only covers the CI half. You still need Argo CD for the CD half. Accept that these are two separate systems with two separate observability surfaces.
+Dagger Cloud gives you pipeline traces for CI: each step as a node in a DAG with timing, cache hits, and logs. Argo CD gives you sync state, health status, and Prometheus metrics (`argocd_app_sync_total`, `argocd_app_health_status`) for CD. Neither shows both halves together.
 
-### 5. A Grafana dashboard that ties it together
+If you want a single view that answers "what happened to my commit?", you have to build it yourself. In Grafana, the useful shape is a commit table paired with a few stage metrics:
 
-Dagger Cloud shows CI. Argo CD UI shows CD. Neither shows both. If you want one place to answer "what happened to my commit?", build a Grafana dashboard that pulls from both.
+- **One row per commit:** commit SHA, Dagger build result and duration, tag push status, Argo CD sync status, and pod health.
+- **Time-series panels:** CI build duration (p95), time from commit to healthy deploy, Argo CD sync failures, and deploy frequency.
 
-The idea is a deployment tracker. One row per commit, columns showing the state at each stage:
+The catch is that Grafana won't join these sources by commit SHA on its own. Dagger Cloud's API, Argo CD's API and Prometheus metrics, and Git commit metadata live in separate places with different shapes. To make that table work, you need a small collector or webhook receiver in the middle that writes stage events keyed by commit SHA into a store Grafana can query.
 
-```
-+---------+--------+------------+----------+------------+----------+
-|         |        | Dagger     |          | Argo CD    | Health   |
-| Commit  | Author | Build      | Tag Push | Sync       | Check    |
-+---------+--------+------------+----------+------------+----------+
-| abc123  | memo   | ok   42s   | ok       | ok   18s   | healthy  |
-| def456  | alice  | ok   38s   | ok       | syncing    | pending  |
-| 789fed  | bob    | FAIL       | --       | --         | --       |
-+---------+--------+------------+----------+------------+----------+
-```
-
-Below that, time-series panels:
-
-```
-+------------------------------+  +------------------------------+
-| CI Build Duration (p95)      |  | Time from Commit to Deploy   |
-|                              |  |                              |
-| 50s |       _.               |  |  5m |   ..                   |
-| 40s |   _.-' '-.             |  |  4m |   || ..                |
-| 30s |.-'       '-._          |  |  3m |.--''-''--              |
-|     +--------------->        |  |     +--------------->        |
-|      Mon  Tue  Wed  Thu      |  |      Mon  Tue  Wed  Thu      |
-+------------------------------+  +------------------------------+
-
-+------------------------------+  +------------------------------+
-| Argo CD Sync Failures        |  | Deploy Frequency             |
-|                              |  |                              |
-|  3 |         ..              |  |  8 |      ..                  |
-|  2 |   ..    ||              |  |  6 |   .. || ..               |
-|  1 |   ||    ''              |  |  4 |.--''-''-''--             |
-|    +--------------->         |  |    +--------------->          |
-|     Mon  Tue  Wed  Thu       |  |     Mon  Tue  Wed  Thu        |
-+------------------------------+  +------------------------------+
-```
-
-The data sources: Dagger Cloud exposes build metrics via its API. Argo CD exposes application state via its API and Prometheus metrics (`argocd_app_sync_total`, `argocd_app_health_status`). Git commit metadata comes from your Git provider's API or a webhook receiver.
-
-The dashboard won't build itself. But once it exists, the team stops context-switching between three UIs to answer one question.
+Until that piece is worth maintaining, commit-SHA tagging plus Slack notifications and GitHub commit statuses cover most of the gap without adding another service to run.
